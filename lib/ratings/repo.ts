@@ -5,7 +5,7 @@ import "server-only";
  * security-definer rating_aggregate() RPC so it can read across all raters
  * without exposing individual rows. */
 
-import { createClient, createPublicClient } from "@/lib/supabase/server";
+import { catalogReadSignal, createClient, createPublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { rowToAggregate, EMPTY_AGGREGATE, type Aggregate, type AggregateRecord } from "./map";
 import type { RatingTarget } from "./schema";
@@ -38,7 +38,7 @@ export async function getPublicAggregate(target: RatingTarget): Promise<Aggregat
     const { data, error } = await supabase.rpc("rating_aggregate", {
       p_target_kind: target.kind,
       p_target_key: target.key,
-    });
+    }).abortSignal(catalogReadSignal());
     if (error || !data || !data[0]) return EMPTY_AGGREGATE;
     return rowToAggregate(data[0]);
   } catch {

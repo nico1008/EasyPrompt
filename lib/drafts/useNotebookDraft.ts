@@ -5,7 +5,7 @@
 
 import type { BlockDoc } from "@/lib/blocks/types";
 import { notebookDraftKey, parseNotebookDraft, serializeNotebookDraft } from "./notebookDraft";
-import { useLocalDraft } from "./useLocalDraft";
+import { useLocalDraft, type DraftStatus } from "./useLocalDraft";
 
 export function useNotebookDraft(opts: {
   /** Notebook id — "new" for an unsaved notebook. Keys the draft. */
@@ -19,9 +19,8 @@ export function useNotebookDraft(opts: {
   hasContent: boolean;
   /** Called once on mount with a restored draft, if one exists. */
   onRestore: (doc: BlockDoc) => void;
-  /** Reports autosave outcome ("saved" / "too-big") for a status indicator. */
-  onStatus?: (status: "saved" | "too-big") => void;
-}): { clear: () => void } {
+  onStatus?: (status: DraftStatus) => void;
+}) {
   return useLocalDraft<BlockDoc>({
     key: notebookDraftKey(opts.notebookId),
     enabled: opts.enabled,

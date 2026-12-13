@@ -19,7 +19,7 @@ import { MAX_NOTEBOOK_JSON } from "@/lib/blocks/schema";
 import type { Block, BlockDoc } from "@/lib/blocks/types";
 import { newBlockId } from "@/lib/blocks/defaults";
 import { useNotebookDraft } from "@/lib/drafts/useNotebookDraft";
-import { notebookDraftKey, serializeNotebookDraft } from "@/lib/drafts/notebookDraft";
+import type { DraftStatus } from "@/lib/drafts/useLocalDraft";
 import {
   createNotebookAction,
   overwriteTemplateAction,
@@ -140,7 +140,7 @@ export function PromptBuilder({
   const insertIndexRef = useRef<number>(0);
   // Save status (visibility of system status). New notebooks: the autosave-draft
   // outcome. Existing notebooks: dirty/saved vs the last save (snapshot below).
-  const [draftStatus, setDraftStatus] = useState<"idle" | "saved" | "too-big">("idle");
+  const [draftStatus, setDraftStatus] = useState<"idle" | DraftStatus>("idle");
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify({ doc: initialDoc, outcome: initialOutcome, category: initialCategory, icon: initialIcon }));
   const [cloudVersion, setCloudVersion] = useState(initialEditVersion);
   const [cloudStatus, setCloudStatus] = useState<"saved" | "saving" | "offline" | "failed" | "conflict">("saved");
@@ -155,7 +155,7 @@ export function PromptBuilder({
   const saveError = serializedDoc.length > MAX_NOTEBOOK_JSON ? "This Template is too large to save." : null;
 
   /* Anonymous autosave — off in edit mode (the saved row is the source of truth). */
-  const { clear: clearDraft } = useNotebookDraft({
+  const { clear: clearDraft, persistNow } = useNotebookDraft({
     notebookId: notebookId ? `crash-${notebookId}` : draftId,
     enabled: notebookId === undefined || initialEditVersion !== undefined,
     restore: notebookId === undefined,
@@ -188,7 +188,9 @@ export function PromptBuilder({
         : draftStatus === "saved"
           ? "Draft saved"
           : null;
-  const saveLabel = initialEditVersion !== undefined
+  const saveLabel = draftStatus === "unavailable" && (notebookId === undefined || !online)
+    ? "Browser storage unavailable. Keep this page open."
+    : initialEditVersion !== undefined
     ? cloudStatus === "saving" ? "Saving…"
       : cloudStatus === "offline" ? "Offline · saved on this device"
       : cloudStatus === "failed" ? "Save failed"
@@ -389,13 +391,6 @@ export function PromptBuilder({
     URL.revokeObjectURL(url);
   }, [built.text, doc.title]);
 
-  const persistDraftNow = useCallback(() => {
-    if (notebookId !== undefined || typeof window === "undefined") return;
-    if (built.answered === 0 && doc.title.trim().length === 0) return;
-    const serialized = serializeNotebookDraft(localDraftDoc);
-    if (serialized) window.localStorage.setItem(notebookDraftKey(draftId), serialized);
-  }, [built.answered, doc.title, draftId, localDraftDoc, notebookId, outcome]);
-
   if (workspaceMode === "test") {
     return (
       <UnifiedTemplateFill
@@ -497,7 +492,7 @@ export function PromptBuilder({
               saveError={saveError}
               onSaved={markSaved}
               onCreated={(id) => router.push(`/my/templates/${id}`)}
-              onAuthGateNavigate={persistDraftNow}
+              onAuthGateNavigate={persistNow}
             />
           )}
           <button className="btn btn-ghost btn-sm" onClick={() => void copy()} disabled={!built.text}>
@@ -801,7 +796,7 @@ function SaveControl({
   saveError: string | null;
   onSaved: (snapshot?: string) => void;
   onCreated: (id: string) => void;
-  onAuthGateNavigate: () => void;
+  onAuthGateNavigate: () => boolean;
 }) {
   const editing = Boolean(notebookId);
   const [state, formAction] = useActionState(editing ? updateNotebookAction : createNotebookAction, EMPTY_SAVE);

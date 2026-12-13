@@ -4,7 +4,7 @@ import "server-only";
  * granted to anon, so public catalog pages can preload social proof without
  * reading a signed-in session or making the shared layout dynamic. */
 
-import { createPublicClient } from "@/lib/supabase/server";
+import { catalogReadSignal, createPublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { rowToCounts, EMPTY_COUNTS, type Counts, type CountsRecord } from "./map";
 import type { MetricKind, MetricTarget } from "./schema";
@@ -34,7 +34,7 @@ export async function getPublicCountsBatch(
     const { data, error } = await supabase.rpc("content_stats_batch", {
       p_kind: kind,
       p_keys: keys,
-    });
+    }).abortSignal(catalogReadSignal());
     if (error || !data) return {};
     return Object.fromEntries(data.map((row) => [row.target_key, rowToCounts(row)]));
   } catch {

@@ -6,6 +6,8 @@ import Link from "next/link";
 import { listCommunityWorkflows } from "@/lib/userWorkflows/repo";
 import { BookmarkButton } from "@/components/BookmarkButton";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: "Workflow library - guided AI prompt playbooks",
   description:

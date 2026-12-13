@@ -1,6 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fillAuthReturnPath } from "@/lib/templates/fillDraft";
+import { safeAuthRedirect } from "@/lib/auth/redirects";
+import { consumeEditAsPromptDraft, storeEditAsPromptDraft } from "@/lib/templates/editAsPrompt";
+import { curatedTemplateDefinition } from "@/lib/templates/adapters";
+import { provenanceFromTemplate } from "@/lib/templates/provenance";
+import { TEMPLATES } from "@/data/templates";
 import {
   activeBrowseDestination,
   activePrimaryNavSection,
@@ -21,6 +27,37 @@ function listSourceFiles(dir: string): string[] {
 }
 
 describe("navigation route matching", () => {
+  it("transfers generated text only once and only to its matching Prompt editor", () => {
+    const items = new Map<string, string>();
+    vi.stubGlobal("window", {
+      sessionStorage: {
+        getItem: (key: string) => items.get(key) ?? null,
+        setItem: (key: string, value: string) => items.set(key, value),
+        removeItem: (key: string) => items.delete(key),
+      },
+    });
+    try {
+      const provenance = provenanceFromTemplate(curatedTemplateDefinition(TEMPLATES[0]));
+      const draft = { name: "Example", body: "Generated text", provenance, created_at: new Date().toISOString() };
+      expect(storeEditAsPromptDraft(draft)).toBe(true);
+      expect(consumeEditAsPromptDraft("curated:other")).toBeNull();
+      expect(consumeEditAsPromptDraft(provenance.template_key)).toEqual(draft);
+      expect(consumeEditAsPromptDraft(provenance.template_key)).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("preserves the Workflow step and replaces old draft markers across sign-in", () => {
+    const path = fillAuthReturnPath(
+      "https://easyprompt.app/templates/tailored-cover-letter?workflow=job-application-pack&step=cover-letter&restoreDraft=1&fillId=old#role",
+      "new"
+    );
+    expect(safeAuthRedirect(path)).toBe(
+      "/templates/tailored-cover-letter?workflow=job-application-pack&step=cover-letter&restoreDraft=1&fillId=new#role"
+    );
+  });
+
   it("matches route roots and descendants at segment boundaries", () => {
     expect(matchesRoute("/templates", "/templates")).toBe(true);
     expect(matchesRoute("/templates/weekly-planner", "/templates")).toBe(true);

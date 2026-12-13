@@ -4,7 +4,8 @@ import "server-only";
  * community_* RPCs (exact-slug, visibility-gated). Used by the public detail
  * routes for rich, indexable rendering. Anon-safe. */
 
-import { createPublicClient } from "@/lib/supabase/server";
+import { catalogReadSignal, createPublicClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { buildPrompt, type Answers } from "@/lib/buildPrompt";
 import { getTemplate } from "@/data/templates";
 import {
@@ -38,12 +39,13 @@ export async function listCommunityPrompts(
   limit = 24,
   offset = 0
 ): Promise<CommunityCard[]> {
+  if (!isSupabaseConfigured()) return [];
   try {
     const supabase = createPublicClient();
     const { data, error } = await supabase.rpc("published_prompts", {
       p_limit: limit,
       p_offset: offset,
-    });
+    }).abortSignal(catalogReadSignal());
     if (error || !data) return [];
     return data.map(promptRowToCard);
   } catch {
@@ -56,13 +58,14 @@ export async function listCommunityTemplates(
   offset = 0,
   category: string | null = null
 ): Promise<CommunityCard[]> {
+  if (!isSupabaseConfigured()) return [];
   try {
     const supabase = createPublicClient();
     const { data, error } = await supabase.rpc("published_templates", {
       p_limit: limit,
       p_offset: offset,
       p_category: category,
-    });
+    }).abortSignal(catalogReadSignal());
     if (error || !data) return [];
     return data.map(templateRowToCard);
   } catch {

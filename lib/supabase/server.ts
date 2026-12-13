@@ -45,6 +45,11 @@ export async function createClient() {
   });
 }
 
+/** Only for optional catalog data. Account writes and detail lookups have their own contracts. */
+export function catalogReadSignal(): AbortSignal {
+  return AbortSignal.timeout(3_000);
+}
+
 /** A sessionless, cookie-FREE anon client for PUBLIC reads — the security-definer
  *  RPCs (community_*, public_profile*, published_*) are granted to `anon` and never
  *  depend on the caller's session. Using this instead of createClient() keeps the

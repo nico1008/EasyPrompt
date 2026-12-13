@@ -50,6 +50,8 @@ function definitionForLegacyProps(template: Template, source?: SaveSource): Temp
 export function Builder({
   template,
   initialAnswers,
+  savedPromptId,
+  saveDefaultName,
   source,
   crumbs,
   workflowContext,
@@ -79,7 +81,7 @@ export function Builder({
     { href: `/templates?category=${template.category}`, label: categoryLabel(template.category) },
     { label: displayTitle(template) },
   ];
-  const favorite = bookmarkTarget ?? (source?.kind === "catalog"
+  const favorite = bookmarkTarget ?? (!savedPromptId && source?.kind === "catalog"
     ? { kind: "catalog" as const, key: source.slug }
     : undefined);
 
@@ -91,6 +93,8 @@ export function Builder({
         breadcrumbs={breadcrumbs}
         source={source ?? { kind: "catalog", slug: template.slug }}
         initialAnswers={canonicalAnswers(template, initialAnswers)}
+        savedPromptId={savedPromptId}
+        saveDefaultName={saveDefaultName}
         bookmarkTarget={favorite}
         ownerEditHref={ownerEditHref}
       />

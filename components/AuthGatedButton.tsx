@@ -35,7 +35,7 @@ export function AuthGatedButton({
   next?: string | (() => string);
   prompt: AuthGateCopy;
   onAuthedClick?: (event: MouseEvent<HTMLButtonElement>) => void;
-  onBeforeAuthNavigate?: () => void;
+  onBeforeAuthNavigate?: () => boolean | void;
   "aria-label"?: string;
 }) {
   const [open, setOpen] = useState(false);

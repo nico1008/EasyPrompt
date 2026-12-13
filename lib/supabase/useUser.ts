@@ -5,7 +5,7 @@
  * production behave the same after server-action logins. The shared layout still
  * never calls cookies(), keeping marketing and catalog pages static. */
 
-import { useCallback, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { isSupabaseConfigured } from "./env";
 
@@ -38,17 +38,21 @@ function hasAuthHintCookie(): boolean {
     .some((cookie) => cookie.trim().startsWith(`${AUTH_HINT_COOKIE}=`));
 }
 
-async function fetchAccountState(): Promise<SupabaseAccountUser | null> {
+async function fetchAccountState(signal: AbortSignal): Promise<SupabaseAccountUser | null> {
   const res = await fetch("/api/account-state", {
     cache: "no-store",
     credentials: "same-origin",
+    signal,
   });
   if (!res.ok) return null;
   const data = (await res.json()) as AccountStateResponse;
   return data.user;
 }
 
-export function useSupabaseAccountState(): SupabaseAccountState {
+export const AccountStateContext = createContext<SupabaseAccountState | null>(null);
+
+/** Run once in AuthProvider so cards, navigation and actions share the same snapshot. */
+export function useAccountStateSource(): SupabaseAccountState {
   const [state, setState] = useState<SupabaseAccountState>({
     account: null,
     authLikely: false,
@@ -56,61 +60,48 @@ export function useSupabaseAccountState(): SupabaseAccountState {
   });
   const pathname = usePathname();
 
-  const refresh = useCallback(() => {
-    setState((prev) => ({
-      ...prev,
-      authLikely: prev.authLikely || hasAuthHintCookie(),
-    }));
-
-    let active = true;
-    fetchAccountState()
-      .then((account) => {
-        if (active) {
-          setState({
-            account,
-            authLikely: Boolean(account),
-            loaded: true,
-          });
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setState((prev) => ({
-            ...prev,
-            authLikely: prev.authLikely || hasAuthHintCookie(),
-            loaded: true,
-          }));
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
   // /api/account-state is the only source of truth for display auth. Browser
   // Supabase auth events are deliberately ignored because server actions own
   // sign-in/sign-out and can leave the browser client with stale/null state.
   useEffect(() => {
     if (!isSupabaseConfigured()) return;
-    return refresh();
-  }, [pathname, refresh]);
-
-  useEffect(() => {
-    if (!isSupabaseConfigured()) return;
-    function onFocus() {
-      refresh();
+    const controller = new AbortController();
+    let pending = false;
+    async function refresh() {
+      if (pending) return;
+      pending = true;
+      const hint = hasAuthHintCookie();
+      if (hint) setState((prev) => prev.authLikely ? prev : { ...prev, authLikely: true });
+      try {
+        const account = await fetchAccountState(controller.signal);
+        if (!controller.signal.aborted) {
+          setState({ account, authLikely: Boolean(account), loaded: true });
+        }
+      } catch {
+        if (!controller.signal.aborted) setState((prev) => ({ ...prev, loaded: true }));
+      } finally {
+        pending = false;
+      }
     }
+    void refresh();
     function onVisibilityChange() {
-      if (document.visibilityState === "visible") refresh();
+      if (document.visibilityState === "visible") void refresh();
     }
-    window.addEventListener("focus", onFocus);
+    window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
-      window.removeEventListener("focus", onFocus);
+      controller.abort();
+      window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [refresh]);
+  }, [pathname]);
 
+  return state;
+}
+
+export function useSupabaseAccountState(): SupabaseAccountState {
+  const state = useContext(AccountStateContext);
+  if (!state) throw new Error("Account state requires AuthProvider.");
   return state;
 }
 

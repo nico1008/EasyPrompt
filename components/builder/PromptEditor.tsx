@@ -26,14 +26,14 @@ import { copyText } from "@/lib/clipboard";
 import { openInUrl } from "@/lib/buildPrompt";
 import { MarkdownEditorSurface } from "@/components/builder/MarkdownEditorSurface";
 import { BuilderTitleField } from "@/components/builder/BuilderTitleField";
-import { useLocalDraft } from "@/lib/drafts/useLocalDraft";
+import { useLocalDraft, type DraftStatus } from "@/lib/drafts/useLocalDraft";
 import {
   createManualPromptAction,
   updateManualPromptAction,
   type SaveState,
 } from "@/lib/savedPrompts/actions";
 import "./PromptEditor.css";
-import type { PromptTemplateProvenance } from "@/lib/templates/provenance";
+import { promptProvenanceSchema, type PromptTemplateProvenance } from "@/lib/templates/provenance";
 
 const EMPTY: SaveState = {};
 
@@ -68,6 +68,8 @@ export function PromptEditor({
 
   const [name, setName] = useState(initialName);
   const [body, setBody] = useState(initialBody);
+  const [provenance, setProvenance] = useState(initialProvenance);
+  const [draftStatus, setDraftStatus] = useState<DraftStatus>();
   const [copied, setCopied] = useState(false);
   const { account } = useSupabaseAccountState();
   const currentSnapshot = useMemo(() => promptSnapshot(name, body), [body, name]);
@@ -87,10 +89,13 @@ export function PromptEditor({
   );
 
   // Local draft autosave (new prompts only — a saved row wins when editing).
-  const { clear } = useLocalDraft<{ name: string; body: string }>({
+  const draft = useMemo(() => ({ name, body, provenance }), [name, body, provenance]);
+  const { clear, persistNow } = useLocalDraft({
     key: `easyprompt.promptdraft.${draftId}`,
     enabled: !editing,
-    value: { name, body },
+    value: draft,
+    restore: !initialBody,
+    onStatus: setDraftStatus,
     hasContent: body.trim().length > 0,
     serialize: (v) => {
       const s = JSON.stringify(v);
@@ -100,17 +105,23 @@ export function PromptEditor({
       if (!raw) return null;
       try {
         const v = JSON.parse(raw);
-        if (v && typeof v.body === "string") return { name: String(v.name ?? ""), body: v.body };
+        if (v && typeof v.body === "string") {
+          const source = promptProvenanceSchema.safeParse(v.provenance);
+          return {
+            name: String(v.name ?? ""),
+            body: v.body,
+            provenance: source.success && draftId === `template-${source.data.template_key}` ? source.data : undefined,
+          };
+        }
       } catch {
         /* ignore */
       }
       return null;
     },
     onRestore: (v) => {
-      if (!initialBody) {
-        setName((n) => n || v.name);
-        setBody((b) => b || v.body);
-      }
+      setName(v.name);
+      setBody(v.body);
+      setProvenance(v.provenance);
     },
   });
 
@@ -119,7 +130,7 @@ export function PromptEditor({
   useEffect(() => {
     if (!state.ok || handledStateRef.current === state) return;
     handledStateRef.current = state;
-    clear();
+    if (!editing) clear();
     if (!editing && state.savedId) {
       router.push(`/my/prompts/${state.savedId}`);
     } else {
@@ -139,11 +150,6 @@ export function PromptEditor({
   }, [body]);
 
   const fileName = `${(name || "untitled").replace(/\s+/g, "-").toLowerCase()}.md`;
-  const persistDraftNow = useCallback(() => {
-    if (editing || typeof window === "undefined" || !hasBody) return;
-    const raw = JSON.stringify({ name, body });
-    if (raw.length <= 24_000) window.localStorage.setItem(`easyprompt.promptdraft.${draftId}`, raw);
-  }, [body, draftId, editing, hasBody, name]);
   const providerLinks: ProviderOpenLinks = {
     chatgpt: { href: openInUrl("chatgpt", body) },
     claude: { href: openInUrl("claude", body) },
@@ -163,7 +169,7 @@ export function PromptEditor({
     >
       <input type="hidden" name="name" value={name || "Untitled prompt"} />
       <input type="hidden" name="body" value={body} />
-      {initialProvenance && <input type="hidden" name="provenance" value={JSON.stringify(initialProvenance)} />}
+      {provenance && <input type="hidden" name="provenance" value={JSON.stringify(provenance)} />}
       {editing && <input type="hidden" name="id" value={savedPromptId} />}
       <SaveSubmit saved={saved} disabled={!hasBody} />
     </form>
@@ -176,7 +182,7 @@ export function PromptEditor({
         title: "Save this prompt",
         body: "Create an account to save and reuse.",
       }}
-      onBeforeAuthNavigate={persistDraftNow}
+      onBeforeAuthNavigate={persistNow}
     >
       Save
     </AuthGatedButton>
@@ -227,6 +233,11 @@ export function PromptEditor({
           providers={<ProviderOpenActions links={providerLinks} disabled={!hasBody} />}
         />
 
+        {(draftStatus === "unavailable" || draftStatus === "too-big") && (
+          <p className="pe-err" role="alert">
+            {draftStatus === "too-big" ? "This Prompt is too long to autosave." : "Browser storage is unavailable."} Copy your Prompt before leaving.
+          </p>
+        )}
         {stateIsCurrent && state.error && (
           <p className="pe-err" role="alert">
             {state.error}

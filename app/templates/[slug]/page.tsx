@@ -49,6 +49,7 @@ export default async function BuilderPage({
   return (
     <Builder
       template={template}
+      source={{ kind: "catalog", slug }}
       related={[]}
       ecosystemLinks={ecosystemLinksForTemplate(slug)}
       workflowContext={resolveWorkflowContext(query.workflow, query.step, query.workflowReturn)}

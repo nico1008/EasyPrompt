@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { Icon } from "./Icon";
 
 function withNext(path: "/login" | "/signup", next: string): string {
@@ -25,7 +25,7 @@ export function AuthPromptDialog({
   body?: string;
   signupLabel?: string;
   loginLabel?: string;
-  onBeforeAuthNavigate?: () => void;
+  onBeforeAuthNavigate?: () => boolean | void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -40,6 +40,13 @@ export function AuthPromptDialog({
       dialog.close();
     }
   }, [open]);
+
+  function beforeNavigate(event: MouseEvent<HTMLAnchorElement>) {
+    if (onBeforeAuthNavigate?.() === false) {
+      event.preventDefault();
+      onClose();
+    }
+  }
 
   function trapFocus(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key !== "Tab") return;
@@ -88,14 +95,14 @@ export function AuthPromptDialog({
           <Link
             className="btn btn-primary apd-primary"
             href={withNext("/signup", next)}
-            onClick={onBeforeAuthNavigate}
+            onClick={beforeNavigate}
           >
             {signupLabel}
           </Link>
           <Link
             className="btn btn-ghost apd-secondary"
             href={withNext("/login", next)}
-            onClick={onBeforeAuthNavigate}
+            onClick={beforeNavigate}
           >
             {loginLabel}
           </Link>

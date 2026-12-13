@@ -61,7 +61,7 @@ export function MarkdownEditorSurface({
               {s.text}
             </span>
           ))}
-          {needsGuard && "\n"}
+          {needsGuard && <span>{"\n"}</span>}
         </pre>
         <textarea
           className="md-input"

@@ -80,13 +80,14 @@ export default function RootLayout({
           Skip to main content
         </a>
         <PremiumProvider />
-        <AuthProvider />
         <BackgroundField />
-        <Nav />
-        <div id="main-content" className="site-content" tabIndex={-1}>
-          {children}
-        </div>
-        <Footer />
+        <AuthProvider>
+          <Nav />
+          <div id="main-content" className="site-content" tabIndex={-1}>
+            {children}
+          </div>
+          <Footer />
+        </AuthProvider>
         {ENABLE_ANALYTICS && <Analytics />}
       </body>
     </html>

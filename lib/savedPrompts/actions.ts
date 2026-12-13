@@ -155,8 +155,9 @@ export async function updateManualPromptAction(
     patch.name = nameCheck.data;
   }
 
-  const { error } = await supabase.from("saved_prompts").update(patch).eq("id", id);
-  if (error) return { error: "Couldn't save your changes." };
+  const { data, error } = await supabase.from("saved_prompts").update(patch)
+    .eq("id", id).eq("owner_id", user.id).select("id").maybeSingle();
+  if (error || !data) return { error: "Couldn't save your changes." };
 
   revalidateSavedPrompt(id);
   return { ok: true, savedId: id };
@@ -282,8 +283,9 @@ export async function updateSavedPromptAnswersAction(
     patch.name = nameCheck.data;
   }
 
-  const { error } = await supabase.from("saved_prompts").update(patch).eq("id", id);
-  if (error) return { error: "Couldn't save your changes." };
+  const { data, error } = await supabase.from("saved_prompts").update(patch)
+    .eq("id", id).eq("owner_id", user.id).is("body", null).select("id").maybeSingle();
+  if (error || !data) return { error: "Couldn't save your changes." };
 
   revalidateSavedPrompt(id);
   return { ok: true, savedId: id };

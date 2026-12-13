@@ -3,12 +3,13 @@
 /* Keeps server-rendered auth UI (nav, /my, /settings) in sync after a client-side
  * auth change. When the Supabase client fires SIGNED_IN / SIGNED_OUT / etc., we
  * router.refresh() so the RSC tree re-reads the session. No-op when Supabase is
- * unconfigured. Mounted once in the root layout, renders nothing. */
+ * unconfigured. Provides the client-side account snapshot to all consumers. */
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { AccountStateContext, useAccountStateSource } from "@/lib/supabase/useUser";
 import { adoptAccountToken, accountTokenActive, lock } from "@/lib/premium/client";
 import { getEntitlementToken } from "@/lib/entitlements/actions";
 
@@ -23,7 +24,8 @@ async function syncAccountPro(): Promise<void> {
   else if (accountTokenActive()) lock();
 }
 
-export function AuthProvider() {
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const accountState = useAccountStateSource();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -68,5 +70,5 @@ export function AuthProvider() {
     };
   }, [pathname]);
 
-  return null;
+  return <AccountStateContext.Provider value={accountState}>{children}</AccountStateContext.Provider>;
 }

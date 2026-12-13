@@ -65,8 +65,9 @@ type SavePromptButtonProps = SavePromptSourceProps & {
   generatedBody?: string;
   provenance?: PromptTemplateProvenance;
   savedPromptId?: string;
+  available?: boolean;
   onSaved?: () => void;
-  onAuthGateNavigate?: () => void;
+  onAuthGateNavigate?: () => boolean | void;
   authGateNext?: () => string;
   variant?: "primary" | "outline";
 };
@@ -76,6 +77,7 @@ export function SavePromptButton({
   answers,
   defaultName,
   savedPromptId,
+  available = true,
   customBody,
   generatedBody,
   provenance,
@@ -110,15 +112,13 @@ export function SavePromptButton({
     () => saveSnapshot(name, answers, customBody),
     [answers, customBody, name]
   );
-  const currentSnapshotRef = useRef(currentSnapshot);
   const submittedSnapshotRef = useRef<string | null>(null);
   const handledStateRef = useRef<SaveState | null>(null);
   const [savedSnapshot, setSavedSnapshot] = useState<string | null>(() =>
     editing && !custom ? saveSnapshot(defaultName, answers) : null
   );
   const { account } = useSupabaseAccountState();
-  currentSnapshotRef.current = currentSnapshot;
-  const saved = editing && !custom && savedSnapshot === currentSnapshot;
+  const saved = savedSnapshot === currentSnapshot;
   const stateIsCurrent = submittedSnapshotRef.current === currentSnapshot;
 
   // Once a save succeeds, let the parent drop its local draft and record the
@@ -127,12 +127,10 @@ export function SavePromptButton({
     if (!state.ok || handledStateRef.current === state) return;
     handledStateRef.current = state;
     onSaved?.();
-    if (editing && !custom) {
-      setSavedSnapshot(submittedSnapshotRef.current ?? currentSnapshotRef.current);
-    }
-  }, [state, editing, custom, onSaved]);
+    setSavedSnapshot(submittedSnapshotRef.current);
+  }, [state, onSaved]);
 
-  if (!isSupabaseConfigured()) return null;
+  if (!isSupabaseConfigured() || !available) return null;
 
   if (!account) {
     return (
@@ -154,7 +152,7 @@ export function SavePromptButton({
     );
   }
 
-  if (state.ok && (!editing || custom)) {
+  if (saved && (!editing || custom)) {
     return (
       <div className="save-prompt save-done" role="status">
         <span className="save-ok">Saved ✓</span>

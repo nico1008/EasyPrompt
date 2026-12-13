@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useRef } from "react";
 
 const DEBOUNCE_MS = 400;
+export type DraftStatus = "saved" | "too-big" | "unavailable";
 
 export function useLocalDraft<T>(opts: {
   /** localStorage key (already namespaced by the caller). */
@@ -30,12 +31,11 @@ export function useLocalDraft<T>(opts: {
   parse: (raw: string | null | undefined) => T | null;
   /** Called once on mount with a restored draft, if one exists. */
   onRestore: (value: T) => void;
-  /** Reports each autosave write: "saved" on success, "too-big" when there's
-   *  content but it exceeds the size cap (so the caller can warn the user). */
-  onStatus?: (status: "saved" | "too-big") => void;
-}): { clear: () => void } {
+  onStatus?: (status: DraftStatus) => void;
+}) {
   const { key, enabled, restore = true, value, hasContent, serialize, parse, onRestore, onStatus } = opts;
   const ready = useRef(false);
+  const timer = useRef<number | undefined>(undefined);
   const onRestoreRef = useRef(onRestore);
   onRestoreRef.current = onRestore;
   const serializeRef = useRef(serialize);
@@ -49,31 +49,55 @@ export function useLocalDraft<T>(opts: {
   useEffect(() => {
     if (!enabled || typeof window === "undefined") return;
     if (restore) {
-      const draft = parseRef.current(window.localStorage.getItem(key));
+      let raw: string | null = null;
+      try {
+        raw = window.localStorage.getItem(key);
+      } catch {
+        onStatusRef.current?.("unavailable");
+      }
+      const draft = parseRef.current(raw);
       if (draft) onRestoreRef.current(draft);
     }
     ready.current = true;
   }, [key, enabled, restore]);
 
-  // Debounced autosave on change (only after the restore pass).
-  useEffect(() => {
-    if (!enabled || !ready.current || typeof window === "undefined") return;
-    const handle = window.setTimeout(() => {
-      const serialized = hasContent ? serializeRef.current(value) : null;
-      if (serialized) {
-        window.localStorage.setItem(key, serialized);
-        onStatusRef.current?.("saved");
-      } else {
-        window.localStorage.removeItem(key);
-        if (hasContent) onStatusRef.current?.("too-big");
-      }
-    }, DEBOUNCE_MS);
-    return () => window.clearTimeout(handle);
-  }, [value, hasContent, enabled, key]);
-
   const clear = useCallback(() => {
-    if (typeof window !== "undefined") window.localStorage.removeItem(key);
+    window.clearTimeout(timer.current);
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      onStatusRef.current?.("unavailable");
+    }
   }, [key]);
 
-  return { clear };
+  // Sign-in navigation must flush the same payload as autosave, without the debounce.
+  const persistNow = useCallback(() => {
+    if (!enabled) return true;
+    window.clearTimeout(timer.current);
+    if (!hasContent) {
+      clear();
+      return true;
+    }
+    const serialized = serializeRef.current(value);
+    if (!serialized) {
+      onStatusRef.current?.("too-big");
+      return false;
+    }
+    try {
+      window.localStorage.setItem(key, serialized);
+    } catch {
+      onStatusRef.current?.("unavailable");
+      return false;
+    }
+    onStatusRef.current?.("saved");
+    return true;
+  }, [clear, enabled, hasContent, key, value]);
+
+  useEffect(() => {
+    if (!enabled || !ready.current) return;
+    timer.current = window.setTimeout(persistNow, DEBOUNCE_MS);
+    return () => window.clearTimeout(timer.current);
+  }, [enabled, persistNow]);
+
+  return { clear, persistNow };
 }

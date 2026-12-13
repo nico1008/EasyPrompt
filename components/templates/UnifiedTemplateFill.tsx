@@ -24,11 +24,13 @@ import {
 import { compileTemplate } from "@/lib/templates/compiler";
 import {
   compatibleDraftAnswers,
-  durableFillKey,
   durableFillPrefix,
+  fillAuthReturnPath,
   fillSessionKey,
+  fillStorage,
   makeFillDraft,
-  parseFillDraft,
+  newestFillDraft,
+  readActiveFill,
   templateRevisionKey,
   writeDurableFillDraft,
   type FillDraft,
@@ -163,25 +165,36 @@ function ToggleControl({
   );
 }
 
-export function UnifiedTemplateFill({
-  definition,
-  breadcrumbs,
-  source,
-  initialAnswers,
-  bookmarkTarget,
-  ownerEditHref,
-  mode = "fill",
-  onBackToBuild,
-}: {
+type TemplateFillProps = {
   definition: TemplateDefinition;
   breadcrumbs: BreadcrumbItem[];
   source?: SaveSource;
   initialAnswers?: TemplateAnswers;
+  savedPromptId?: string;
+  saveDefaultName?: string;
   bookmarkTarget?: BookmarkTarget;
   ownerEditHref?: string;
   mode?: "fill" | "test";
   onBackToBuild?: () => void;
-}) {
+};
+
+export function UnifiedTemplateFill(props: TemplateFillProps) {
+  const key = props.savedPromptId ?? fillSessionKey(props.definition);
+  return <TemplateFillSession key={key} {...props} />;
+}
+
+function TemplateFillSession({
+  definition,
+  breadcrumbs,
+  source,
+  initialAnswers,
+  savedPromptId,
+  saveDefaultName,
+  bookmarkTarget,
+  ownerEditHref,
+  mode = "fill",
+  onBackToBuild,
+}: TemplateFillProps) {
   const router = useRouter();
   const blank = useMemo(() => blankTemplateAnswers(definition.document), [definition.document]);
   const [answers, setAnswers] = useState<TemplateAnswers>(() => initialAnswers ?? blank);
@@ -192,7 +205,10 @@ export function UnifiedTemplateFill({
   const [toast, setToast] = useState("");
   const [showErrors, setShowErrors] = useState(false);
   const summaryRef = useRef<HTMLDivElement>(null);
-  const hydratedRef = useRef(false);
+  const useDrafts = mode === "fill" && !initialAnswers && !savedPromptId;
+  const [hydrated, setHydrated] = useState(false);
+  const restoredRef = useRef(false);
+  const authId = useRef("");
   const compiled = useMemo(() => compileTemplate(definition, answers), [answers, definition]);
   const interactive = definition.document.blocks.filter(
     (block): block is InputBlock | OptionalToggleBlock =>
@@ -210,63 +226,56 @@ export function UnifiedTemplateFill({
   );
 
   useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(""), 4000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  useEffect(() => {
     if (mode === "fill" && metricTarget) trackView(metricTarget);
   }, [metricTarget, mode]);
 
   useEffect(() => {
-    if (mode !== "fill" || initialAnswers) {
-      hydratedRef.current = true;
-      return;
-    }
+    if (!useDrafts || restoredRef.current) return;
+    restoredRef.current = true;
     const url = new URL(window.location.href);
+    const local = fillStorage("localStorage");
+    let active: FillDraft | null = null;
     if (url.searchParams.get("restoreDraft") === "1") {
-      const exactKey = durableFillKey(definition);
-      const durable = parseFillDraft(window.localStorage.getItem(exactKey));
-      if (durable) {
-        const restored = compatibleDraftAnswers(durable, definition);
-        setAnswers({ ...blank, ...restored.answers });
-        window.localStorage.removeItem(exactKey);
-      }
+      const id = url.searchParams.get("fillId");
+      if (id) active = readActiveFill(local, definition, id);
       url.searchParams.delete("restoreDraft");
+      url.searchParams.delete("fillId");
       window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-      hydratedRef.current = true;
-      return;
     }
 
-    const session = parseFillDraft(window.sessionStorage.getItem(fillSessionKey(definition)));
-    if (session) {
-      const restored = compatibleDraftAnswers(session, definition);
+    active ??= readActiveFill(fillStorage("sessionStorage"), definition);
+    const restored = active && compatibleDraftAnswers(active, definition);
+    if (restored && Object.values(restored.answers).some(Boolean)) {
       setAnswers({ ...blank, ...restored.answers });
-      hydratedRef.current = true;
-      return;
-    }
-
-    const prefix = durableFillPrefix(definition.identity.template_key);
-    let newest: FillDraft | null = null;
-    for (let index = 0; index < window.localStorage.length; index += 1) {
-      const key = window.localStorage.key(index);
-      if (!key?.startsWith(prefix)) continue;
-      const candidate = parseFillDraft(window.localStorage.getItem(key));
-      if (!candidate) {
-        window.localStorage.removeItem(key);
-        continue;
+    } else {
+      const newest = newestFillDraft(local, definition.identity.template_key);
+      if (newest) {
+        setRestoreCandidate({ draft: newest, stale: newest.revision_key !== templateRevisionKey(definition) });
       }
-      if (!newest || Date.parse(candidate.saved_at) > Date.parse(newest.saved_at)) newest = candidate;
     }
-    if (newest) {
-      setRestoreCandidate({ draft: newest, stale: newest.revision_key !== templateRevisionKey(definition) });
-    }
-    hydratedRef.current = true;
-  }, [blank, definition, initialAnswers, mode]);
+    setHydrated(true);
+  }, [blank, definition, useDrafts]);
 
   useEffect(() => {
-    if (mode !== "fill" || !hydratedRef.current || initialAnswers) return;
+    // Wait for the restored answers to render before writing anything back.
+    if (!useDrafts || !hydrated) return;
     try {
-      window.sessionStorage.setItem(fillSessionKey(definition), JSON.stringify(makeFillDraft(definition, answers)));
+      const key = fillSessionKey(definition);
+      if (Object.values(answers).some(Boolean)) {
+        window.sessionStorage.setItem(key, JSON.stringify(makeFillDraft(definition, answers)));
+      } else {
+        window.sessionStorage.removeItem(key);
+      }
     } catch {
-      // Active state remains in memory; storage failure is non-destructive.
+      // Active state remains in memory when session storage is unavailable.
     }
-  }, [answers, definition, initialAnswers, mode]);
+  }, [answers, definition, hydrated, useDrafts]);
 
   const patchAnswer = useCallback((id: string, value: string | boolean) => {
     setAnswers((current) => ({ ...current, [id]: value }));
@@ -288,34 +297,48 @@ export function UnifiedTemplateFill({
       setCopied(true);
       setToast("Prompt copied to clipboard");
       window.setTimeout(() => setCopied(false), 1600);
-      window.setTimeout(() => setToast(""), 2200);
+    } else {
+      setToast("Copy failed. Select the Prompt text and copy it manually.");
     }
   }, [compiled, metricTarget, revealValidation]);
 
-  const saveForLater = useCallback(() => {
-    const result = writeDurableFillDraft(window.localStorage, definition, answers);
+  const persistFill = useCallback((id?: string) => {
+    const result = writeDurableFillDraft(fillStorage("localStorage"), definition, answers, id);
     if (result === "saved") {
-      setToast("Your answers were saved on this device for 30 days");
-      window.setTimeout(() => setToast(""), 2400);
+      if (!id) {
+        setRestoreCandidate(null);
+        setToast("Your answers were saved on this device for 30 days");
+      }
     } else if (result === "too_large") {
       setToast("Local draft storage is full. Remove an older draft and try again.");
     } else {
-      setToast("This browser could not save the fill draft. Your answers remain open.");
+      setToast("This browser could not save your answers. Keep this page open or copy your Prompt.");
     }
+    return result === "saved";
   }, [answers, definition]);
+
+  const authGateNext = useCallback(() => {
+    authId.current = crypto.randomUUID();
+    return fillAuthReturnPath(window.location.href, authId.current);
+  }, []);
 
   const startFresh = useCallback(() => {
     setAnswers(blank);
     setRestoreCandidate(null);
     setRestoreNotice("");
-    window.sessionStorage.removeItem(fillSessionKey(definition));
+    setShowErrors(false);
     const prefix = durableFillPrefix(definition.identity.template_key);
-    const remove: string[] = [];
-    for (let index = 0; index < window.localStorage.length; index += 1) {
-      const key = window.localStorage.key(index);
-      if (key?.startsWith(prefix)) remove.push(key);
+    try {
+      const storage = window.localStorage;
+      const remove: string[] = [];
+      for (let index = 0; index < storage.length; index += 1) {
+        const key = storage.key(index);
+        if (key?.startsWith(prefix)) remove.push(key);
+      }
+      remove.forEach((key) => storage.removeItem(key));
+    } catch {
+      setToast("The form is clear, but this browser could not remove earlier drafts.");
     }
-    remove.forEach((key) => window.localStorage.removeItem(key));
   }, [blank, definition]);
 
   const restore = useCallback(() => {
@@ -338,10 +361,10 @@ export function UnifiedTemplateFill({
       provenance,
       created_at: new Date().toISOString(),
     })) {
-      setToast("This Prompt is too large to open in the editor");
+      setToast("This browser could not open the editor. Copy your Prompt to keep it.");
       return;
     }
-    router.push("/build/prompt?templateDraft=1");
+    router.push(`/build/prompt?templateDraft=${encodeURIComponent(provenance.template_key)}`);
   }, [compiled.actions.can_save_prompt, compiled.text, definition.metadata.title, provenance, router]);
 
   const requiredMissing = compiled.completion.missing_required_block_ids;
@@ -451,19 +474,21 @@ export function UnifiedTemplateFill({
             })}
           </div>
 
-          <div className="ut-form-actions">
-            {mode === "test" ? (
-              <>
-                <button className="btn btn-ghost btn-sm" onClick={() => setAnswers(suggestedTemplateAnswers(definition.document))}>Load suggested answers</button>
-                <button className="btn btn-ghost btn-sm" onClick={() => setAnswers(blank)}>Reset test answers</button>
-              </>
-            ) : (
-              <>
-                <button className="btn btn-ghost btn-sm" onClick={saveForLater}>Save for later</button>
-                <button className="btn btn-ghost btn-sm" onClick={startFresh}>Start fresh</button>
-              </>
-            )}
-          </div>
+          {(mode === "test" || useDrafts) && (
+            <div className="ut-form-actions">
+              {mode === "test" ? (
+                <>
+                  <button className="btn btn-ghost btn-sm" onClick={() => setAnswers(suggestedTemplateAnswers(definition.document))}>Load suggested answers</button>
+                  <button className="btn btn-ghost btn-sm" onClick={() => setAnswers(blank)}>Reset test answers</button>
+                </>
+              ) : (
+                <>
+                  <button className="btn btn-ghost btn-sm" onClick={() => persistFill()}>Save for later</button>
+                  <button className="btn btn-ghost btn-sm" onClick={startFresh}>Start fresh</button>
+                </>
+              )}
+            </div>
+          )}
         </section>
 
         <aside className="ut-prompt" aria-label="Generated Prompt">
@@ -495,29 +520,19 @@ export function UnifiedTemplateFill({
             <button className="btn btn-ghost btn-sm" disabled={!compiled.actions.can_save_prompt} onClick={editAsPrompt}>
               <Icon name="wrench" size={14} /> Edit as Prompt
             </button>
-            {source && source.kind !== "community" && compiled.actions.can_save_prompt && (
-              <SavePromptButton
-                source={source}
-                answers={savedAnswers}
-                defaultName={definition.metadata.title}
-                generatedBody={compiled.text}
-                provenance={provenance}
-                onAuthGateNavigate={saveForLater}
-                authGateNext={() => `${window.location.pathname}?restoreDraft=1`}
-                variant="outline"
-              />
-            )}
-            {(!source || source.kind === "community") && compiled.actions.can_save_prompt && (
-              <SavePromptButton
-                answers={savedAnswers}
-                defaultName={definition.metadata.title}
-                customBody={compiled.text}
-                provenance={provenance}
-                onAuthGateNavigate={saveForLater}
-                authGateNext={() => `${window.location.pathname}?restoreDraft=1`}
-                variant="outline"
-              />
-            )}
+            <SavePromptButton
+              {...(source && source.kind !== "community"
+                ? { source, generatedBody: compiled.text }
+                : { customBody: compiled.text })}
+              available={compiled.actions.can_save_prompt}
+              savedPromptId={savedPromptId}
+              answers={savedAnswers}
+              defaultName={saveDefaultName ?? definition.metadata.title}
+              provenance={provenance}
+              onAuthGateNavigate={useDrafts ? () => persistFill(authId.current) : undefined}
+              authGateNext={useDrafts ? authGateNext : undefined}
+              variant="outline"
+            />
           </div>
           {!compiled.actions.can_save_prompt && compiled.actions.save_disabled_reason && (
             <p className="ut-action-note">{compiled.actions.save_disabled_reason}</p>

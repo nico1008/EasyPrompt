@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CATEGORIES, TEMPLATES } from "@/data/templates";
 import { EXAMPLE_PROMPTS } from "@/data/prompts";
 import { profileSchema } from "@/lib/auth/schemas";
@@ -112,6 +112,20 @@ describe("workflow helpers", () => {
 });
 
 describe("workflow route safety", () => {
+  it("keeps the catalog available without creating a Supabase client when accounts are off", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
+    vi.doMock("server-only", () => ({}));
+    try {
+      const { listCommunityWorkflows, getCommunityWorkflow } = await import("@/lib/userWorkflows/repo");
+      await expect(listCommunityWorkflows()).resolves.toEqual([]);
+      await expect(getCommunityWorkflow("example")).resolves.toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+      vi.doUnmock("server-only");
+    }
+  });
+
   it("reserves the workflows route from profile usernames", () => {
     expect(profileSchema.safeParse({ username: "workflows" }).success).toBe(false);
   });

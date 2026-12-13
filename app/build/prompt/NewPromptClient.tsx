@@ -5,47 +5,43 @@
  * otherwise starts blank. The seed source keys the local draft so a blank prompt
  * and a "from example" prompt don't clobber each other. */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { getExamplePrompt } from "@/data/prompts";
 import { PromptEditor } from "@/components/builder/PromptEditor";
+import { PageLoading } from "@/components/PageLoading";
 import { consumeEditAsPromptDraft, type EditAsPromptDraft } from "@/lib/templates/editAsPrompt";
 
 export function NewPromptClient() {
   const params = useSearchParams();
   const from = params.get("from");
-  const templateDraft = params.get("templateDraft") === "1";
-  const [generated, setGenerated] = useState<EditAsPromptDraft | null>(null);
+  const templateKey = params.get("templateDraft");
+  if (templateKey && /^(curated|user):[a-zA-Z0-9_-]{1,150}$/.test(templateKey)) {
+    return <GeneratedPromptEditor key={templateKey} templateKey={templateKey} />;
+  }
+  const example = from && getExamplePrompt(from);
+  if (!example) return <PromptEditor key="new" />;
+  const draftId = `new-from-${from}`;
+  return <PromptEditor key={draftId} draftId={draftId} initialName={`${example.title} (my version)`} initialBody={example.body} />;
+}
 
+function GeneratedPromptEditor({ templateKey }: { templateKey: string }) {
+  const [seed, setSeed] = useState<EditAsPromptDraft | null>();
+  const consumed = useRef(false);
   useEffect(() => {
-    if (templateDraft) setGenerated(consumeEditAsPromptDraft());
-  }, [templateDraft]);
+    if (consumed.current) return;
+    consumed.current = true;
+    setSeed(consumeEditAsPromptDraft(templateKey));
+  }, [templateKey]);
 
-  const seed = useMemo(() => {
-    if (generated) {
-      return {
-        draftId: `template-${generated.provenance.template_key}`,
-        name: generated.name,
-        body: generated.body,
-        provenance: generated.provenance,
-      };
-    }
-    if (from) {
-      const ex = getExamplePrompt(from);
-      if (ex) {
-        return { draftId: `new-from-${from}`, name: `${ex.title} (my version)`, body: ex.body, provenance: undefined };
-      }
-    }
-    return { draftId: "new", name: "", body: "", provenance: undefined };
-  }, [from, generated]);
-
+  // Don't mount the unrelated blank editor while reading the one-time handoff.
+  if (seed === undefined) return <PageLoading label="Loading Prompt editor" />;
   return (
     <PromptEditor
-      key={seed.draftId}
-      draftId={seed.draftId}
-      initialName={seed.name}
-      initialBody={seed.body}
-      initialProvenance={seed.provenance}
+      draftId={`template-${templateKey}`}
+      initialName={seed?.name}
+      initialBody={seed?.body}
+      initialProvenance={seed?.provenance}
     />
   );
 }
