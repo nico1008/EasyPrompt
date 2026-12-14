@@ -15,9 +15,10 @@ import { useRouter } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { buildPromptFromBlocks, openInUrl } from "@/lib/buildPrompt";
 import { analyzeDoc, type HealthStatus } from "@/lib/blocks/health";
-import { MAX_NOTEBOOK_JSON } from "@/lib/blocks/schema";
+import { blockDocSaveError, MAX_NOTEBOOK_JSON } from "@/lib/blocks/schema";
 import type { Block, BlockDoc } from "@/lib/blocks/types";
-import { newBlockId } from "@/lib/blocks/defaults";
+import { defaultOutcome, hasTemplateDraft, starterHref } from "@/lib/drafts/build";
+import { newBlockId, newSectionBlock, newVariableBlock } from "@/lib/blocks/defaults";
 import { useNotebookDraft } from "@/lib/drafts/useNotebookDraft";
 import type { DraftStatus } from "@/lib/drafts/useLocalDraft";
 import {
@@ -108,7 +109,7 @@ export function PromptBuilder({
   initialShareSlug = null,
   initialVisibility = "private",
   initialEditVersion,
-  initialOutcome = "Fill the reusable inputs to generate a Prompt.",
+  initialOutcome = defaultOutcome,
   initialCategory = "work",
   initialIcon = "briefcase",
 }: {
@@ -152,7 +153,14 @@ export function PromptBuilder({
   const serializedDoc = useMemo(() => JSON.stringify(doc), [doc]);
   const localDraftDoc = useMemo<BlockDoc>(() => ({ ...doc, outcome, category, icon }), [category, doc, icon, outcome]);
   const editorSnapshot = useMemo(() => JSON.stringify({ doc, outcome, category, icon }), [category, doc, icon, outcome]);
-  const saveError = serializedDoc.length > MAX_NOTEBOOK_JSON ? "This Template is too large to save." : null;
+  const empty = !doc.blocks.length;
+  const hasOutput = Boolean(built.text) && doc.blocks.some(block => block.enabled && (
+    (block.kind === "section" && block.body.trim()) ||
+    (block.kind === "variable" && block.value.trim()) ||
+    (block.kind === "optional_toggle" && block.suggestedSelected && block.injectedText.trim())
+  ));
+  const hasDraft = hasTemplateDraft(localDraftDoc);
+  const saveError = serializedDoc.length > MAX_NOTEBOOK_JSON ? "This Template is too large to save." : blockDocSaveError(doc);
 
   /* Anonymous autosave — off in edit mode (the saved row is the source of truth). */
   const { clear: clearDraft, persistNow } = useNotebookDraft({
@@ -160,7 +168,7 @@ export function PromptBuilder({
     enabled: notebookId === undefined || initialEditVersion !== undefined,
     restore: notebookId === undefined,
     doc: localDraftDoc,
-    hasContent: built.answered > 0 || doc.title.trim().length > 0 || outcome.trim().length > 0,
+    hasContent: hasDraft,
     onRestore: (restored) => {
       setDoc(restored);
       if (restored.outcome !== undefined) setOutcome(restored.outcome);
@@ -185,8 +193,8 @@ export function PromptBuilder({
         : "Saved"
       : tooBig
         ? "Too long to autosave — save it to keep it"
-        : draftStatus === "saved"
-          ? "Draft saved"
+        : draftStatus === "saved" && hasDraft
+          ? "Draft in this browser"
           : null;
   const saveLabel = draftStatus === "unavailable" && (notebookId === undefined || !online)
     ? "Browser storage unavailable. Keep this page open."
@@ -300,6 +308,7 @@ export function PromptBuilder({
       blocks.splice(at, 0, block);
       return { ...d, blocks };
     });
+    setMobileView("build");
     setFocusId(block.id);
   }, []);
 
@@ -406,7 +415,7 @@ export function PromptBuilder({
           category,
           icon,
         })}
-        breadcrumbs={[{ href: "/build", label: "Builder" }, { label: doc.title || "Untitled Template" }]}
+        breadcrumbs={[{ href: "/build", label: "Build" }, { label: doc.title || "Untitled Template" }]}
         mode="test"
         onBackToBuild={() => setWorkspaceMode("build")}
       />
@@ -421,8 +430,8 @@ export function PromptBuilder({
       <div className="pb-nav">
         <Breadcrumbs
           items={[
-            { href: notebookId ? "/my" : "/build", label: notebookId ? "My Library" : "Builder" },
-            { label: doc.title || (notebookId ? "Untitled template" : "New template") },
+            { href: notebookId ? "/my" : "/build", label: notebookId ? "My Library" : "Build" },
+            { label: notebookId ? doc.title || "Untitled Template" : "Template editor" },
           ]}
         />
       </div>
@@ -433,7 +442,7 @@ export function PromptBuilder({
           <BuilderTitleField
             kind="template"
             value={doc.title}
-            placeholder="Untitled template"
+            placeholder="Untitled Template"
             onValueChange={(title) => setDoc((current) => ({ ...current, title }))}
           />
         </div>
@@ -477,8 +486,8 @@ export function PromptBuilder({
               canPublish={initialEditVersion === undefined || (!dirty && cloudStatus === "saved")}
             />
           )}
-          <ExportMenu text={built.text} onDownload={download} />
-          {(notebookId === undefined || initialEditVersion === undefined) && (
+          {hasOutput && <ExportMenu text={built.text} onDownload={download} />}
+          {(!empty || notebookId) && (notebookId === undefined || initialEditVersion === undefined) && (
             <SaveControl
               notebookId={notebookId}
               name={doc.title}
@@ -495,12 +504,12 @@ export function PromptBuilder({
               onAuthGateNavigate={persistNow}
             />
           )}
-          <button className="btn btn-ghost btn-sm" onClick={() => void copy()} disabled={!built.text}>
+          {hasOutput && <button className="btn btn-ghost btn-sm" onClick={() => void copy()}>
             <Icon name="copy" size={14} /> Copy
-          </button>
-          <button className="btn btn-primary btn-sm" onClick={() => setWorkspaceMode("test")}>
-            <Icon name="review" size={14} /> Test as user
-          </button>
+          </button>}
+          {!empty && <button className="btn btn-primary btn-sm" onClick={() => setWorkspaceMode("test")}>
+            <Icon name="review" size={14} /> Test Template
+          </button>}
         </div>
       </header>
 
@@ -525,19 +534,23 @@ export function PromptBuilder({
       )}
 
       {/* ---- narrow-screen view switch (≤860px; hidden on desktop) ---- */}
-      <div className="pb-viewtoggle" role="group" aria-label="Builder view">
-        <button type="button" aria-pressed="true" className="pb-viewtab on" onClick={() => setMobileView("build")}>Build</button>
-        <button type="button" aria-pressed="false" className="pb-viewtab" onClick={() => setWorkspaceMode("test")}>Test</button>
-      </div>
+      {!empty && (
+        <div className="pb-viewtoggle" role="group" aria-label="Builder view">
+          {(["build", "outline", "preview"] as const).map(view => (
+            <button type="button" key={view} aria-pressed={mobileView === view}
+              className={mobileView === view ? "pb-viewtab on" : "pb-viewtab"}
+              onClick={() => setMobileView(view)}>{view}</button>
+          ))}
+        </div>
+      )}
 
-      {/* ---- 3-pane workspace ---- */}
-      <div className={`pb-grid m-${mobileView}`}>
-        <Outline
+      <div className={empty ? "pb-start" : `pb-grid m-${mobileView}`}>
+        {!empty && <Outline
           blocks={doc.blocks}
           activeId={activeId}
           onJump={jumpTo}
           onAdd={() => openPalette(doc.blocks.length)}
-        />
+        />}
 
         <div className="pb-canvas">
           <details className="pb-template-details panel">
@@ -572,17 +585,32 @@ export function PromptBuilder({
             </div>
           </details>
           {doc.blocks.length === 0 ? (
-            <div className="pb-empty panel">
-              <Icon name="plus" size={20} />
-              <h2>Build a reusable template, block by block</h2>
-              <p>Add the parts — a role, an objective, context, examples, and your own variables — and reuse it to generate a prompt whenever you need one. The preview on the right shows what it produces.</p>
-              <button className="btn btn-primary btn-sm" onClick={() => openPalette(0)}>
-                <Icon name="plus" size={14} /> Add your first block
-              </button>
-              <p className="pb-empty-alt">
-                Want a head start? <Link href="/templates">Browse ready-made templates →</Link>
-              </p>
-            </div>
+            <section className="pb-empty panel">
+              <h2>Start your Template</h2>
+              <p>Combine instructions that stay the same with inputs people fill in each time.</p>
+              <div className="pb-starters">
+                {([
+                  ["list", "Basic structure", "An objective, a reusable input and an output format.", () => [newSectionBlock("task"), newVariableBlock("textarea"), newSectionBlock("output")]],
+                  ["heading", "Instructions", "Write the task you want the AI to perform.", () => [newSectionBlock("task")]],
+                  ["zap", "Reusable input", "Ask a question and use the answer in your Prompt.", () => [newVariableBlock()]],
+                ] as const).map(([glyph, label, help, make]) => (
+                  <button type="button" key={label} onClick={() => {
+                    const blocks = make();
+                    setDoc({ ...doc, blocks });
+                    setMobileView("build");
+                    setFocusId(blocks[0].id);
+                  }}>
+                    <Icon name={glyph} size={17} />
+                    <span><strong>{label}</strong>{help}</span>
+                    <Icon name="plus" size={15} />
+                  </button>
+                ))}
+              </div>
+              <div className="pb-start-links">
+                <button className="btn btn-ghost btn-sm" onClick={() => openPalette(0)}>Browse all blocks</button>
+                {!notebookId && draftId === "new" && <Link href={starterHref("template")}>Try a React example <Icon name="arrow-right" size={14} /></Link>}
+              </div>
+            </section>
           ) : (
             doc.blocks.map((b, i) => (
               <div className="pb-block-slot" key={b.id}>
@@ -637,18 +665,19 @@ export function PromptBuilder({
         </div>
 
         {/* ---- inspector: preview + health ---- */}
-        <aside className="pb-inspector">
+        {!empty && <aside className="pb-inspector">
           <CodeWell
             title={`${(doc.title || "prompt").replace(/\s+/g, "-").toLowerCase()}.md`}
             segments={built.segments}
-            tokens={built.tokens}
+            tokens={built.text ? built.tokens : 0}
             kb={built.kb}
             empty={<span className="pb-preview-empty">Your prompt appears here as you add blocks.</span>}
             footer={<span className="pb-foot-count">{built.answered} of {built.total} active</span>}
           />
 
-          <PromptHealth health={health} />
-        </aside>
+          {hasOutput && <PromptHealth health={health} />}
+          {saveError && <p className="helper">{saveError}</p>}
+        </aside>}
       </div>
 
       <BlockPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onInsert={insertEntry} />
@@ -659,19 +688,21 @@ export function PromptBuilder({
 /* --------------------------- prompt health panel -------------------------- */
 const HEALTH_STATUS: Record<HealthStatus, string> = {
   empty: "Empty",
-  "needs-objective": "Add an objective",
+  "needs-objective": "Optional",
   ready: "Ready",
 };
 
 function PromptHealth({ health }: { health: ReturnType<typeof analyzeDoc> }) {
+  const warnings = health.warnings.filter(item => item.id !== "blank-variables");
   return (
-    <div className="pb-health panel">
-      <div className="pb-health-head">
-        <span className="pb-health-title">Prompt health</span>
+    <details className="pb-health panel">
+      <summary className="pb-health-head">
+        <span className="pb-health-title">Writing suggestions</span>
         <span className={`pb-health-status ${health.status}`} role="status">
           {HEALTH_STATUS[health.status]}
         </span>
-      </div>
+        <Icon name="chevron" size={14} />
+      </summary>
 
       <div className="pb-checks-head">
         Suggested sections <span>· optional, a focused prompt can be short</span>
@@ -685,9 +716,9 @@ function PromptHealth({ health }: { health: ReturnType<typeof analyzeDoc> }) {
         ))}
       </ul>
 
-      {health.warnings.length > 0 && (
+      {warnings.length > 0 && (
         <ul className="pb-warnings">
-          {health.warnings.map((w) => (
+          {warnings.map((w) => (
             <li key={w.id} className={`pb-warn ${w.severity}`}>
               <Icon name={w.severity === "warn" ? "review" : "letter"} size={14} />
               <span>{w.message}</span>
@@ -695,7 +726,7 @@ function PromptHealth({ health }: { health: ReturnType<typeof analyzeDoc> }) {
           ))}
         </ul>
       )}
-    </div>
+    </details>
   );
 }
 
@@ -756,15 +787,14 @@ function SaveSubmit({
   disabled: boolean;
 }) {
   const { pending } = useFormStatus();
-  // Secondary (dark) so it doesn't compete with the indigo Copy primary.
   return (
     <button
-      className="btn btn-ink btn-sm"
+      className="btn btn-ghost btn-sm"
       type="submit"
       disabled={pending || saved || disabled}
       title={disabled ? "Add content or a reusable input first" : undefined}
     >
-      {pending ? "Saving…" : saved ? "Saved" : editing ? "Save" : "Save template"}
+      {pending ? "Saving…" : saved ? "Saved" : editing ? "Save" : "Save Template"}
     </button>
   );
 }
@@ -820,16 +850,16 @@ function SaveControl({
   if (!account) {
     return (
       <AuthGatedButton
-        className="btn btn-ink btn-sm"
+        className="btn btn-ghost btn-sm"
         disabled={Boolean(saveError)}
-        next={() => currentAuthNext("/build")}
+        next={() => currentAuthNext("/build/template")}
         prompt={{
-          title: "Save this template",
-          body: "Create an account to save for later.",
+          title: "Save this Template",
+          body: "Log in to keep this Template in My Library.",
         }}
         onBeforeAuthNavigate={onAuthGateNavigate}
       >
-        {editing ? "Save" : "Save template"}
+        {editing ? "Save" : "Save Template"}
       </AuthGatedButton>
     );
   }

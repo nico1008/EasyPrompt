@@ -11,11 +11,12 @@
  * alignment contract) — every layout-affecting property is set on BOTH via the
  * shared selector in MarkdownEditorSurface.css. */
 
-import { useMemo, type ReactNode } from "react";
+import { useMemo, type ReactNode, type Ref } from "react";
 import { highlightMarkdown } from "@/lib/markdown/highlight";
 import "./MarkdownEditorSurface.css";
 
 export function MarkdownEditorSurface({
+  inputRef,
   value,
   onChange,
   fileName,
@@ -26,6 +27,7 @@ export function MarkdownEditorSurface({
   className,
   tag,
 }: {
+  inputRef?: Ref<HTMLTextAreaElement>;
   value: string;
   onChange: (value: string) => void;
   fileName: string;
@@ -64,6 +66,7 @@ export function MarkdownEditorSurface({
           {needsGuard && <span>{"\n"}</span>}
         </pre>
         <textarea
+          ref={inputRef}
           className="md-input"
           value={value}
           onChange={(e) => onChange(e.target.value)}

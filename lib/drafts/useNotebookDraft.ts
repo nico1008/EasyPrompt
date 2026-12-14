@@ -25,6 +25,7 @@ export function useNotebookDraft(opts: {
     key: notebookDraftKey(opts.notebookId),
     enabled: opts.enabled,
     restore: opts.restore,
+    flushOnExit: opts.restore !== false,
     value: opts.doc,
     hasContent: opts.hasContent,
     serialize: serializeNotebookDraft,

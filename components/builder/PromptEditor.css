@@ -1,32 +1,56 @@
-/* Single-pane Markdown Prompt editor. Scoped under .prompt-editor (imported CSS is
-   global). Root transparent so the ambient grid shows; the editor itself is the
-   dark .md surface. The mirror <pre> and the <textarea> MUST keep identical box
-   metrics (the alignment contract) — every layout-affecting property below is set
-   on BOTH via the shared selector. Only color/weight/italic differ between them,
-   which is width-safe in a monospace font. */
-
 .prompt-editor { background: transparent; }
-
-.pe-wrap { max-width: 880px; margin: 0 auto; padding: 30px 24px 96px; }
-.pe-nav {
+.prompt-editor .pe-wrap { max-width: 930px; margin: auto; padding: 24px 24px 80px; }
+.prompt-editor .pe-nav { display: flex; align-items: center; margin-bottom: 20px; }
+.prompt-editor .pe-save-form { display: inline-flex; }
+.prompt-editor .pe-err { margin: 10px 2px 0; color: var(--danger); font: 500 13px var(--font-sans); }
+.prompt-editor .pe-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+.prompt-editor .pe-top small { color: var(--fg-2); white-space: nowrap; font-size: 12px; }
+.prompt-editor .pe-tools {
   display: flex;
+  gap: 5px;
   align-items: center;
-  margin-bottom: 20px;
+  padding: 8px 12px;
+  background: white;
+  border: 1px solid var(--line-2);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+  color: var(--fg-2);
+  font-size: 12px;
 }
-.pe-save-form { display: inline-flex; }
-
-.pe-err { margin: 10px 2px 0; color: var(--danger); font: 500 13px var(--font-sans); }
-
-.pe-title-editor { margin-bottom: 16px; }
-
-/* The dark .md-file editor surface (.md-editor / .md-bar / .md-surface / mirror +
-   input / .hl-*) now lives in MarkdownEditorSurface.css, imported by the shared
-   component this page renders. */
-
-.pe-hint { font: 400 12px var(--font-sans); color: var(--fg-3); margin: 12px 2px 0; }
-.pe-hint code { font-family: var(--font-mono); background: var(--bg-3); padding: 1px 5px; border-radius: var(--r-1); color: var(--fg-2); }
-
+.prompt-editor .pe-tools span { margin-right: 8px; }
+.prompt-editor .pe-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--bg-2);
+  border-radius: 7px;
+  padding: 0 10px;
+  min-height: 32px;
+  font: 560 12px var(--font-sans);
+  border: 1px solid var(--line-1);
+  color: var(--fg-2);
+}
+.prompt-editor .pe-tools button:hover { color: var(--prompt-accent); background: var(--prompt-accent-soft); }
+.prompt-editor .md-editor { border-radius: 0 0 14px 14px; background: #161d31; }
+.prompt-editor .md-mirror { min-height: clamp(280px, 42vh, 550px); }
+.prompt-editor .md-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prompt-editor .md-meta { white-space: nowrap; color: #b7c1d5; }
+.prompt-editor .md-input::placeholder { color: #a7b3cd; }
+.prompt-editor .pd-actions { position: sticky; bottom: 10px; background: white; z-index: var(--z-copybar); border-color: var(--line-2); box-shadow: var(--shadow-2); }
+.prompt-editor .pd-action-main .btn-primary { background: var(--prompt-accent); color: white; }
+.prompt-editor .pe-example { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; color: var(--prompt-accent); font: 600 13px var(--font-sans); }
 @media (max-width: 640px) {
-  .pe-wrap { padding: 16px 14px 96px; }
-  .pe-nav { margin-bottom: 16px; }
+  .prompt-editor .pe-wrap { padding: 16px 14px 72px; }
+  .prompt-editor .pe-nav { margin-bottom: 12px; }
+  .prompt-editor .pe-top { display: grid; gap: 4px; }
+  .prompt-editor .pe-tools { padding: 5px; gap: 3px; }
+  .prompt-editor .pe-tools span { display: none; }
+  .prompt-editor .pe-tools button { flex: 1; padding-inline: 3px; min-height: 44px; }
+  .prompt-editor .pd-actions { padding: 8px; gap: 6px; bottom: max(6px, env(safe-area-inset-bottom)); }
+  .prompt-editor .pd-actions .btn { padding-inline: 10px; min-height: 44px; }
+  .prompt-editor .md-mirror, .prompt-editor .md-input { font-size: 16px; }
+}
+@media (max-width: 365px) {
+  .prompt-editor .pe-tools .ui-icon { display: none; }
 }

@@ -9,9 +9,11 @@
  * detail pages. Anon-safe (local draft + Copy/Open-in logged out; Save prompts
  * sign-in). Reused by /build/prompt (new) and /my/prompts/[id] (manual). */
 
+import Link from "next/link";
+import { buildDraftKey, starterHref } from "@/lib/drafts/build";
 import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { flushSync, useFormStatus } from "react-dom";
 import { Icon } from "@/components/Icon";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AuthGatedButton, currentAuthNext } from "@/components/AuthGatedButton";
@@ -70,7 +72,9 @@ export function PromptEditor({
   const [body, setBody] = useState(initialBody);
   const [provenance, setProvenance] = useState(initialProvenance);
   const [draftStatus, setDraftStatus] = useState<DraftStatus>();
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const copied = copyState === "copied";
   const { account } = useSupabaseAccountState();
   const currentSnapshot = useMemo(() => promptSnapshot(name, body), [body, name]);
   const currentSnapshotRef = useRef(currentSnapshot);
@@ -91,12 +95,13 @@ export function PromptEditor({
   // Local draft autosave (new prompts only — a saved row wins when editing).
   const draft = useMemo(() => ({ name, body, provenance }), [name, body, provenance]);
   const { clear, persistNow } = useLocalDraft({
-    key: `easyprompt.promptdraft.${draftId}`,
+    key: buildDraftKey("prompt", draftId),
     enabled: !editing,
     value: draft,
-    restore: !initialBody,
+    restore: !initialBody || draftId.startsWith("new-from-"),
+    flushOnExit: true,
     onStatus: setDraftStatus,
-    hasContent: body.trim().length > 0,
+    hasContent: Boolean(name.trim() || body.trim()),
     serialize: (v) => {
       const s = JSON.stringify(v);
       return s.length > 24_000 ? null : s;
@@ -138,16 +143,26 @@ export function PromptEditor({
     }
   }, [state, editing, clear, router]);
 
-  const tokens = Math.max(1, Math.ceil(body.length / 4));
+  const tokens = Math.ceil(body.length / 4);
   const kb = (new TextEncoder().encode(body).length / 1024).toFixed(1);
   const hasBody = body.trim().length > 0;
 
   const copy = useCallback(async () => {
-    if (await copyText(body)) {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    }
+    setCopyState(await copyText(body) ? "copied" : "failed");
+    window.setTimeout(() => setCopyState("idle"), 2200);
   }, [body]);
+
+  function insertSection(heading: string) {
+    const field = editor.current;
+    if (!field) return;
+    const index = field.selectionStart;
+    const before = body.slice(0, index);
+    const after = body.slice(index);
+    const prefix = before + (before && !before.endsWith("\n") ? "\n\n" : "") + "# " + heading + "\n";
+    flushSync(() => setBody(prefix + after));
+    field.focus();
+    field.setSelectionRange(prefix.length, prefix.length);
+  }
 
   const fileName = `${(name || "untitled").replace(/\s+/g, "-").toLowerCase()}.md`;
   const providerLinks: ProviderOpenLinks = {
@@ -179,8 +194,8 @@ export function PromptEditor({
       disabled={!hasBody}
       next={() => currentAuthNext("/build/prompt")}
       prompt={{
-        title: "Save this prompt",
-        body: "Create an account to save and reuse.",
+        title: "Save this Prompt",
+        body: "Log in to keep this Prompt in My Library.",
       }}
       onBeforeAuthNavigate={persistNow}
     >
@@ -196,33 +211,49 @@ export function PromptEditor({
         <div className="pe-nav">
           <Breadcrumbs
             items={[
-              { href: editing ? "/my" : "/build", label: editing ? "My Library" : "Builder" },
-              { label: name || (editing ? "Untitled prompt" : "New prompt") },
+              { href: editing ? "/my" : "/build", label: editing ? "My Library" : "Build" },
+              { label: editing ? name || "Untitled Prompt" : "Prompt editor" },
             ]}
           />
         </div>
 
-        <BuilderTitleField
-          kind="prompt"
-          value={name}
-          onValueChange={setName}
-          placeholder="Untitled prompt"
-          className="pe-title-editor"
-        />
+        <div className="pe-top">
+          <BuilderTitleField
+            kind="prompt"
+            value={name}
+            onValueChange={setName}
+            placeholder="Untitled Prompt"
+            className="pe-title-editor"
+          />
+          {!editing && draftStatus === "saved" && (name.trim() || hasBody) && (
+            <small role="status">Draft in this browser</small>
+          )}
+        </div>
 
+        <div className="pe-tools" role="group" aria-label="Insert a Markdown section">
+          <span>Insert section</span>
+          {["Role", "Task", "Context", "Output"].map(label => (
+            <button type="button" key={label} onClick={() => insertSection(label)}>
+              <Icon name="plus" size={13} />{label}
+            </button>
+          ))}
+        </div>
         <MarkdownEditorSurface
+          inputRef={editor}
           value={body}
           onChange={setBody}
           fileName={fileName}
           tokens={tokens}
           kb={kb}
-          placeholder={"Write your prompt in markdown…\n\n# Role\nYou are a…\n\n# Task\n…"}
+          placeholder="What should the AI do? Write here or insert a section above."
         />
 
+        {copyState === "failed" && <p className="pe-err" role="alert">Clipboard unavailable. Select the text and copy it manually.</p>}
         <DetailActions
           primary={
             <button
               className="btn btn-primary btn-sm"
+              aria-live="polite"
               onClick={() => void copy()}
               disabled={!hasBody}
             >
@@ -244,10 +275,11 @@ export function PromptEditor({
           </p>
         )}
 
-        <p className="pe-hint">
-          Markdown is highlighted live — <code>#</code> headings, <code>- </code> lists,{" "}
-          <code>**bold**</code>, and <code>`code`</code>.
-        </p>
+        {!editing && draftId === "new" && !hasBody && (
+          <Link className="pe-example" href={starterHref("prompt")}>
+            Try a bug report example <Icon name="arrow-right" size={14} />
+          </Link>
+        )}
       </div>
     </main>
   );

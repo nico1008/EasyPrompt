@@ -180,23 +180,35 @@
 .pbuilder .pb-add-option { justify-self: start; }
 .pbuilder .pb-block-slot { display: flex; flex-direction: column; }
 
-/* empty state */
-.pbuilder .pb-empty {
-  padding: 48px 28px;
-  text-align: center;
-  border-style: dashed;
-  display: flex;
-  flex-direction: column;
+.pbuilder:has(.pb-start) { max-width: 860px; }
+.pbuilder .pb-start .pb-template-details { order: 1; margin-top: 16px; }
+.pbuilder .pb-empty { padding: clamp(16px,3vw,28px); }
+.pbuilder .pb-empty h2 { font: 640 22px var(--font-sans); letter-spacing: -.035em; margin: 0; }
+.pbuilder .pb-empty p { font: 400 14px/1.5 var(--font-sans); margin: 6px 0 20px; color: var(--fg-2); }
+.pbuilder .pb-starters { display: grid; gap: 10px; }
+.pbuilder .pb-starters button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 10px;
+  text-align: left;
+  gap: 14px;
+  padding: 14px;
+  background: white;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  color: #4848db;
 }
-.pbuilder .pb-empty .ui-icon { color: var(--accent); }
-.pbuilder .pb-empty h2 { font: 600 18px var(--font-sans); margin: 4px 0 0; color: var(--fg-1); }
-.pbuilder .pb-empty p { font-size: 14px; color: var(--fg-2); margin: 0; max-width: 380px; line-height: 1.5; }
-.pbuilder .pb-empty .btn { margin-top: 8px; }
-.pbuilder .pb-empty-alt { font-size: 13px; color: var(--fg-3); margin-top: 4px; }
-.pbuilder .pb-empty-alt a { color: var(--accent); }
-.pbuilder .pb-empty-alt a:hover { text-decoration: underline; }
+.pbuilder .pb-starters button:first-child { background: #f7f7ff; border-color: #ceceff; }
+.pbuilder .pb-starters button:hover { border-color: var(--accent); }
+.pbuilder .pb-starters span { color: var(--fg-2); font: 400 13px/1.45 var(--font-sans); }
+.pbuilder .pb-starters strong { display: block; color: var(--fg-1); font: 600 15px var(--font-sans); margin-bottom: 3px; }
+.pbuilder .pb-start-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 16px; }
+.pbuilder .pb-start-links a { display: inline-flex; gap: 6px; align-items: center; color: #4848db; font: 600 13px var(--font-sans); min-height: 40px; }
+.pbuilder .pb-viewtab { text-transform: capitalize; min-height: 40px; }
+.pbuilder .pb-template-details summary { font-size: 14px; }
+.pbuilder .pb-toolbar-actions:empty { display: none; }
+.pbuilder .pb-inspector .helper { padding: 10px; background: white; }
+.pbuilder .pb-start .pb-template-details summary { color: var(--fg-2); }
 
 /* a block card */
 .pbuilder .pb-block {
@@ -362,9 +374,11 @@
 .pbuilder .pb-add-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
 /* --------------------------- inspector (right) -------------------------- */
-.pbuilder .pb-inspector { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 14px; }
+.pbuilder .pb-inspector { min-width: 0; position: sticky; top: 84px; display: flex; flex-direction: column; gap: 14px; }
 .pbuilder .pb-inspector .code-well { margin: 0; }
-.pbuilder .pb-inspector .code-body { min-height: 220px; max-height: 52vh; overflow: auto; }
+.pbuilder .pb-inspector .code-bar > span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pbuilder .pb-inspector .code-bar :is(.pip, .tag) { flex-shrink: 0; }
+.pbuilder .pb-inspector .code-body { overflow-wrap: anywhere; min-height: 220px; max-height: 52vh; overflow: auto; }
 .pbuilder .pb-inspector .footbar {
   display: flex;
   align-items: center;
@@ -376,11 +390,13 @@
 
 /* prompt health */
 .pbuilder .pb-health { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.pbuilder .pb-health-head { display: flex; align-items: center; justify-content: space-between; }
+.pbuilder .pb-health[open] summary .ui-icon { transform: rotate(180deg); }
+.pbuilder .pb-health[open] .pb-checks-head { margin: 14px 0 8px; }
+.pbuilder .pb-health-head { cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
 .pbuilder .pb-health-title { font: 600 13px/1.3 var(--font-sans); color: var(--fg-2); }
 .pbuilder .pb-health-status { font: 600 11px var(--font-sans); letter-spacing: 0.03em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
 .pbuilder .pb-health-status.ready { color: var(--accent); background: var(--accent-soft); }
-.pbuilder .pb-health-status.needs-objective { color: var(--warning); background: var(--warning-soft); }
+.pbuilder .pb-health-status.needs-objective { color: var(--fg-2); background: var(--bg-2); }
 .pbuilder .pb-health-status.empty { color: var(--fg-3); background: var(--bg-3); }
 .pbuilder .pb-checks-head { font-size: 12px; line-height: 1.45; color: var(--fg-3); }
 
@@ -595,11 +611,11 @@ dialog.pb-palette .pb-palette-desc { font: 400 12.5px var(--font-sans); color: v
 }
 @media (max-width: 860px) {
   .pbuilder .pb-nav { margin-bottom: 16px; }
-  .pbuilder .pb-grid { grid-template-columns: 1fr; }
+  .pbuilder .pb-grid { grid-template-columns: minmax(0, 1fr); }
   .pbuilder .pb-inspector { position: static; }
   .pbuilder .pb-var-settings { grid-template-columns: 1fr; }
   .pbuilder .pb-checks { grid-template-columns: 1fr; }
-  .pbuilder .pb-template-details-grid { grid-template-columns: 1fr; }
+  .pbuilder .pb-template-details-grid { grid-template-columns: minmax(0,1fr); }
 
   /* The three panes can't tile this narrow. The view switch shows one at a time
      so the live preview AND the outline stay one tap away — instead of the

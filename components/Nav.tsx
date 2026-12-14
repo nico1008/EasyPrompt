@@ -79,7 +79,7 @@ const NAV_GROUPS: ReadonlyArray<{
     items: [
       {
         href: "/build/template",
-        label: "New Template",
+        label: "Template editor",
         description: "Build a reusable framework",
         icon: "list",
         tone: "template",
@@ -87,13 +87,13 @@ const NAV_GROUPS: ReadonlyArray<{
       },
       {
         href: "/build/prompt",
-        label: "New Prompt",
+        label: "Prompt editor",
         description: "Write ready-to-use content",
         icon: "code",
         tone: "prompt",
         activeRoute: "/build/prompt",
       },
-      { href: "/build/workflow", label: "New Workflow", description: "Build a guided playbook", icon: "book", tone: "workflow", activeRoute: "/build/workflow" },
+      { href: "/build/workflow", label: "Workflow editor", description: "Build a guided playbook", icon: "book", tone: "workflow", activeRoute: "/build/workflow" },
     ],
   },
 ];
@@ -341,7 +341,7 @@ export function Nav() {
                       aria-current={pathname === "/build" ? "page" : undefined}
                       onClick={dismissNavigation}
                     >
-                      Builder overview <Icon name="arrow-right" size={13} />
+                      Build overview & examples <Icon name="arrow-right" size={13} />
                     </Link>
                   ) : null}
                 </div>

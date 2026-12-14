@@ -1,97 +1,93 @@
-/* Builder overview — the create hub. Scoped under .build-overview (imported CSS
-   is global). Root stays transparent so the ambient grid shows. */
-
-.build-overview { background: transparent; }
-.build-overview .bo-wrap { max-width: var(--shell-create); margin: 0 auto; padding: 56px var(--page-gutter) 80px; }
-
-.build-overview .bo-head { margin-bottom: 30px; }
+.build-overview .bo-wrap {
+  max-width: var(--shell-create);
+  margin: auto;
+  padding: clamp(32px, 5vh, 60px) var(--page-gutter) 80px;
+}
 .build-overview .bo-head h1 {
-  font: 600 clamp(32px, 4vw, 46px)/1.1 var(--font-sans);
-  letter-spacing: -0.045em; color: var(--fg-1); margin: 8px 0 0;
+  margin: 0;
+  font: 650 clamp(32px, 4vw, 46px)/1.1 var(--font-sans);
+  letter-spacing: -.05em;
   text-wrap: balance;
 }
-.build-overview .bo-head p { font-size: 15px; line-height: 1.55; color: var(--fg-2); margin: 10px 0 0; max-width: 60ch; }
-
-/* ---- Three create choices: balanced cards, distinct object identities ---- */
-.build-overview .bo-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.build-overview .bo-choice {
-  display: flex; flex-direction: column;
-  padding: 20px; border-radius: var(--r-4);
-  border: 1px solid var(--line-2); background: var(--bg-1);
-  color: inherit; min-height: 200px;
-  transition: border-color 160ms, transform 160ms, box-shadow 160ms;
+.build-overview .bo-head p { margin: 12px 0 26px; font-size: 15px; color: var(--fg-2); line-height: 1.5; }
+.build-overview .bo-template { --tone: #4848db; --wash: #f2f2ff; }
+.build-overview .bo-prompt { --tone: var(--prompt-accent); --wash: #eafaf5; }
+.build-overview .bo-workflow { --tone: var(--workflow-accent); --wash: #eef6ff; }
+.build-overview .bo-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.build-overview :is(.bo-choice, .bo-list) {
+  background: var(--bg-1);
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  box-shadow: 0 3px 8px #161d3106, 0 1px 2px #161d3105;
 }
-.build-overview .bo-choice-head { display: flex; align-items: center; gap: 13px; margin-bottom: 14px; }
-.build-overview .bo-choice-ic {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px; border-radius: var(--r-2); flex-shrink: 0;
+.build-overview :is(.bo-choice,.bo-row) { position: relative; }
+.build-overview .bo-choice { transition: border-color .16s, box-shadow .16s; }
+.build-overview .bo-choice a { display: flex; flex-direction: column; height: 100%; color: inherit; padding: 0 21px 17px; border-radius: inherit; }
+.build-overview .bo-choice img {
+  width: calc(100% + 42px);
+  max-width: none;
+  margin: 0 -21px 17px;
+  height: auto;
+  border-radius: 15px 15px 0 0;
+  background: linear-gradient(165deg, var(--wash),white);
+  border-bottom: 1px solid var(--line-1);
 }
-.build-overview .bo-choice-heading { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.build-overview .bo-choice-title { font: 600 18px var(--font-sans); letter-spacing: -0.02em; color: var(--fg-1); }
-.build-overview .bo-choice-sub { font: 500 12.5px var(--font-sans); color: var(--fg-3); }
-.build-overview .bo-choice-blurb { font-size: 13.5px; line-height: 1.55; color: var(--fg-2); margin: 0; flex: 1; }
-.build-overview .bo-choice-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; font: 600 13px var(--font-sans); }
-.build-overview .bo-choice-go .ui-icon { transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1); }
-.build-overview .bo-choice:hover .bo-choice-go .ui-icon { transform: translateX(3px); }
-
-/* Template tone — indigo on light. */
-.build-overview .bo-choice-template .bo-choice-ic { background: var(--accent-soft); color: var(--accent); }
-.build-overview .bo-choice-template .bo-choice-go { color: var(--accent); }
-.build-overview .bo-choice-template:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 12px 30px rgba(91, 91, 255, 0.12); }
-
-/* Prompt tone — dark .md identity, previewing the editor. */
-.build-overview .bo-choice-prompt { background: var(--bg-md); border-color: rgba(255, 255, 255, 0.06); }
-.build-overview .bo-choice-prompt .bo-choice-ic { background: rgba(70, 214, 166, 0.14); color: var(--prompt-accent-on-dark); }
-.build-overview .bo-choice-prompt .bo-choice-title { color: var(--fg-inv-strong); }
-.build-overview .bo-choice-prompt .bo-choice-sub { color: var(--fg-inv-muted); }
-.build-overview .bo-choice-prompt .bo-choice-blurb { color: var(--fg-inv-muted); }
-.build-overview .bo-choice-prompt .bo-choice-go { color: var(--prompt-accent-on-dark); }
-.build-overview .bo-choice-prompt:hover { border-color: rgba(70, 214, 166, 0.4); transform: translateY(-2px); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3); }
-
-.build-overview .bo-choice-workflow .bo-choice-ic, .build-overview .bo-type-workflow { background: var(--workflow-soft); color: var(--workflow-accent); }
-.build-overview .bo-choice-workflow .bo-choice-go { color: var(--workflow-accent); }
-.build-overview .bo-choice-workflow:hover { border-color: var(--workflow-accent); transform: translateY(-2px); box-shadow: var(--shadow-2); }
-
-/* ---- Sign-in nudge ---- */
-.build-overview .bo-signin { margin-top: 22px; padding: 18px 20px; }
-.build-overview .bo-signin p { margin: 0; font-size: 14px; color: var(--fg-2); }
-.build-overview .bo-signin a { color: var(--accent); font-weight: 600; }
-
-/* ---- Recent creations ---- */
-.build-overview .bo-recent { margin-top: 32px; }
-.build-overview .bo-recent-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.build-overview .bo-recent-head h2 { font: 600 16px var(--font-sans); color: var(--fg-1); margin: 0; }
-.build-overview .bo-viewall { font: 600 13px var(--font-sans); color: var(--accent); }
-.build-overview .bo-empty { padding: 20px; display: flex; align-items: center; gap: 14px; }
-.build-overview .bo-empty-ic { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: var(--r-3); background: var(--bg-3); color: var(--fg-3); flex-shrink: 0; }
-.build-overview .bo-empty strong { font: 600 14px var(--font-sans); color: var(--fg-1); }
-.build-overview .bo-empty p { margin: 3px 0 0; font-size: 13.5px; color: var(--fg-2); }
-
-.build-overview .bo-recent-list { display: flex; flex-direction: column; gap: 8px; }
-.build-overview .bo-recent-row {
-  display: flex; align-items: center; gap: 12px;
-  padding: 12px 16px; border-radius: var(--r-2);
+.build-overview .bo-choice h2 { margin: 0; font: 640 22px/1.3 var(--font-sans); letter-spacing: -.035em; }
+.build-overview .bo-choice p { margin: 6px 0 17px; flex: 1; color: var(--fg-2); font: 400 14px/1.5 var(--font-sans); }
+.build-overview .bo-go { display: flex; align-items: center; gap: 8px; color: var(--tone); font: 600 13px/1.4 var(--font-sans); }
+.build-overview .bo-choice .bo-go { min-height: 28px; font-size: 14px; padding-right: 35px; }
+.build-overview :is(.bo-go span,.bo-row strong) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.build-overview .bo-choice:has(a:is(:hover,:focus-visible)) { border-color: var(--tone); box-shadow: var(--shadow-2); }
+.build-overview .bo-discard {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  color: var(--fg-3);
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 7px;
+  bottom: 9px;
+  border-radius: 10px;
 }
-.build-overview .bo-recent-name { display: flex; align-items: center; gap: 8px; font: 600 14px var(--font-sans); color: var(--fg-1); flex: 1; min-width: 0; }
-.build-overview .bo-recent-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.build-overview .bo-recent-meta { font-size: 12px; color: var(--fg-3); flex-shrink: 0; }
-.build-overview .bo-recent-row .btn { flex-shrink: 0; }
+.build-overview .bo-discard:hover { color: var(--danger); background: var(--danger-soft); }
 
-.build-overview .bo-type {
-  display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
-  height: 20px; padding: 0 8px; border-radius: 999px;
-  font: 600 10px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase;
+.build-overview :is(.bo-examples,.bo-recent) { margin-top: 32px; }
+.build-overview :is(.bo-examples,.bo-recent) h2 { font: 620 19px/1.4 var(--font-sans); letter-spacing: -.03em; margin: 0 0 12px; }
+.build-overview .bo-recent-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.build-overview .bo-row + .bo-row { border-top: 1px solid var(--line-1); }
+.build-overview .bo-row a {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) 22% 120px;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 20px;
+  border-radius: 14px;
+  color: inherit;
 }
-.build-overview .bo-type .ui-icon { width: 11px; height: 11px; }
-.build-overview .bo-type-template { background: var(--accent-soft); color: var(--accent); }
-.build-overview .bo-type-prompt { background: var(--prompt-accent-soft); color: var(--prompt-accent); }
-
+.build-overview .bo-row a:hover { background: var(--bg-2); }
+.build-overview .bo-mark { display: grid; place-items: center; width: 32px; height: 32px; background: var(--wash); color: var(--tone); border-radius: 9px; }
+.build-overview .bo-row strong { font: 600 14px var(--font-sans); letter-spacing: -.01em; }
+.build-overview .bo-row small { font: 500 12px var(--font-mono); color: var(--fg-2); }
+.build-overview .bo-row .bo-go { justify-self: end; }
+.build-overview .bo-row:has(button) a { padding-right: 55px; }
+.build-overview .bo-signin { display: flex; gap: 9px; color: var(--fg-2); margin: 20px 2px; font: 400 13px/1.5 var(--font-sans); }
+.build-overview .bo-signin .ui-icon { margin-top: 2px; }
+.build-overview :is(.bo-viewall,.bo-signin a) { font: 600 13px var(--font-sans); color: #4848db; }
 @media (max-width: 800px) {
-  .build-overview .bo-wrap { padding: 28px 16px 48px; }
-  .build-overview .bo-choices { grid-template-columns: 1fr; gap: 14px; }
-  .build-overview .bo-choice { min-height: 0; padding: 18px; }
-  .build-overview .bo-recent-meta { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .build-overview .bo-choice:hover, .build-overview .bo-choice:hover .bo-choice-go .ui-icon { transform: none; transition: none; }
+  .build-overview .bo-wrap { padding: 26px 16px 48px; }
+  .build-overview .bo-head p { font-size: 14px; margin: 10px 0 18px; }
+  .build-overview .bo-choices { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .build-overview .bo-choice a { display: grid; grid-template-columns: minmax(0,1fr) 100px; column-gap: 6px; padding: 15px 16px 12px; }
+  .build-overview .bo-choice img { grid-area: 1/2/3/3; align-self: center; margin: 0; width: 100%; height: 62px; object-fit: cover; background: none; border: 0; }
+  .build-overview .bo-choice h2 { font-size: 19px; }
+  .build-overview .bo-choice p { margin: 5px 0 8px; font-size: 13px; }
+  .build-overview .bo-choice .bo-go { grid-column: 1/-1; font-size: 13px; }
+  .build-overview .bo-row a { grid-template-columns: auto minmax(0,1fr) auto; gap: 2px 10px; padding: 12px; }
+  .build-overview .bo-mark { grid-row: 1/3; }
+  .build-overview .bo-row small { grid-column: 2; font-size: 11px; }
+  .build-overview .bo-row .bo-go { grid-area: 1/3/3/4; }
+  .build-overview .bo-row .bo-go span { display: none; }
+  .build-overview .bo-recent-head { flex-wrap: wrap; margin-bottom: 10px; }
 }

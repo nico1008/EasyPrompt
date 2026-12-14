@@ -7,7 +7,8 @@
 
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { getTemplate } from "@/data/templates";
+import { blankAnswers } from "@/lib/buildPrompt";
+import { getTemplate, displayTitle } from "@/data/templates";
 import { blockDocFromTemplate } from "@/lib/blocks/fromTemplate";
 import { blankBlockDoc } from "@/lib/blocks/defaults";
 import { PromptBuilder } from "@/components/builder/PromptBuilder";
@@ -19,7 +20,7 @@ export function BuildClient() {
   const { doc, draftId } = useMemo(() => {
     if (from) {
       const t = getTemplate(from);
-      if (t) return { doc: blockDocFromTemplate(t), draftId: `new-from-${from}` };
+      if (t) return { doc: { ...blockDocFromTemplate(t, blankAnswers(t)), title: displayTitle(t) }, draftId: `new-from-${from}` };
     }
     return { doc: blankBlockDoc(), draftId: "new" };
   }, [from]);

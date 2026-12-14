@@ -64,6 +64,7 @@ export function BlockCard({
   useEffect(() => {
     if (autoFocus && firstFieldRef.current) {
       firstFieldRef.current.focus();
+      if (firstFieldRef.current instanceof HTMLInputElement) firstFieldRef.current.select();
       onFocused();
     }
   }, [autoFocus, onFocused]);
@@ -227,7 +228,7 @@ export function BlockCard({
             <SectionBody
               block={block}
               onChange={onChange}
-              headingRef={firstFieldRef as React.RefObject<HTMLInputElement>}
+              bodyRef={firstFieldRef as React.RefObject<HTMLTextAreaElement>}
             />
           )}
           {block.kind === "variable" && (
@@ -274,11 +275,11 @@ export function BlockCard({
 function SectionBody({
   block,
   onChange,
-  headingRef,
+  bodyRef,
 }: {
   block: SectionBlock;
   onChange: (next: Block) => void;
-  headingRef: React.RefObject<HTMLInputElement>;
+  bodyRef: React.RefObject<HTMLTextAreaElement>;
 }) {
   return (
     <>
@@ -286,7 +287,6 @@ function SectionBody({
         <label htmlFor={`${block.id}-heading`}>Heading</label>
         <input
           id={`${block.id}-heading`}
-          ref={headingRef}
           className="input"
           value={block.heading}
           placeholder="Optional — becomes a # heading"
@@ -297,6 +297,7 @@ function SectionBody({
         <label htmlFor={`${block.id}-body`}>Content</label>
         <textarea
           id={`${block.id}-body`}
+          ref={bodyRef}
           className="textarea pb-body-area"
           value={block.body}
           placeholder={PRESET_META[block.preset].placeholder}

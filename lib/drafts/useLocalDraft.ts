@@ -21,6 +21,8 @@ export function useLocalDraft<T>(opts: {
   enabled: boolean;
   /** Persist without restoring when the server remains authoritative (crash protection). */
   restore?: boolean;
+  /** Flush edits on navigation for Build documents, including a fast Back click. */
+  flushOnExit?: boolean;
   /** Current value to persist. */
   value: T;
   /** Whether there's content worth keeping (skip storing empty drafts). */
@@ -34,7 +36,8 @@ export function useLocalDraft<T>(opts: {
   onStatus?: (status: DraftStatus) => void;
 }) {
   const { key, enabled, restore = true, value, hasContent, serialize, parse, onRestore, onStatus } = opts;
-  const ready = useRef(false);
+  const pendingWrite = useRef<(() => boolean) | null>(null);
+  const restoring = useRef(false);
   const timer = useRef<number | undefined>(undefined);
   const onRestoreRef = useRef(onRestore);
   onRestoreRef.current = onRestore;
@@ -45,7 +48,7 @@ export function useLocalDraft<T>(opts: {
   const onStatusRef = useRef(onStatus);
   onStatusRef.current = onStatus;
 
-  // Restore once, after mount. Marks `ready` so autosave doesn't run first.
+  // Never write the initial blank value over a draft during mount or Strict Mode replay.
   useEffect(() => {
     if (!enabled || typeof window === "undefined") return;
     if (restore) {
@@ -56,12 +59,16 @@ export function useLocalDraft<T>(opts: {
         onStatusRef.current?.("unavailable");
       }
       const draft = parseRef.current(raw);
-      if (draft) onRestoreRef.current(draft);
+      restoring.current = Boolean(draft);
+      if (draft) {
+        onRestoreRef.current(draft);
+        onStatusRef.current?.("saved");
+      }
     }
-    ready.current = true;
   }, [key, enabled, restore]);
 
   const clear = useCallback(() => {
+    pendingWrite.current = null;
     window.clearTimeout(timer.current);
     try {
       window.localStorage.removeItem(key);
@@ -73,6 +80,7 @@ export function useLocalDraft<T>(opts: {
   // Sign-in navigation must flush the same payload as autosave, without the debounce.
   const persistNow = useCallback(() => {
     if (!enabled) return true;
+    pendingWrite.current = null;
     window.clearTimeout(timer.current);
     if (!hasContent) {
       clear();
@@ -94,10 +102,25 @@ export function useLocalDraft<T>(opts: {
   }, [clear, enabled, hasContent, key, value]);
 
   useEffect(() => {
-    if (!enabled || !ready.current) return;
+    if (!enabled) return;
+    if (restoring.current) {
+      restoring.current = false;
+      return;
+    }
+    pendingWrite.current = persistNow;
     timer.current = window.setTimeout(persistNow, DEBOUNCE_MS);
     return () => window.clearTimeout(timer.current);
   }, [enabled, persistNow]);
+
+  useEffect(() => {
+    if (!enabled || !opts.flushOnExit) return;
+    const flush = () => { pendingWrite.current?.(); };
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [enabled, opts.flushOnExit, key]);
 
   return { clear, persistNow };
 }

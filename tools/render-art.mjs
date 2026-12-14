@@ -165,6 +165,47 @@ const workflow = place(80,76,path("M-47 4 0-28 47 4 0 32Z",blue[0],3) +
   place(-42,0,plate(blue,31,20,blue[2])) + place(0,33,plate(blue,31,20,blue[0])));
 await raster(480,160,template+place(160,0,prompt)+place(320,0,workflow)).toFile(directory+"/formats.png");
 
+// Build cards show tools in use. Each scene fits a 320 × 132 work surface.
+async function workbench(name, [tone], drawing) {
+  const traces = path("M0 39h54l44 22M320 95h-47l-55-27M31 108l48-24h32M294 27l-44 22h-35",tone,1.15)
+    + dot(54,39,2.4,white,tone) + dot(273,95,2.4,tone)
+    + cross(76,19,tone) + cross(45,76,tone) + cross(243,113,tone) + cross(283,58,tone);
+  const grid = range(16,i=>place(i*38-260,0,path("M0 0l264 132M0 132l264-132",tone,.7)));
+  await raster(320,132,fade(.105,grid)+fade(.65,traces)+place(160,66,drawing))
+    .toFile(directory+"/build-"+name+".png");
+}
+
+// A form assembled from three independently mounted input rails.
+await workbench("template", indigo, plate(indigo,90,9,indigo[2]) +
+  iso(range(3,i=>place(-43,-40+i*29,
+    box(0,0,86,22,3,indigo[1],indigo[0],1.2) +
+    box(-4,-4,86,22,3,white,indigo[0],1.2) +
+    box(2,2,11,10,2,indigo[0]) + box(19,5,28+i*8,4,2,indigo[1]) +
+    path("M67 7h8M71 3v8",indigo[0],1.8)))) +
+  place(45,-25,plate(indigo,26,14,indigo[0],path("M-24 0h48M0-24v48",white,8))));
+
+// A live terminal sitting on a keyboard with an insertion caret.
+await workbench("prompt", teal,
+  group("skewY(9)", path("M-51 17h116L43 44H-73v-5Z",teal[0],1.5,teal[1]) +
+    path("M-51 12h116L43 39H-73Z",teal[0],1.4,teal[2]) +
+    group("skewX(-38)",range(2,i=>range(10,j=>box(-31+j*10,20+i*6,7,3,1,teal[0])))) +
+    box(-53,-49,119,72,5,teal[1],teal[0],1.4) + box(-57,-46,119,72,5,ink,teal[0],1.5) +
+    range(3,i=>dot(-48+i*7,-38,1.6,teal[1])) +
+    path("M-56-31H61","#40586a",1) +
+    path("M-42-17l6 5-6 5M-30-8h8","#66f4c8",2.5) +
+    box(-14,-14,44,4,2,white) + box(35,-14,12,4,2,teal[1]) +
+    box(-42,1,25,4,2,teal[1]) + box(-12,1,35,4,2,white) + box(28,-2,2,10,0,"#66f4c8")));
+
+// A signal passes through a three-stage pipeline on different elevations.
+const stage = (x,y,face,sign) => place(x,y,plate(blue,34,18,face,sign));
+await workbench("workflow",blue,
+  path("M-66 16l47 23 85-43M-66 10l47 23 85-43",blue[0],1.5) +
+  path("M-66 10v-22l63-31 63 31v22",blue[0],1.2,"none","3 4") +
+  dot(-3,-43,3.5,white,blue[0]) + dot(-19,36,4,blue[0]) +
+  stage(-66,2,white,path("M-16-22l36 22-36 22Z",blue[0],4,blue[0])) +
+  stage(0,17,blue[0],path("M-23-21H23M-23 0H23M-23 21H8",white,8)) +
+  stage(66,-15,white,path("M-25 0l17 17 33-37",blue[0],9)));
+
 const mark = box(1,1,62,62,13,white,"#dfe0ef",2) +
   path("M14 17 31 32 14 47",indigo[0],9) + path("M46 15V49",teal[0],9);
 await raster(64,64,mark).toFile("app/icon.png");
