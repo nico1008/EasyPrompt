@@ -1,47 +1,16 @@
-import Link from "next/link";
-import { Icon } from "@/components/Icon";
-import {
-  workflowCategoryLabel,
-  workflowStepCount,
-  workflowToolMix,
-  type Workflow,
-} from "@/data/workflows";
-import { BookmarkButton } from "@/components/BookmarkButton";
+import { Icon } from "./Icon";
+import { CatalogCard } from "./catalog/CatalogCard";
+import type { BrowseWorkflowItem } from "@/lib/browse/types";
 
-export function WorkflowCard({ workflow }: { workflow: Workflow }) {
-  const mix = workflowToolMix(workflow);
-
+export function WorkflowCard({ item }: { item: BrowseWorkflowItem }) {
   return (
-    <article className={`workflow-tile${workflow.popular ? " popular" : ""}`}>
-      <div className="wt-bar">
-        <span className="wt-glyph" aria-hidden="true">
-          <Icon name="book" size={14} />
-        </span>
-        <h3 className="wt-name">
-          <Link className="wt-namelink" href={`/workflows/${workflow.slug}`}>
-            {workflow.title}
-          </Link>
-        </h3>
-        <BookmarkButton compact target={{ kind: "catalog_workflow", key: workflow.catalogId }} />
-        {workflow.popular && (
-          <span className="wt-pop" title="Popular workflow" aria-label="Popular workflow">
-            <Icon name="star" size={12} />
-          </span>
-        )}
-      </div>
-
-      <div className="wt-body">
-        <span className="wt-category">{workflowCategoryLabel(workflow.category)}</span>
-        <p>{workflow.blurb}</p>
-      </div>
-
-      <div className="wt-foot">
-        <span>{workflowStepCount(workflow)} steps</span>
-        <span>{workflow.timeLabel}</span>
-      </div>
-      <div className="wt-mix">
-        <span>{mix.label}</span>
-      </div>
-    </article>
+    <CatalogCard item={item} meta={
+      <>
+        {item.steps !== null && <span><Icon name="list" size={16} /> {item.steps} steps</span>}
+        {item.time && <span><Icon name="clock" size={15} /> {item.time}</span>}
+      </>
+    }>
+      <span className="catalog-action" aria-hidden="true">Open <Icon name="arrow-right" size={16} /></span>
+    </CatalogCard>
   );
 }

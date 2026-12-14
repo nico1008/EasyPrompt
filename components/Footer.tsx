@@ -13,29 +13,28 @@ export function Footer() {
             <BrandIcon /> EasyPrompt
           </Link>
           <p>
-            Browse reusable Templates, ready-to-copy Prompts, and guided Workflows.
-            Build your own when the catalog does not fit.
+            Find and customize AI prompts for everyday tasks.
           </p>
         </div>
 
         <nav className="footer-col" aria-label="Categories">
-          <h4>Browse</h4>
+          <h4>Template categories</h4>
           {CATEGORIES.map((c) => (
             <Link key={c.id} href={`/templates?category=${c.id}`}>
               {c.label}
             </Link>
           ))}
-          <Link href="/templates">All templates</Link>
-          <Link href="/prompts">All prompts</Link>
-          <Link href="/workflows">All workflows</Link>
         </nav>
 
         <nav className="footer-col" aria-label="Product">
           <h4>Product</h4>
+          <Link href="/templates">Templates</Link>
+          <Link href="/prompts">Prompts</Link>
           <Link href="/workflows">Workflows</Link>
+          <Link href="/build">Build</Link>
           <Link href="/how-it-works">How it works</Link>
           <Link href="/pricing">Pricing</Link>
-          <Link href="/submit-template">Submit a template</Link>
+          <Link href="/submit-template">Submit a Template</Link>
         </nav>
 
         <nav className="footer-col" aria-label="Legal">
@@ -47,7 +46,7 @@ export function Footer() {
 
       <div className="footer-base">
         <span>&copy; {new Date().getFullYear()} EasyPrompt</span>
-        <span className="footer-free">Templates + Prompts + Workflows / Core browsing free</span>
+        <Link href="/">Back to home ↑</Link>
       </div>
     </footer>
   );

@@ -35,7 +35,7 @@ export default async function SettingsPage() {
       <div className="account-layout">
         <aside className="account-sidebar" aria-label="Settings sections">
           <nav className="account-nav" aria-label="Settings sections">
-            <a className="is-active" href="#profile" aria-current="true">
+            <a href="#profile">
               <Icon name="user" size={15} /> Profile
             </a>
             <a href="#password">
@@ -52,9 +52,8 @@ export default async function SettingsPage() {
 
         <div className="account-main">
           <header className="account-head">
-            <span className="account-kicker">Settings</span>
             <h1>Settings</h1>
-            <p>Manage your public profile, password, Pro access, and account deletion.</p>
+            <p>Manage your public profile, security, and Pro access.</p>
           </header>
 
           <AccountForms username={username} bio={profile?.bio ?? ""} />

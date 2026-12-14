@@ -66,11 +66,10 @@ export default function HowItWorksPage() {
         <div className="page-hero">
           <Eyebrow>How it works</Eyebrow>
           <h1>
-            Choose the right starting point<span className="accent">.</span>
+            Which format fits your task?
           </h1>
           <p>
-            Templates, Prompts, and Workflows solve different sizes of task. Pick the
-            smallest one that gets the job done.
+            For a job application, you can fill in a cover letter Template, copy a sample Prompt, or follow a Workflow to prepare your application.
           </p>
         </div>
 

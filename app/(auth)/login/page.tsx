@@ -27,7 +27,7 @@ export default async function LoginPage({
     <AuthShell
       eyebrow="Welcome back"
       title="Log in"
-      subtitle="Pick up your saved prompts and templates."
+      subtitle="Continue working with your library and Favorites."
     >
       {error === "confirm" && (
         <p className="auth-error" role="alert" style={{ marginBottom: 16 }}>

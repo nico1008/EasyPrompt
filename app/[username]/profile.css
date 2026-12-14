@@ -19,10 +19,11 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 16px 20px;
   align-items: center;
-  padding: 18px 20px;
+  padding: 22px;
+  border-radius: var(--r-4);
   border-color: var(--line-2);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(250, 250, 250, 0.94)),
+    linear-gradient(110deg, #f1f3ff, white 75%),
     var(--bg-1);
 }
 
@@ -207,13 +208,13 @@
 .profile-work-grid.is-count-1 { grid-template-columns: minmax(0, 620px); }
 .profile-work-grid.is-count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-.profile-work-card {
+.profile-page .profile-work-card {
   position: relative;
   min-height: 206px;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--line-2);
-  border-radius: var(--r-3);
+  border-radius: var(--r-4);
   background: var(--bg-1);
   color: var(--fg-1);
   overflow: hidden;

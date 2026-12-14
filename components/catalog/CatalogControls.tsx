@@ -1,41 +1,20 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Icon, type IconName } from "@/components/Icon";
+import { Icon, type GlyphName } from "@/components/Icon";
 import "./CatalogControls.css";
-
-export function CatalogControls({
-  children,
-  activeCount = 0,
-  onClear,
-}: {
-  children: ReactNode;
-  activeCount?: number;
-  onClear?: () => void;
-}) {
-  return (
-    <div className="catalog-controls" aria-label="Browse controls">
-      {children}
-      {activeCount > 0 && onClear && (
-        <button type="button" className="catalog-clear" onClick={onClear}>
-          Clear <span aria-hidden="true">{activeCount}</span>
-        </button>
-      )}
-    </div>
-  );
-}
 
 export function CatalogMenu({
   label,
   valueLabel,
   icon,
-  activeCount = 0,
+  active = false,
   children,
 }: {
   label: string;
   valueLabel?: string;
-  icon: IconName;
-  activeCount?: number;
+  icon: GlyphName;
+  active?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -51,17 +30,10 @@ export function CatalogMenu({
     function onPointerDown(event: PointerEvent) {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     }
-    function onEscape(event: globalThis.KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      triggerRef.current?.focus();
-    }
     document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onEscape);
     return () => {
       window.cancelAnimationFrame(frame);
       document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onEscape);
     };
   }, [open]);
 
@@ -84,20 +56,31 @@ export function CatalogMenu({
   }
 
   return (
-    <div className={`catalog-menu${open ? " is-open" : ""}`} ref={rootRef}>
+    <div className={`catalog-menu${open ? " is-open" : ""}`} ref={rootRef}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          event.preventDefault();
+          setOpen(false);
+          triggerRef.current?.focus();
+        }
+      }}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
       <button
         ref={triggerRef}
         type="button"
-        className={`catalog-menu-trigger${activeCount > 0 ? " is-active" : ""}`}
+        className={`catalog-menu-trigger${active ? " is-active" : ""}`}
+        aria-label={valueLabel ? `${label}: ${valueLabel}` : label}
         aria-expanded={open}
-        aria-controls={menuId}
+        aria-controls={open ? menuId : undefined}
         aria-haspopup="menu"
         title={valueLabel ? `${label}: ${valueLabel}` : label}
         onClick={() => setOpen((value) => !value)}
       >
         <Icon name={icon} size={15} />
-        <span>{valueLabel ? `${label}: ${valueLabel}` : label}</span>
-        {activeCount > 0 && <b>{activeCount}</b>}
+        <span>{valueLabel ?? label}</span>
         <Icon name="chevron" size={13} />
       </button>
       {open && (
@@ -107,11 +90,11 @@ export function CatalogMenu({
           role="menu"
           aria-label={label}
           onKeyDown={navigateMenu}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
-          }}
-          onClickCapture={(event) => {
-            if ((event.target as HTMLElement).closest("button")) setOpen(false);
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest("button")) {
+              setOpen(false);
+              triggerRef.current?.focus();
+            }
           }}
         >
           {children}

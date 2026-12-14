@@ -1,161 +1,320 @@
-/* Prompts library — ported from a/picker.html. All selectors are scoped under
-   .picker-page because App Router injects every imported CSS file globally;
-   scoping prevents generic names (.card, .layout, .foot) colliding with the builder. */
-
-.picker-page { background: transparent; }
-.picker-page .wrap { max-width: var(--shell-catalog); margin: 0 auto; padding: 36px var(--page-gutter) 72px; }
-
-.picker-page .page-head { margin-bottom: 20px; }
-/* Terminal-flavored page tag — one shared pill for both libraries. Indigo by
-   default (Templates); Prompts overrides the color only (see prompts.css) so the
-   box metrics stay identical and the header never shifts between the two pages. */
-.picker-page .lib-tag {
-  display: inline-block;
-  font: 600 12px var(--font-mono);
-  letter-spacing: 0.04em;
-  color: var(--accent);
-  background: var(--accent-soft);
-  padding: 3px 9px;
-  border-radius: 999px;
-  margin-bottom: 0;
+/* All three discovery routes share the same page structure. */
+.picker-page {
+  --catalog-accent: #4545d9;
+  --catalog-tint: #eeeeff;
+  --catalog-sky: #f3f3ff;
+  color: #17172c;
 }
-.picker-page .page-head h1 { font: 600 38px/1.05 var(--font-sans); letter-spacing: -0.03em; margin: 8px 0 0; }
-/* min-height reserves exactly 2 lines so the toolbar starts at the same Y on both
-   libraries regardless of copy length. */
-.picker-page .page-head p { color: var(--fg-2); margin: 10px 0 0; max-width: 560px; font-size: 15px; line-height: 1.55; min-height: calc(2 * 1.55em); }
-
-.picker-page .toolbar { display: grid; grid-template-columns: minmax(320px, 1fr) auto; gap: 12px; align-items: start; margin-bottom: 20px; }
-.picker-page .search {
-  display: flex; align-items: center; gap: 10px;
-  height: 48px; padding: 0 16px;
-  background: var(--bg-1);
-  border: 1px solid var(--line-2); border-radius: var(--r-3);
+.picker-page[data-kind="Prompts"] {
+  --catalog-accent: #086c50;
+  --catalog-tint: var(--prompt-accent-soft);
+  --catalog-sky: #eaf9f4;
 }
-.picker-page .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-tint); }
-.picker-page .search svg { color: var(--fg-3); flex-shrink: 0; }
-.picker-page .search input {
-  flex: 1; background: transparent; border: none; outline: none;
-  color: var(--fg-1); font: 400 15px var(--font-sans);
+.picker-page[data-kind="Workflows"] {
+  --catalog-accent: var(--workflow-accent);
+  --catalog-tint: var(--workflow-soft);
+  --catalog-sky: #f0f6ff;
 }
-.picker-page .search input::placeholder { color: var(--fg-3); }
-.picker-page .search .k {
-  font: 500 11px var(--font-mono); color: var(--fg-3);
-  border: 1px solid var(--line-2); padding: 3px 7px; border-radius: var(--r-1); background: var(--bg-2);
-  flex-shrink: 0;
+.picker-page .catalog-width {
+  max-width: var(--shell-catalog);
+  margin: auto;
+  padding-inline: var(--page-gutter);
 }
-
-.picker-page .empty-clear {
-  border: none;
-  background: transparent;
-  font: inherit;
-}
-.picker-page .empty-clear {
-  color: var(--accent);
-  font: 600 13px var(--font-sans);
-  padding: 0;
-}
-
-.picker-page .empty-clear {
-  font: inherit;
-}
-
-/* Cards — light Template tile. Mirrors the dark .prompt-tile architecture
-   (header bar -> body -> footer) so the two catalogs read as one family, in the
-   Templates' indigo identity: object glyph + sans title in the bar, description in
-   the body, category + template meta (rating + question count) in the footer. */
-.picker-page .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.picker-page .grid > article { content-visibility: auto; contain-intrinsic-size: auto 220px; }
-
-.picker-page .tpl-tile {
-  position: relative;
-  display: flex; flex-direction: column;
-  border-radius: var(--r-3);
-  background: var(--bg-1);
-  border: 1px solid var(--line-1);
-  min-height: 190px;
-  overflow: hidden;
-  color: inherit; cursor: pointer;
-  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms, border-color 160ms;
-}
-.picker-page .tpl-tile:hover {
-  transform: translateY(-3px);
-  border-color: var(--accent);
-  box-shadow: var(--shadow-2);
-}
-.picker-page .tpl-tile:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-/* The title is the stretched link — the whole tile navigates. */
-.picker-page .tpl-tile .tt-namelink { color: inherit; text-decoration: none; }
-.picker-page .tpl-tile .tt-namelink:focus-visible { outline: none; }
-.picker-page .tpl-tile .tt-namelink::after { content: ""; position: absolute; inset: 0; }
-
-/* Header bar: Template object glyph (indigo) + the title + favorite. */
-.picker-page .tpl-tile .tt-bar {
-  display: flex; align-items: center; gap: 9px;
-  padding: 11px 13px;
-  background: var(--bg-2);
+.picker-page .catalog-banner {
+  background: linear-gradient(100deg, #fcfcff, var(--catalog-sky) 85%);
   border-bottom: 1px solid var(--line-1);
 }
-.picker-page .tpl-tile .tt-glyph { display: inline-flex; flex-shrink: 0; color: var(--accent); }
-.picker-page .tpl-tile .tt-name {
-  flex: 1; min-width: 0; margin: 0;
-  font: 600 14px var(--font-sans); letter-spacing: -0.01em; color: var(--fg-1);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.picker-page .catalog-banner .catalog-width {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
 }
-.picker-page .tpl-tile .tt-pop { display: inline-flex; flex-shrink: 0; color: var(--accent); }
-.picker-page .tpl-tile .tt-fav { position: relative; z-index: 1; display: inline-flex; flex-shrink: 0; }
-.picker-page .tpl-tile .tt-fav .bookmark-btn { padding: 4px; border-radius: var(--r-2); }
-
-/* Body: description only (the title lives in the bar). */
-.picker-page .tpl-tile .tt-body {
-  flex: 1; padding: 16px 16px 14px;
-  display: flex; flex-direction: column; justify-content: center;
+.picker-page .catalog-banner .catalog-width > div { padding-block: 26px; }
+.picker-page .catalog-diagram {
+  width: min(41%, 420px);
+  height: auto;
+  flex: none;
+  mask-image: linear-gradient(90deg, transparent, black 17% 83%, transparent);
 }
-.picker-page .tpl-tile .tt-blurb { font: 400 14px/1.55 var(--font-sans); color: var(--fg-2); margin: 0; }
-
-/* Footer: category (always shown) + template meta (rating + question count). */
-.picker-page .tpl-tile .tt-foot {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--line-1);
+.picker-page h1 {
+  margin: 0;
+  font: 600 clamp(34px, 3.3vw, 46px)/1.08 var(--font-sans);
+  letter-spacing: -.05em;
 }
-.picker-page .tpl-tile .tt-tag { font: 600 11px var(--font-mono); letter-spacing: 0.02em; color: var(--fg-3); }
-.picker-page .tpl-tile .tt-meta {
-  position: relative; z-index: 1;
-  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; justify-content: flex-end;
+.picker-page .catalog-banner p {
+  margin: 10px 0 0;
+  color: var(--fg-2);
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: -.015em;
+  text-wrap: balance;
 }
-.picker-page .tpl-tile .tt-q { font: 500 12px var(--font-mono); color: var(--accent); }
-
-.picker-page .tpl-tile.popular { box-shadow: inset 0 2px 0 var(--accent); }
-.picker-page .tpl-tile.popular:hover { box-shadow: inset 0 2px 0 var(--accent), var(--shadow-2); }
-.picker-page .tpl-tile .tt-use {
+.picker-page .catalog-body { padding-block: 24px 72px; }
+.picker-page .catalog-toolbar { display: flex; gap: 12px; }
+.picker-page .catalog-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 14px 0 18px;
+  background: var(--bg-1);
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-4);
+  box-shadow: var(--shadow-1);
+  color: var(--fg-3);
+}
+.picker-page .catalog-search:focus-within {
+  border-color: var(--catalog-accent);
+  box-shadow: 0 0 0 4px var(--catalog-tint);
+}
+.picker-page .catalog-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  font: 400 16px var(--font-sans);
+  letter-spacing: -.015em;
+  color: var(--fg-1);
+}
+.picker-page .catalog-search input::placeholder { color: var(--fg-3); opacity: 1; }
+.picker-page .catalog-search kbd {
+  font: 500 12px var(--font-sans);
+  padding: 4px 7px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--bg-2);
+}
+.picker-page .catalog-search button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--fg-2);
+  margin-right: -10px;
+  width: 44px;
+  height: 44px;
+}
+.picker-page .catalog-categories { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 22px; }
+.picker-page .catalog-categories button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 40px;
+  padding: 0 15px;
+  min-height: 38px;
+  font: 500 14px var(--font-sans);
+  letter-spacing: -.015em;
+  background: var(--bg-1);
+  color: var(--fg-2);
+  border: 1px solid var(--line-2);
+}
+.picker-page .catalog-categories button:hover { border-color: var(--catalog-accent); color: var(--catalog-accent); }
+.picker-page .catalog-categories button[aria-pressed=true] {
+  background: var(--catalog-accent);
+  border-color: transparent;
+  color: white;
+}
+.picker-page .catalog-categories span { font-size: 12px; font-variant-numeric: tabular-nums; }
+.picker-page .catalog-status {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: -12px 0 10px;
+  color: var(--fg-2);
+  font: 500 14px var(--font-sans);
+}
+.picker-page :is(.catalog-status, .catalog-empty) button {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
-  gap: var(--space-2);
-  margin: 0 var(--space-4) var(--space-4);
-  color: var(--accent);
-  font: 600 12px var(--font-sans);
+  gap: 4px;
+  color: var(--catalog-accent);
+  background: transparent;
+  border: 0;
+  font: 600 14px var(--font-sans);
+  padding: 8px 0;
 }
-
-/* Empty state */
-.picker-page .empty {
-  grid-column: 1 / -1;
-  text-align: center; padding: 64px 24px;
-  color: var(--fg-3); font: 400 15px var(--font-sans);
+.picker-page :is(.catalog-status, .catalog-empty) button:hover { text-decoration: underline; }
+.picker-page .catalog-empty {
+  padding: 44px 20px;
+  margin-bottom: 20px;
+  border: 1px solid var(--line-2);
+  background: white;
+  border-radius: 18px;
+  color: var(--fg-2);
+  text-align: center;
 }
-.picker-page .empty b { color: var(--fg-1); font-weight: 600; }
+.picker-page .catalog-empty h2 { margin: 14px 0 4px; font-size: 20px; }
+.picker-page .catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.picker-page .catalog-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-1);
+  box-shadow: 0 3px 9px rgb(22 22 53 / 4%);
+  overflow-wrap: anywhere;
+}
+.picker-page .catalog-card-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+}
+.picker-page .task-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--catalog-tint);
+  color: var(--catalog-accent);
+  border-radius: 9px;
+}
+.picker-page .catalog-category {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg-2);
+  font: 500 13px var(--font-sans);
+  margin-top: 4px;
+}
+.picker-page .catalog-category > span { color: var(--warning-mark); display: inline-flex; }
+.picker-page .catalog-card-top h2 {
+  font: 600 18px/1.22 var(--font-sans);
+  letter-spacing: -.035em;
+  margin: 0;
+}
+.picker-page .catalog-card-top h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.picker-page .catalog-card-top h2 a:focus-visible { outline: none; }
+.picker-page .catalog-card-top h2 a:focus-visible::after { outline: 3px solid var(--catalog-accent); outline-offset: 3px; }
+.picker-page .catalog-card :is(.bookmark-btn, .creator-tag, .catalog-copy) { position: relative; }
+.picker-page .catalog-card .bookmark-btn {
+  align-self: start;
+  border-color: transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--fg-3);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  margin: -5px -9px 0 -7px;
+}
+.picker-page .catalog-card .bookmark-btn:is(.on,:hover:not(:disabled)) {
+  color: var(--catalog-accent);
+  background: var(--catalog-tint);
+  border-color: transparent;
+}
+.picker-page .catalog-card > p {
+  flex: 1;
+  color: var(--fg-2);
+  margin: 13px 0 16px;
+  font: 400 14px/1.55 var(--font-sans);
+  letter-spacing: -.01em;
+}
+.picker-page .catalog-mix { color: var(--fg-2); font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
+.picker-page .catalog-card-foot {
+  border-top: 1px solid var(--line-1);
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  justify-content: space-between;
+}
+.picker-page .catalog-meta {
+  display: flex;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  font: 500 13px/1.35 var(--font-sans);
+  color: var(--fg-2);
+  min-width: 0;
+}
+.picker-page .catalog-meta > span { display: inline-flex; align-items: center; gap: 6px; }
+.picker-page .catalog-meta .ui-icon { flex: none; }
+.picker-page .catalog-md {
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--bg-md);
+  color: var(--prompt-accent-on-dark);
+  font: 500 12px var(--font-mono);
+}
+.picker-page :is(.catalog-action, .catalog-copy) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 7px;
+  font: 600 14px var(--font-sans);
+  color: var(--catalog-accent);
+}
+.picker-page .catalog-copy {
+  background: var(--catalog-tint);
+  border: none;
+  border-radius: 10px;
+  padding: 0 14px;
+  min-height: 38px;
+}
+.picker-page .catalog-copy:hover { color: white; background: var(--catalog-accent); }
+.picker-page .catalog-card:hover { border-color: color-mix(in srgb, var(--catalog-accent) 36%, white); box-shadow: var(--shadow-3); }
 
-/* ===== Responsive ===== */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .picker-page :is(.catalog-card, .catalog-action .ui-icon) { transition: transform 180ms, box-shadow 180ms, border-color 180ms; }
+  .picker-page .catalog-card:hover { transform: translateY(-3px); }
+  .picker-page .catalog-card:hover .catalog-action .ui-icon { transform: translateX(4px); }
+}
+@media (max-width: 1120px) {
+  .picker-page .catalog-card-top { gap: 10px; }
+  .picker-page .catalog-banner p { max-width: 420px; }
+}
 @media (max-width: 980px) {
-  .picker-page .toolbar { grid-template-columns: 1fr; }
-  .picker-page .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .picker-page .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .picker-page .catalog-categories button { padding-inline: 12px; }
+  .picker-page .catalog-toolbar { flex-direction: column; }
+}
+@media (max-width: 760px) {
+  .picker-page .catalog-width { padding-inline: 16px; }
+  .picker-page .catalog-banner .catalog-width { position: relative; }
+  .picker-page .catalog-diagram { position: absolute; right: 6px; top: 7px; width: min(41%, 156px); }
+  .picker-page .catalog-banner .catalog-width > div { padding-block: 20px; }
+  .picker-page .catalog-banner p { max-width: 100%; font-size: 14px; margin-top: 12px; }
+  .picker-page h1 { font-size: 34px; }
+  .picker-page .catalog-body { padding-block: 20px 46px; }
+  .picker-page .catalog-categories {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 10px -16px 14px;
+    padding: 4px 16px;
+    scrollbar-width: thin;
+    scroll-padding-inline: 16px;
+  }
+  .picker-page .catalog-categories button { flex: none; min-height: 44px; }
+  .picker-page .catalog-search kbd { display: none; }
+  .picker-page .catalog-search { flex: none; padding-left: 13px; }
+  .picker-page .catalog-status { margin-block: -6px 6px; }
+  .picker-page .catalog-copy { min-height: 44px; }
 }
 @media (max-width: 640px) {
-  .picker-page .wrap { padding-inline: 16px; }
-  .picker-page .search .k { display: none; }
-  .picker-page .page-head h1 { font-size: 32px; }
-  .picker-page .grid { grid-template-columns: 1fr; }
+  .picker-page .catalog-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) {
+  .picker-page h1 { font-size: 30px; }
+  .picker-page .catalog-search { gap: 8px; }
+  .picker-page .catalog-card-top { gap: 8px; }
+  .picker-page .catalog-action { font-size: 13px; }
+}
+
+@media (pointer: coarse) {
+  .picker-page :is(.catalog-copy, .catalog-categories button, .catalog-status button, .catalog-empty button) { min-height: 44px; }
 }

@@ -109,7 +109,7 @@ export function CommunityPrompt({
           <DetailActions
             primary={
               <button className="btn btn-primary" onClick={() => void copy()}>
-                <Icon name={copied ? "check" : "copy"} size={15} strokeWidth={2} />{" "}
+                <Icon name={copied ? "check" : "copy"} size={15} />{" "}
                 {copied ? "Copied" : "Copy prompt"}
               </button>
             }

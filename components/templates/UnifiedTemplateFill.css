@@ -70,6 +70,7 @@
 
 .unified-template-fill .ut-form {
   padding: var(--space-6);
+  border-radius: var(--r-4);
 }
 
 .unified-template-fill .ut-heading {
@@ -83,8 +84,8 @@
 
 .unified-template-fill .ut-heading h1 {
   margin: 0;
-  font: 700 30px/1.15 var(--font-sans);
-  letter-spacing: -.025em;
+  font: 600 27px/1.15 var(--font-sans);
+  letter-spacing: -.035em;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -107,13 +108,17 @@
 
 .unified-template-fill .ut-progress {
   justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) 0;
+  gap: 5px 12px;
+  padding: 12px;
+  background: #f5f6ff;
+  border-radius: 9px;
+  margin-block: 14px;
+  flex-wrap: wrap;
   color: var(--fg-2);
   font-size: 13px;
 }
 
-.unified-template-fill .ut-progress b { color: var(--fg-1); }
+.unified-template-fill .ut-progress b { color: var(--accent-press); }
 
 .unified-template-fill .ut-validation-summary {
   padding: var(--space-3) var(--space-4);
@@ -242,3 +247,5 @@
 @media (prefers-reduced-motion: reduce) {
   .unified-template-fill * { scroll-behavior: auto !important; transition: none !important; }
 }
+
+.unified-template-fill .ut-heading .icon-tile { width: 36px; height: 36px; border-radius: 9px; }

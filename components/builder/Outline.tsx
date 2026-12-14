@@ -52,7 +52,7 @@ export function Outline({
         </ol>
       )}
       <button type="button" className="pb-outline-add" onClick={onAdd}>
-        <Icon name="plus" size={14} strokeWidth={2.2} /> Add block
+        <Icon name="plus" size={14} /> Add block
       </button>
     </nav>
   );

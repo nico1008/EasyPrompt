@@ -189,7 +189,7 @@
   font: 500 11.5px var(--font-mono); letter-spacing: 0.02em; color: var(--fg-3);
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.tpl-boost-toggle > svg { margin-left: auto; color: var(--fg-3); flex-shrink: 0; }
+.tpl-boost-toggle > .ui-icon { margin-left: auto; color: var(--fg-3); flex-shrink: 0; }
 .tpl-boost-body { padding: 12px 14px 14px; border-top: 1px solid var(--line-1); max-height: 40vh; overflow: auto; }
 
 .tpl-dual .pro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -197,7 +197,7 @@
 .tpl-dual .pro-locked { display: flex; flex-direction: column; gap: 14px; }
 .tpl-dual .pro-perks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .tpl-dual .pro-perks li { display: flex; align-items: center; gap: 8px; font: 500 13px var(--font-sans); color: var(--fg-1); }
-.tpl-dual .pro-perks li svg { color: var(--accent); flex-shrink: 0; }
+.tpl-dual .pro-perks li .ui-icon { color: var(--accent); flex-shrink: 0; }
 .tpl-dual .pro-cta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .tpl-dual .pro-price { font: 500 12px var(--font-mono); letter-spacing: 0.03em; color: var(--fg-3); }
 

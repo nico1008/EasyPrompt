@@ -7,7 +7,6 @@
 
 import { useState, type MouseEvent } from "react";
 import Link from "next/link";
-import { Settings } from "lucide-react";
 import { Icon } from "@/components/Icon";
 import { objectMeta } from "@/lib/library/objectMeta";
 import type { LibraryItem } from "@/lib/library/list";
@@ -53,7 +52,7 @@ function LibraryCard({
             aria-label={`Manage ${meta.label}: ${item.title}`}
             onClick={manage}
           >
-            <Settings size={15} strokeWidth={1.9} aria-hidden="true" />
+            <Icon name="settings" size={15} />
           </button>
         </span>
       </div>

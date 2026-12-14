@@ -19,10 +19,10 @@ export default function LandingPage() {
     <main className="landing">
       <section className="home-hero" aria-labelledby="home-title">
         <Image
-          className="home-landscape"
-          src="/landing/paper-valley.webp"
-          width={2172}
-          height={724}
+          className="home-board"
+          src="/art/board.png"
+          width={2880}
+          height={1000}
           priority
           unoptimized
           alt=""

@@ -27,7 +27,7 @@ export default async function SignupPage({
     <AuthShell
       eyebrow="Account"
       title="Create your account"
-      subtitle="Use your email and username to save prompts and publish under your profile."
+      subtitle="Keep your work in My Library and share it when you choose."
     >
       <SignupForm next={nextPath} />
     </AuthShell>

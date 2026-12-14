@@ -75,7 +75,7 @@ export default function PricingPage() {
             <ul>
               {FREE.map((f) => (
                 <li key={f}>
-                  <Icon name="check" size={16} strokeWidth={2.4} />
+                  <Icon name="check" size={16} />
                   {f}
                 </li>
               ))}
@@ -95,7 +95,7 @@ export default function PricingPage() {
             <ul>
               {PRO.map((f) => (
                 <li key={f}>
-                  <Icon name="check" size={16} strokeWidth={2.4} />
+                  <Icon name="check" size={16} />
                   {f}
                 </li>
               ))}

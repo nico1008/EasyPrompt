@@ -1,6 +1,6 @@
 /* The icon vocabulary, as a runtime array + derived type. Kept JSX-free so it
  * can be imported anywhere (validators, server actions, tests) without pulling
- * the SVG component in. Icon.tsx re-exports `IconName` for existing callers. */
+ * the rendered component in. Icon.tsx re-exports `IconName` for existing callers. */
 
 export const ICON_NAMES = [
   "meal",

@@ -1,0 +1,187 @@
+// Run npm run art to reproduce the PNGs. Geometry is rasterized offline at 2x.
+import { mkdir, copyFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import sharp from "sharp";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import * as lucide from "lucide-react";
+import { glyphs } from "../components/glyphs.ts";
+
+const directory = "public/art";
+await mkdir(directory, { recursive: true });
+
+function raster(width, height, drawing, scale = 2) {
+  const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * scale}" height="${height * scale}"
+    viewBox="0 0 ${width} ${height}" fill="none" stroke-linecap="round" stroke-linejoin="round">${drawing}</svg>`;
+  return sharp(Buffer.from(markup)).png({ palette: true, colours: 256, dither: 0, effort: 8 });
+}
+
+const indigo = ["#4445de", "#adaeff", "#eceeff", "#2c2d97"];
+const teal = ["#047a63", "#6ad5b6", "#d9faf0", "#133c3b"];
+const blue = ["#245ea9", "#92bcf6", "#e7f2ff", "#163968"];
+const white = "#ffffff";
+const ink = "#161d31";
+const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
+const group = (transform, body) => `<g transform="${transform}">${body}</g>`;
+const place = (x, y, body, scale = 1) => group(`translate(${x} ${y}) scale(${scale})`, body);
+const fade = (opacity, body) => `<g opacity="${opacity}">${body}</g>`;
+const path = (d, color, weight = 1, fill = "none", dash = "") =>
+  `<path d="${d}" stroke="${color}" stroke-width="${weight}" fill="${fill}" stroke-dasharray="${dash || "none"}"/>`;
+const dot = (x, y, radius, fill, stroke = fill) =>
+  `<circle cx="${x}" cy="${y}" r="${radius}" fill="${fill}" stroke="${stroke}" />`;
+const box = (x, y, w, h, r, fill, stroke = "none", weight = 1) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${weight}"/>`;
+const iso = (body) => group("matrix(1 -.5 1 .5 0 0)", body);
+const cross = (x, y, tone) => place(x, y, path("M-4 0H4M0-4V4", tone, 1.2));
+const terminalSign = (tone) => path("M-20-13-6 0-20 13M2 12H20", tone, 5);
+
+// A tile with two independently shaded sides and a planar drawing on top.
+function plate(palette, r, depth, face, drawing = "") {
+  const [tone, edge, soft, dark] = palette;
+  return group("scale(" + r / 100 + ")", [
+    path(`M-100 0v${depth}l100 50v-${depth}Z`, tone, 1.3, face === tone ? dark : soft),
+    path(`M100 0v${depth}l-100 50v-${depth}Z`, tone, 1.3, face === tone ? tone : edge),
+    path("M-100 0 0-50 100 0 0 50Z", tone, 1.4, face),
+    iso(drawing),
+  ].join(""));
+}
+
+function layers(palette = indigo) {
+  const [tone, light, soft] = palette;
+  return [
+    place(0, 27, plate(palette, 90, 8, tone)),
+    place(0, 4, plate(palette, 90, 7, soft)),
+    path("M-90-18V26M90-18V26M0 26V72", tone, 1, "none", "2 4"),
+    place(0, -22, plate(palette, 90, 7, white,
+      box(-38, -38, 76, 76, 4, white, tone, 1.4) +
+      box(-38, -38, 21, 76, 3, tone) +
+      box(-10, -31, 40, 20, 2, soft, light) +
+      path("M-8-3H29M-8 6H14M-8 15H24M-8 24H8", tone, 3) +
+      path("M-32-29h9m-9 7h6", white, 2))),
+  ].join("");
+}
+
+function terminal(palette = teal) {
+  const [tone, light, soft] = palette;
+  const panel = (x, y, face, detail) => place(x, y, group("skewY(10)",
+    box(-83, -46, 162, 98, 8, light, tone, 1.4) +
+    box(-79, -49, 162, 98, 7, face, tone, 1.4) +
+    path("M-78-30H82", tone, 1.2) +
+    range(3, (i) => dot(-68 + i * 8, -39, 2, face === ink ? light : tone)) + detail));
+  return panel(26, -21, soft, "") + panel(5, -9, white, "") +
+    panel(-18, 4, ink,
+      place(-42, 7, terminalSign("#66f4c8"), .9) +
+      range(5, (i) =>
+        box(-6 + (i % 3 ? 9 : 0), -14 + i * 10, [60, 28, 40, 48, 21][i], 3, 1.5,
+          ["#7aedd1", "#a3adfc", "#d4deed", "#7aedd1", "#e5edfc"][i])) +
+      box(65, 36, 10, 3, 1, light));
+}
+
+function flow(palette = blue) {
+  const [tone, , soft] = palette;
+  const marks = [
+    path("M-10-15 17 0-10 15Z", tone, 3, tone),
+    path("M-18-12h36m-36 12h36m-36 12h22", tone, 6),
+    path("m-8-16-16 16 16 16M8-16l16 16-16 16", tone, 6),
+    path("m-17 1 11 11 24-25", white, 7),
+  ];
+  return path("M-106 0 0-53 106 0 0 53Z", tone, 2) +
+    path("M-100 0H100M0-50V50", tone, 1, "none", "3 5") +
+    range(4, i => place([-106, 0, 0, 106][i], [0, -53, 53, 0][i],
+      plate(palette, 45, 17, [white, soft, white, tone][i], marks[i]))) +
+    [-55, 55].map(x => dot(x, -25.5, 3, white, tone) + dot(x, 25.5, 3, tone)).join("");
+}
+
+async function banner(name, [tone], drawing) {
+  const grid = range(14, (i) => {
+    const x = -384 + i * 64;
+    return path(`M${x} 0l360 180M${x} 180l360-180`, tone, .8);
+  });
+  const traces = path("M0 47h78l81 40M480 134h-62l-81-40M36 149l62-31h63M446 23l-62 31h-63", tone, 1.2) +
+    path("M41 83h44l96 48M454 92h-45l-96-48", tone, 1, "none", "3 5") +
+    dot(78, 47, 3, white, tone) + dot(418, 134, 3, tone) +
+    cross(64, 107, tone) + cross(349, 151, tone) + cross(164, 24, tone) + cross(426, 65, tone);
+  await raster(480, 180, fade(.2, grid) + fade(.7, traces) + place(240, 88, drawing, .94))
+    .toFile(directory + "/" + name + ".png");
+}
+
+await banner("templates", indigo, layers());
+await banner("prompts", teal, terminal());
+await banner("workflows", blue, flow());
+
+// The centre of the board is clear for live search. Only the outer rails carry hardware.
+function moduleStack(x, y, scale, symbol, palette = indigo) {
+  const [tone, light, soft] = palette;
+  return place(x, y,
+    fade(.22, place(0, 27, plate(palette, 102, 3, light))) +
+    plate(palette, 100, 19, soft) +
+    range(11, i => path(`M${9 + 7 * i} ${51 - 3.5 * i}v11`, tone, 2)) +
+    range(3, i => dot(-86 + i * 10, 17 + 5 * i, 2.2, i ? white : tone, tone)) +
+    place(0, -26, plate(palette, 100, 12, white, box(-39, -39, 78, 78, 7, soft, light))) +
+    place(0, -51, plate(palette, 76, 11, tone, symbol)), scale);
+}
+
+function board() {
+  const [tone, light, soft] = indigo;
+  const mesh = range(40, i => {
+    const x = -1024 + i * 64;
+    return path(`M${x} 0l1000 500M${x} 500l1000-500`, tone, .8);
+  });
+  const rail = [
+    path("M-12 140 164 228 345 138 284 107M0 416l170-85 235 117 134-67", tone, 1.4),
+    path("M-50 214 252 365 165 409 346 500M-40 347 390 132", tone, 1.4),
+    path("M0 440 309 285M96 105l280 140-303 152m144-102 59-30", tone, 1.2, "none", "4 6"),
+    path("M346 400l74 37 72-36M0 463l105-53 181 90M300 504l75-37", tone, 1.2),
+    range(4, i => place(0, i * 9, path("M-15 306 88 357 256 273 362 326", tone, .8))),
+    [[345,138],[165,409],[390,132],[105,410],[362,326],[492,401],[96,105]].map(
+      ([x,y],i) => dot(x,y,3.8,i % 2 ? white : tone,tone)).join(""),
+    cross(46,235,tone) + cross(300,192,tone) + cross(320,352,tone),
+  ].join("");
+  const mirror = (body) => group("translate(1440) scale(-1 1)", body);
+  const chip = (x, y, r) => place(x, y, plate(indigo, r, 27, white,
+    box(-25, -25, 50, 50, 4, soft, tone, 3)));
+  return fade(.13, mesh) + fade(.7, rail + mirror(rail)) +
+    fade(.7, range(3, i => place(0, i * 8, path("M335 440 450 497 601 422H858l150 75 110-55", tone)))) +
+    chip(330, 421, 43) + chip(1106, 425, 31) + chip(1372, 118, 26) + chip(74,114,29) +
+    place(20, 361, plate(indigo, 66, 22, soft)) + place(1416, 364, plate(indigo, 82, 16, soft)) +
+    moduleStack(171, 264, 1.11, path("M-24-17-5 0-24 17M12-20V20", white, 8)) +
+    moduleStack(1265, 273, 1.1, path("M-12-17-30 0-12 17M12-17 30 0 12 17M4-24-4 24", white, 5)) +
+    place(310, 157, plate(indigo, 30, 18, soft)) + place(1135, 162, plate(indigo, 36, 21, white)) +
+    place(731, 464, plate(indigo, 45, 17, white, box(-24,-24,48,48,3,tone)));
+}
+
+await raster(1440, 500, board()).toFile(directory + "/board.png");
+
+// The small home illustrations have their own silhouettes and omit the routing grid.
+const template = place(80, 83, plate(indigo, 69, 10, indigo[1]) +
+  place(0,-18,plate(indigo,69,10,white,box(-35,-32,70,23,4,indigo[0]) +
+    box(-35,-3,31,34,4,indigo[2],indigo[0],2) + box(3,-3,32,34,4,indigo[2],indigo[0],2))));
+const prompt = place(78,78,group("skewY(10)",
+  box(-56,-48,118,92,9,teal[1],teal[0],2) + box(-61,-43,118,92,8,ink,teal[0],2) +
+  path("M-60-23H56",teal[0],2) + range(3,i=>dot(-49+i*9,-33,2,teal[1])) +
+  place(-5,12,terminalSign("#66f4c8"),1.3)));
+const workflow = place(80,76,path("M-47 4 0-28 47 4 0 32Z",blue[0],3) +
+  place(0,-33,plate(blue,31,20,blue[0])) + place(42,0,plate(blue,31,20,white)) +
+  place(-42,0,plate(blue,31,20,blue[2])) + place(0,33,plate(blue,31,20,blue[0])));
+await raster(480,160,template+place(160,0,prompt)+place(320,0,workflow)).toFile(directory+"/formats.png");
+
+const mark = box(1,1,62,62,13,white,"#dfe0ef",2) +
+  path("M14 17 31 32 14 47",indigo[0],9) + path("M46 15V49",teal[0],9);
+await raster(64,64,mark).toFile("app/icon.png");
+await copyFile("app/icon.png",directory+"/brand.png");
+
+// Alpha masks retain the surrounding text colour in both light and dark controls.
+const names = Object.keys(glyphs);
+const columns = 8;
+const rows = Math.ceil(names.length / columns);
+const cells = names.map((name, i) => {
+  const filled = ["star", "bookmarkActive", "more"].includes(name);
+  const shape = renderToStaticMarkup(createElement(lucide[glyphs[name]], {
+    size: 72, strokeWidth: filled ? 1.5 : 2, color: "black", fill: filled ? "black" : "none",
+  }));
+  return place((i % columns) * 72, Math.floor(i / columns) * 72, shape);
+});
+await raster(columns * 72, rows * 72, cells.join(""), 1).toFile(directory + "/icons.png");
+await raster(16, 16, path("M4 6l4 4 4-4", "#626476", 1.6)).toFile(directory + "/select.png");
+const require = createRequire(import.meta.url);
+await copyFile(require.resolve("lucide-react/package.json").replace(/package\.json$/, "LICENSE"), directory + "/lucide-license.txt");

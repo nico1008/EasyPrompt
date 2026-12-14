@@ -136,7 +136,7 @@ export function BookmarkButton({
         }}
       >
         <Icon
-          name="bookmark"
+          name={on ? "bookmarkActive" : "bookmark"}
           size={16}
           className={`${on ? "bookmark-on" : ""}${pop ? " bookmark-pop" : ""}`.trim() || undefined}
         />

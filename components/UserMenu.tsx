@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
-import { Library, LogOut, Settings, User, Zap } from "lucide-react";
+import { Icon } from "@/components/Icon";
 import { signOutAction } from "@/lib/auth/actions";
 import "./UserMenu.css";
 
@@ -86,19 +86,19 @@ export function UserMenu({
 
           <div className="user-pop-group">
             <Link href={`/${username}`} onClick={() => setOpen(false)}>
-              <User size={16} strokeWidth={1.9} />
+              <Icon name="user" size={16} />
               <span>Profile</span>
             </Link>
             <Link href="/my" onClick={() => setOpen(false)}>
-              <Library size={16} strokeWidth={1.9} />
+              <Icon name="library" size={16} />
               <span>My library</span>
             </Link>
             <Link href="/settings" onClick={() => setOpen(false)}>
-              <Settings size={16} strokeWidth={1.9} />
+              <Icon name="settings" size={16} />
               <span>Settings</span>
             </Link>
             <Link href="/settings#pro" onClick={() => setOpen(false)}>
-              <Zap size={16} strokeWidth={1.9} />
+              <Icon name="zap" size={16} />
               <span>Pro</span>
             </Link>
           </div>
@@ -120,7 +120,7 @@ export function UserMenu({
                 className="user-pop-signout"
                 onClick={() => setSignOutArmed(true)}
               >
-                <LogOut size={16} strokeWidth={1.9} />
+                <Icon name="logOut" size={16} />
                 <span>Sign out</span>
               </button>
             )}

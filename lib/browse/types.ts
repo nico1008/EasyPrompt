@@ -21,8 +21,9 @@ export type BrowsePromptItem = {
   /** Metric key + identity (catalog slug or share slug). */
   slug: string;
   href: string;
-  /** The `<x>.md` filename shown as the card heading. */
+  /** Markdown filename retained for search. */
   fileName: string;
+  icon: IconName;
   /** Human title (search + aria-label). */
   title: string;
   blurb: string;
@@ -58,3 +59,23 @@ export type BrowseTemplateItem = {
   creator: Creator;
   recency: number;
 };
+
+export type BrowseWorkflowItem = {
+  key: string;
+  origin: Origin;
+  href: string;
+  title: string;
+  blurb: string;
+  category: string;
+  icon: IconName;
+  time: string;
+  overview: string;
+  steps: number | null;
+  mix: string | null;
+  creator: Creator;
+  bookmark: BookmarkTarget;
+  recency: number;
+  popular: boolean;
+};
+
+export type BrowseItem = BrowseTemplateItem | BrowsePromptItem | BrowseWorkflowItem;

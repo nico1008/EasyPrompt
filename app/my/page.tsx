@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import "./my.css";
-import { Eyebrow } from "@/components/Eyebrow";
 import { Icon } from "@/components/Icon";
 import { LibraryBrowser, type LibraryBrowserItem } from "@/components/library/LibraryBrowser";
 import { getServerUser } from "@/lib/supabase/server";
@@ -93,9 +92,8 @@ export default async function MyLibraryPage({
       <div className="my-wrap my-library-wrap">
         <div className="my-head library-page-head">
           <div>
-            <Eyebrow>Your workspace</Eyebrow>
             <h1>My Library</h1>
-            <p>Find any Template, Prompt, or Workflow in seconds.</p>
+            <p>Your Templates, Prompts, Workflows, and Favorites.</p>
           </div>
           <div className="my-head-actions">
             <Link className="btn btn-primary btn-sm" href="/build">

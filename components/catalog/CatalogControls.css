@@ -1,96 +1,63 @@
-.catalog-controls {
+.picker-page .catalog-controls { display: flex; gap: 10px; }
+.picker-page .catalog-menu { position: relative; }
+.picker-page .catalog-menu-trigger {
+  height: 50px;
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  min-width: 0;
-}
-
-.catalog-menu { position: relative; flex: none; }
-.catalog-menu-trigger,
-.catalog-clear {
-  min-height: 44px;
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 0 11px;
+  gap: 9px;
+  padding: 0 16px;
   border: 1px solid var(--line-2);
-  border-radius: var(--r-2);
-  background: var(--bg-1);
+  border-radius: 14px;
+  background: white;
   color: var(--fg-2);
-  font: 600 12px var(--font-sans);
-  white-space: nowrap;
-  transition: border-color 140ms, background 140ms, color 140ms, box-shadow 140ms;
+  font: 500 14px var(--font-sans);
+  box-shadow: var(--shadow-1);
 }
-.catalog-menu-trigger:hover,
-.catalog-menu.is-open .catalog-menu-trigger { border-color: var(--line-3); background: var(--bg-2); color: var(--fg-1); }
-.catalog-menu-trigger.is-active { border-color: rgba(91, 91, 255, 0.32); background: var(--accent-soft); color: var(--accent); }
-.prompts-theme .catalog-menu-trigger.is-active { border-color: rgba(15, 122, 87, 0.28); background: var(--prompt-accent-soft); color: var(--prompt-accent); }
-.workflows-page .catalog-menu-trigger.is-active { border-color: var(--workflow-line); background: var(--workflow-soft); color: var(--workflow-accent); }
-.catalog-menu-trigger b {
-  min-width: 18px;
-  height: 18px;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--bg-1);
-  font: 700 10px var(--font-mono);
+.picker-page .catalog-menu-trigger:hover,
+.picker-page .catalog-menu-trigger[aria-expanded=true] { border-color: var(--catalog-accent); }
+.picker-page .catalog-menu-trigger.is-active,
+.picker-page .catalog-menu-popover button[aria-checked=true] {
+  background: var(--catalog-tint);
+  color: var(--catalog-accent);
 }
-.prompts-theme .catalog-menu-trigger b { background: var(--prompt-accent); }
-.workflows-page .catalog-menu-trigger b { background: var(--workflow-accent); }
-.catalog-menu-trigger > svg:last-child { transition: transform 140ms; }
-.catalog-menu.is-open .catalog-menu-trigger > svg:last-child { transform: rotate(180deg); }
-.catalog-clear { border-color: transparent; background: transparent; color: var(--fg-3); }
-.catalog-clear:hover { background: var(--bg-2); color: var(--fg-1); }
-.catalog-clear span { color: var(--fg-3); font-family: var(--font-mono); }
-
-.catalog-menu-popover {
+.picker-page .catalog-menu.is-open .catalog-menu-trigger > .ui-icon:last-child { transform: rotate(180deg); }
+.picker-page .catalog-menu-popover {
   position: absolute;
-  z-index: var(--z-nav-popover);
-  top: calc(100% + 8px);
+  z-index: var(--z-copybar);
+  top: calc(100% + 6px);
   right: 0;
-  width: max-content;
-  min-width: 220px;
-  max-width: min(320px, calc(100vw - 32px));
-  padding: 7px;
+  width: 210px;
+  padding: 6px;
   border: 1px solid var(--line-2);
-  border-radius: var(--r-3);
-  background: var(--bg-1);
+  border-radius: 14px;
+  background: white;
   box-shadow: var(--shadow-3);
 }
-.catalog-menu-section + .catalog-menu-section { margin-top: 5px; padding-top: 6px; border-top: 1px solid var(--line-1); }
-.catalog-menu-label { display: block; padding: 7px 9px 5px; color: var(--fg-3); font: 700 10px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
-.catalog-menu-popover button {
-  width: 100%;
-  min-height: 38px;
+.picker-page .catalog-menu-popover button {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: var(--r-2);
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
   background: transparent;
+  border: 0;
+  border-radius: 9px;
   color: var(--fg-2);
-  font: 500 13px var(--font-sans);
-  text-align: left;
+  font: 500 14px var(--font-sans);
 }
-.catalog-menu-popover button:hover,
-.catalog-menu-popover button:focus-visible { background: var(--bg-2); color: var(--fg-1); outline: none; }
-.catalog-menu-popover button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
-.prompts-theme .catalog-menu-popover button[aria-checked="true"] { background: var(--prompt-accent-soft); color: var(--prompt-accent); }
-.workflows-page .catalog-menu-popover button[aria-checked="true"] { background: var(--workflow-soft); color: var(--workflow-accent); }
-.catalog-menu-popover button .ct { margin-left: auto; color: var(--fg-3); font: 500 11px var(--font-mono); }
-.catalog-menu-popover button[aria-checked="true"] .ct { color: currentColor; }
-
+.picker-page .catalog-menu-popover button:hover { background: var(--bg-3); }
+.picker-page .catalog-menu-popover button:focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: -2px; }
+@media (max-width: 980px) {
+  .picker-page .catalog-menu-popover { left: 0; right: auto; }
+}
 @media (max-width: 760px) {
-  .catalog-controls { justify-content: flex-start; overflow-x: auto; padding: 2px 1px 8px; scrollbar-width: none; }
-  .catalog-controls::-webkit-scrollbar { display: none; }
-  .catalog-menu-popover { position: fixed; top: auto; right: 16px; bottom: 16px; left: 16px; width: auto; max-width: none; max-height: min(70dvh, 520px); overflow: auto; overscroll-behavior: contain; }
-}
-
-@media (max-width: 480px) {
-  .catalog-menu-trigger > span { max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
-  .catalog-clear { padding-inline: 8px; }
+  .picker-page .catalog-controls { gap: 6px; }
+  .picker-page .catalog-menu { flex: 1; }
+  .picker-page .catalog-menu-trigger { gap: 4px; font-size: 13px; padding: 4px; width: 100%; height: auto; min-height: 44px; }
+  .picker-page .catalog-menu-trigger .ui-icon:first-child { display: none; }
+  .picker-page .catalog-menu-trigger .ui-icon { flex: none; }
+  .picker-page .catalog-menu:last-child .catalog-menu-popover { left: auto; right: 0; }
+  .picker-page .catalog-menu:nth-child(2):not(:last-child) .catalog-menu-popover { left: 50%; transform: translateX(-50%); }
 }

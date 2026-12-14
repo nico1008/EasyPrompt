@@ -8,7 +8,7 @@ import type { ExamplePrompt } from "@/data/prompts";
 import type { CommunityCard } from "@/lib/community/map";
 import type { BrowsePromptItem, BrowseTemplateItem, Origin } from "./types";
 
-/** Title → a url-safe `<x>.md` filename for the card heading. */
+/** Title → a url-safe `<x>.md` filename for search. */
 function fileNameFromTitle(title: string, fallback = "prompt"): string {
   const base =
     title
@@ -27,6 +27,7 @@ export function examplePromptToItem(p: ExamplePrompt): BrowsePromptItem {
     href: `/prompts/${p.slug}`,
     fileName: `${p.slug}.md`,
     title: p.title,
+    icon: p.icon,
     blurb: p.blurb,
     tag: p.tag,
     category: p.category,
@@ -47,6 +48,7 @@ export function communityPromptToItem(c: CommunityCard): BrowsePromptItem {
     href: c.href,
     fileName: fileNameFromTitle(c.title),
     title: c.title,
+    icon: c.icon,
     blurb: c.blurb,
     tag: c.tag,
     category: c.category,

@@ -2,7 +2,9 @@
 .builder-title-field {
   --builder-title-accent: var(--accent);
   position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: min(100%, 640px);
   min-width: 0;
 }
@@ -35,14 +37,14 @@
   min-width: 0;
   min-height: 44px;
   margin: 0;
-  padding: 2px 52px 7px 2px;
+  padding: 2px 42px 2px 2px;
   border: 0;
   border-bottom: 1px solid transparent;
   border-radius: 0;
   background: transparent;
   color: var(--fg-1);
   caret-color: var(--builder-title-accent);
-  font: 680 28px/1.2 var(--font-sans);
+  font: 600 28px/1.2 var(--font-sans);
   letter-spacing: -0.025em;
   outline: none;
   transition:
@@ -60,9 +62,14 @@
 
 @media (max-width: 640px) {
   .builder-title-field { width: 100%; }
-  .builder-title-input { min-height: 42px; font-size: 24px; }
+  .builder-title-input { min-height: 44px; font-size: clamp(18px, 5vw, 23px); padding-right: 2px; }
+  .builder-title-field::after { display: none; }
 }
 
 @media (hover: none) {
   .builder-title-input { border-bottom-color: var(--line-2); }
+}
+
+.builder-title-field .ui-icon {
+  color: var(--builder-title-accent);
 }

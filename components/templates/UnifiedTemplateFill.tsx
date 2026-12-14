@@ -408,7 +408,7 @@ function TemplateFillSession({
       <div className="ut-workspace" data-view={view}>
         <section className="ut-form panel" aria-labelledby="ut-title">
           <div className="ut-heading">
-            <div className="icon-tile"><Icon name={definition.metadata.icon} size={22} /></div>
+            <div className="icon-tile"><Icon name={definition.metadata.icon} size={18} /></div>
             <div>
               {mode === "test" && <span className="ut-eyebrow">Test as user</span>}
               <h1 id="ut-title">{definition.metadata.title}</h1>

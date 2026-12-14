@@ -496,10 +496,10 @@ export function PromptBuilder({
             />
           )}
           <button className="btn btn-ghost btn-sm" onClick={() => void copy()} disabled={!built.text}>
-            <Icon name="copy" size={14} strokeWidth={2} /> Copy
+            <Icon name="copy" size={14} /> Copy
           </button>
           <button className="btn btn-primary btn-sm" onClick={() => setWorkspaceMode("test")}>
-            <Icon name="review" size={14} strokeWidth={2} /> Test as user
+            <Icon name="review" size={14} /> Test as user
           </button>
         </div>
       </header>
@@ -577,7 +577,7 @@ export function PromptBuilder({
               <h2>Build a reusable template, block by block</h2>
               <p>Add the parts — a role, an objective, context, examples, and your own variables — and reuse it to generate a prompt whenever you need one. The preview on the right shows what it produces.</p>
               <button className="btn btn-primary btn-sm" onClick={() => openPalette(0)}>
-                <Icon name="plus" size={14} strokeWidth={2.2} /> Add your first block
+                <Icon name="plus" size={14} /> Add your first block
               </button>
               <p className="pb-empty-alt">
                 Want a head start? <Link href="/templates">Browse ready-made templates →</Link>
@@ -621,7 +621,7 @@ export function PromptBuilder({
                 >
                   <span className="pb-insert-line" />
                   <span className="pb-insert-plus">
-                    <Icon name="plus" size={14} strokeWidth={2.2} />
+                    <Icon name="plus" size={14} />
                   </span>
                   <span className="pb-insert-line" />
                 </button>
@@ -631,7 +631,7 @@ export function PromptBuilder({
 
           {doc.blocks.length > 0 && (
             <button type="button" className="pb-add-btn" onClick={() => openPalette(doc.blocks.length)}>
-              <Icon name="plus" size={16} strokeWidth={2.2} /> Add block
+              <Icon name="plus" size={16} /> Add block
             </button>
           )}
         </div>

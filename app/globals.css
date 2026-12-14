@@ -302,7 +302,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .textarea { resize: vertical; min-height: 96px; font-family: var(--font-sans); }
 .select { appearance: none; cursor: pointer;
-          background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%238A8A95' fill='none' stroke-width='1.5'/></svg>");
+          background-image: url("/art/select.png"); background-size: 16px 16px;
           background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
 /* Unselected select reads as a placeholder, not a chosen first option. */
 .select.is-empty { color: var(--fg-3); }
@@ -551,13 +551,15 @@ button { font-family: inherit; cursor: pointer; }
   transform: translateY(-0.5px);
   filter: drop-shadow(0 5px 12px rgba(15, 15, 30, 0.08));
 }
-.brand-icon-bg { fill: var(--bg-1); }
-.brand-icon-template { stroke: var(--accent); }
-.brand-icon-prompt { fill: var(--prompt-accent); }
-.brand-icon-edge {
-  fill: none;
-  stroke: rgba(15, 15, 30, 0.08);
-  vector-effect: non-scaling-stroke;
+.ui-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  background-color: currentColor;
+  mask-image: url("/art/icons.png");
+  mask-repeat: no-repeat;
+  forced-color-adjust: none;
+  pointer-events: none;
 }
 .footer-brand .brand {
   display: flex;
@@ -601,7 +603,7 @@ button { font-family: inherit; cursor: pointer; }
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   font: 500 12px var(--font-mono); letter-spacing: 0.03em; color: var(--fg-3);
 }
-.footer-free { color: var(--accent); }
+.footer-base a:hover { color: var(--accent-press); }
 
 /* ===== Nav — burger hidden on desktop ===== */
 .nav-burger {
@@ -694,7 +696,12 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 @media (max-width: 520px) {
-  .footer-inner { grid-template-columns: 1fr; }
+  .footer-inner { gap: 20px; padding: 28px 18px; grid-template-columns: 1fr 1fr; }
+  .footer-brand, .footer-col:last-child { grid-column: 1 / -1; }
+  .footer-col:last-child { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 14px; }
+  .footer-col:last-child h4 { margin: 0; }
+  .footer-col a { padding-block: 4px; }
+  .footer-base { padding: 16px 18px; flex-direction: row; }
 }
 
 /* ===== Toast — dark pill, indigo pip, slide-in (components/Toast.tsx) ===== */
@@ -766,7 +773,7 @@ button { font-family: inherit; cursor: pointer; }
   display: inline-flex; align-items: center; gap: 3px;
   color: var(--fg-2); font: 600 12px var(--font-mono);
 }
-.rating-compact svg { color: var(--accent); }
+.rating-compact .ui-icon { color: var(--accent); }
 .rating-compact .rating-count { color: var(--fg-3); font-weight: 500; }
 
 /* ===== Bookmark button (cross-route: builder payoff + library) ===== */
@@ -780,7 +787,6 @@ button { font-family: inherit; cursor: pointer; }
 }
 .bookmark-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .bookmark-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-.bookmark-btn .bookmark-on { fill: var(--accent); }
 .bookmark-btn:disabled { cursor: default; opacity: 0.72; }
 .bookmark-btn.is-pending { color: var(--fg-3); }
 .side-bookmark { margin-top: 12px; }
@@ -788,7 +794,7 @@ button { font-family: inherit; cursor: pointer; }
 /* Favorite toggle micro-interaction: the icon pops once when switched on. The
    transient .bookmark-pop class is added on the toggle-on tick and removed after
    the animation. Reduced-motion users get no transform. */
-.bookmark-btn svg { transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1); }
+.bookmark-btn .ui-icon { transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1); }
 @media (prefers-reduced-motion: no-preference) {
   .bookmark-btn .bookmark-pop { animation: bookmark-pop 320ms cubic-bezier(0.16, 1, 0.3, 1); }
   @keyframes bookmark-pop {
@@ -846,7 +852,7 @@ button { font-family: inherit; cursor: pointer; }
   white-space: nowrap;
   animation: uses-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.uses-badge svg { opacity: 0.8; }
+.uses-badge .ui-icon { opacity: 0.8; }
 @keyframes uses-in {
   from { opacity: 0; transform: translateY(1px); }
   to { opacity: 1; transform: none; }
@@ -1202,7 +1208,7 @@ a.creator-tag:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 
 .ecosystem-link-copy strong { color: var(--fg-1); font: 600 13px var(--font-sans); }
 .ecosystem-link-copy small { color: var(--fg-3); font: 400 11px var(--font-sans); }
-.ecosystem-link > svg { flex: 0 0 auto; color: var(--fg-3); }
+.ecosystem-link > .ui-icon { flex: 0 0 auto; color: var(--fg-3); }
 
 @media (max-width: 600px) {
   .ecosystem-links { padding: 14px; }

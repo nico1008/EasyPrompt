@@ -5,7 +5,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Eyebrow } from "@/components/Eyebrow";
-import { CrosshairCard } from "@/components/CrosshairCard";
 import "./auth.css";
 
 export function AuthShell({
@@ -21,14 +20,14 @@ export function AuthShell({
 }) {
   return (
     <main className="auth-page">
-      <CrosshairCard className="panel auth-card">
+      <section className="panel auth-card">
         <div className="auth-head">
           <Eyebrow>{eyebrow}</Eyebrow>
           <h1>{title}</h1>
           {subtitle && <p>{subtitle}</p>}
         </div>
         {children}
-      </CrosshairCard>
+      </section>
     </main>
   );
 }
@@ -37,16 +36,16 @@ export function AuthShell({
 export function NotConfigured() {
   return (
     <main className="auth-page">
-      <CrosshairCard className="panel auth-card">
+      <section className="panel auth-card">
         <div className="auth-head">
           <Eyebrow>Heads up</Eyebrow>
           <h1>Accounts coming soon</h1>
           <p className="auth-notice">
             This deployment doesn&apos;t have accounts configured yet. The prompt
-            builder works without one — <Link href="/templates">browse prompts →</Link>
+            builder works without one — <Link href="/templates">browse Templates →</Link>
           </p>
         </div>
-      </CrosshairCard>
+      </section>
     </main>
   );
 }

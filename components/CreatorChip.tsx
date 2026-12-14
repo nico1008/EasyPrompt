@@ -16,7 +16,7 @@ export function CreatorChip({ creator, compact = false }: { creator: Creator; co
         </span>
         <span className="ct-name">EasyPrompt</span>
         <span className="ct-verified" aria-hidden="true">
-          <Icon name="check" size={11} strokeWidth={3} />
+          <Icon name="check" size={11} />
         </span>
       </span>
     );

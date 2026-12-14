@@ -224,8 +224,8 @@
 }
 
 /* ===== Searchable library + workspaces ===== */
-.my-page .my-library-wrap { max-width: 1440px; }
-.my-page .library-page-head { align-items: flex-end; margin-bottom: 28px; }
+.my-page .my-library-wrap { max-width: var(--shell-library); }
+.my-page .library-page-head { align-items: center; margin-bottom: 24px; }
 .my-page .library-page-head p {
   margin: 9px 0 0;
   color: var(--fg-3);
@@ -242,7 +242,7 @@
   top: 88px;
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 20px;
   min-width: 0;
 }
 .my-page .library-side-group { display: flex; flex-direction: column; gap: 3px; }
@@ -281,7 +281,7 @@
 }
 .my-page .library-side-row:hover,
 .my-page .library-side-row.is-active { background: var(--bg-2); color: var(--fg-1); }
-.my-page .library-side-row.is-active { font-weight: 650; }
+.my-page .library-side-row.is-active { font-weight: 600; background: var(--accent-soft); color: var(--accent-press); }
 .my-page .library-side-row.is-active > span:last-child { color: var(--fg-2); }
 .my-page .library-side-title { display: flex; align-items: center; justify-content: space-between; }
 .my-page .library-workspace-more {
@@ -361,9 +361,9 @@
   padding: 0 13px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-3);
-  background: color-mix(in srgb, var(--bg-1) 94%, transparent);
+  background: var(--bg-1);
   color: var(--fg-3);
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 7%, transparent);
+  box-shadow: var(--shadow-1);
   transition: border-color 150ms, box-shadow 150ms;
 }
 .my-page .library-search:focus-within {
@@ -376,7 +376,7 @@
   outline: 0;
   background: transparent;
   color: var(--fg-1);
-  font: 500 14px var(--font-sans);
+  font: 400 16px var(--font-sans);
 }
 .my-page .library-search input::placeholder { color: var(--fg-3); opacity: .9; }
 .my-page .library-search kbd {
@@ -447,7 +447,7 @@
 }
 .my-page .library-add-items:hover { opacity: .84; }
 .my-page .library-grid-results { gap: 15px; }
-.my-page .library-grid-results .my-card-tile { min-height: 178px; }
+.my-page .library-grid-results .my-card-tile { min-height: 164px; border-radius: var(--r-4); }
 .my-page .mct-kind { color: var(--fg-3); font: 600 9px var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
 .my-page .library-zero {
   min-height: 330px;
@@ -560,13 +560,14 @@
   .my-page .library-workspace-select { min-height: 34px; grid-template-columns: 15px auto auto; padding: 0 10px; }
   .my-page .library-new-workspace { flex: none; width: auto; min-height: 34px; margin: 0; padding: 0 11px; }
   .my-page .library-mobile-filters { display: flex; gap: 6px; overflow-x: auto; margin: -4px 0 18px; scrollbar-width: none; }
-  .my-page .library-mobile-filters button { flex: none; min-height: 32px; padding: 0 11px; border: 1px solid var(--line-1); border-radius: var(--r-2); background: var(--bg-1); color: var(--fg-3); font: 550 12px var(--font-sans); }
+  .my-page .library-mobile-filters button { flex: none; min-height: 44px; padding: 0 11px; border: 1px solid var(--line-1); border-radius: var(--r-2); background: var(--bg-1); color: var(--fg-3); font: 550 12px var(--font-sans); }
   .my-page .library-mobile-filters button.is-active { border-color: var(--line-2); color: var(--fg-1); background: var(--bg-2); font-weight: 650; }
 }
 @media (max-width: 620px) {
   .my-page .my-library-wrap { padding-top: 24px; }
-  .my-page .library-page-head { align-items: center; }
-  .my-page .library-page-head p { max-width: 240px; }
+  .my-page .library-page-head { align-items: center; flex-direction: row; gap: 8px; margin-bottom: 16px; }
+  .my-page .library-page-head p { display: none; }
+  .my-page .library-page-head h1 { margin-top: 0; font-size: 28px; }
   .my-page .library-commandbar { grid-template-columns: 1fr; }
   .my-page .library-sort { min-height: 40px; justify-content: flex-end; }
   .my-page .library-search kbd { display: none; }
@@ -637,7 +638,7 @@
   border-radius: var(--r-1);
   vertical-align: middle;
 }
-.my-type svg { width: 11px; height: 11px; }
+.my-type .ui-icon { width: 11px; height: 11px; }
 .my-type-template {
   color: var(--accent);
   background: var(--accent-soft);
@@ -1313,22 +1314,22 @@
   text-decoration: none;
   border: 1px solid transparent;
 }
-.account-nav a svg {
+.account-nav a .ui-icon {
   color: var(--fg-3);
 }
 .account-nav a:hover {
   background: var(--bg-2);
   color: var(--fg-1);
 }
-.account-nav a:hover svg {
+.account-nav a:hover .ui-icon {
   color: var(--accent);
 }
-.account-nav a.is-active {
+.account-nav a:focus {
   color: var(--accent);
   background: var(--accent-soft);
   border-color: rgba(91, 91, 255, 0.18);
 }
-.account-nav a.is-active svg {
+.account-nav a:focus .ui-icon {
   color: var(--accent);
 }
 .account-main {
@@ -1339,17 +1340,9 @@
   margin-bottom: 12px;
   padding: 2px 2px 0;
 }
-.account-kicker {
-  display: block;
-  margin-bottom: 6px;
-  font: 700 11px var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
 .account-head h1 {
-  font: 700 28px/1.12 var(--font-sans);
-  letter-spacing: -0.025em;
+  font: 600 34px/1.12 var(--font-sans);
+  letter-spacing: -0.04em;
   margin: 0;
   color: var(--fg-1);
 }
@@ -1360,6 +1353,7 @@
   line-height: 1.55;
 }
 .account-card {
+  border-radius: var(--r-4);
   padding: 20px 22px 0;
   margin-bottom: 14px;
   display: flex;
@@ -1421,7 +1415,7 @@
 
 @media (max-width: 760px) {
   .my-wrap { padding-inline: 16px; }
-  .my-head {
+  .my-head:not(.library-page-head) {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -1440,10 +1434,10 @@
     order: 1;
   }
   .account-identity {
-    order: 2;
+    order: 3;
   }
   .account-main {
-    order: 3;
+    order: 2;
   }
   .account-side-card {
     display: grid;
@@ -1472,3 +1466,15 @@
     padding-inline: 18px;
   }
 }
+
+@media (min-width: 901px) {
+  .my-page .library-sidebar {
+    padding: 12px;
+    background: var(--bg-1);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-4);
+  }
+}
+.my-page .library-sort:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.account-page .account-head { margin-bottom: 20px; }
+.account-page .account-nav a:focus-visible { outline-offset: -2px; }

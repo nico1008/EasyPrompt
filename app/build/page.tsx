@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./overview.css";
-import { Eyebrow } from "@/components/Eyebrow";
 import { CrosshairCard } from "@/components/CrosshairCard";
 import { Icon } from "@/components/Icon";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -13,16 +12,10 @@ import { listUserWorkflows } from "@/lib/userWorkflows/repo";
 import { buildLibrary } from "@/lib/library/list";
 import { objectMeta } from "@/lib/library/objectMeta";
 
-/* The Builder overview — a calm "what do you want to make?" hub that replaces the
- * old straight-to-blank-canvas. Anon-safe: the two create CTAs always show and
- * both editors work without an account. Signed in, it also surfaces recent
- * creations with an Edit shortcut. (The block builder lives at /build/template;
- * the markdown editor at /build/prompt.) */
-
 export const metadata: Metadata = {
-  title: "Builder — create a template or a prompt",
+  title: "Build a Template, Prompt, or Workflow",
   description:
-    "Start something new: build a reusable prompt template block by block, or write a ready-to-use prompt in the markdown editor.",
+    "Create a reusable Template, write a Prompt, or organize a Workflow.",
 };
 
 const CHOICES = [
@@ -31,9 +24,9 @@ const CHOICES = [
     tone: "template" as const,
     icon: "list" as const,
     title: "New Template",
-    sub: "Reusable framework",
+    sub: "Reusable inputs",
     blurb:
-      "Compose a template block by block — role, objective, inputs. Fill it in any time to generate a polished prompt.",
+      "Define the inputs once. Fill them in each time you need a tailored Prompt.",
   },
   {
     href: "/build/prompt",
@@ -41,9 +34,16 @@ const CHOICES = [
     icon: "code" as const,
     title: "New Prompt",
     sub: "Ready-to-use text",
-    blurb: "Write a finished prompt in a live markdown editor, then copy it or save it to your library.",
+    blurb: "Write and preview Markdown, then copy your Prompt or keep it in My Library.",
   },
-  { href: "/build/workflow", tone: "workflow" as const, icon: "book" as const, title: "New Workflow", sub: "Guided multi-step playbook", blurb: "Sequence Templates, Prompts, and inline prompt text into a practical playbook." },
+  {
+    href: "/build/workflow",
+    tone: "workflow" as const,
+    icon: "book" as const,
+    title: "New Workflow",
+    sub: "Multi-step playbook",
+    blurb: "Connect Templates, Prompts, and inline instructions into a sequence of steps.",
+  },
 ];
 
 export default async function BuildOverviewPage() {
@@ -54,12 +54,8 @@ export default async function BuildOverviewPage() {
     <main className="build-overview">
       <div className="bo-wrap">
         <div className="bo-head">
-          <Eyebrow>Create</Eyebrow>
-          <h1>What do you want to make?</h1>
-          <p>
-            A <strong>Template</strong> is a reusable framework you fill in. A <strong>Prompt</strong>{" "}
-            is finished text you paste straight into an AI. Start with either.
-          </p>
+          <h1>What do you want to build?</h1>
+          <p>Choose a format to open its editor.</p>
         </div>
 
         <div className="bo-choices">
@@ -76,7 +72,7 @@ export default async function BuildOverviewPage() {
               </div>
               <p className="bo-choice-blurb">{c.blurb}</p>
               <span className="bo-choice-go">
-                Start <Icon name="arrow-right" size={14} />
+                Open editor <Icon name="arrow-right" size={14} />
               </span>
             </Link>
           ))}
@@ -118,7 +114,7 @@ async function RecentCreations() {
           </span>
           <div>
             <strong>Nothing here yet.</strong>
-            <p>Your Templates and Prompts will collect here — make your first one above ↑</p>
+            <p>Create a Template, Prompt, or Workflow to see it here.</p>
           </div>
         </CrosshairCard>
       </div>

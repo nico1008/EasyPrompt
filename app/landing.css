@@ -1,4 +1,3 @@
-/* The paper landscape belongs to the home hero. The page itself keeps the shared grid. */
 .landing {
   --home-blue: #4646e8;
   --home-sky: #f3f3ff;
@@ -16,12 +15,13 @@
   text-align: center;
 }
 
-.landing .home-landscape {
+.landing .home-board {
   position: absolute;
   inset: auto 0 0;
   width: 100%;
-  height: 91%;
-  mask-image: linear-gradient(transparent, black 24%);
+  height: 100%;
+  mask-image: linear-gradient(transparent, black 21%), linear-gradient(90deg, black 16%, transparent 24% 76%, black 84%);
+  mask-composite: intersect;
   pointer-events: none;
   user-select: none;
 }
@@ -139,7 +139,7 @@
   outline-offset: -2px;
 }
 .landing .home-results a:is(:hover, :focus) { background: var(--accent-soft); }
-.landing .home-results a svg { color: var(--home-blue); flex-shrink: 0; }
+.landing .home-results a .ui-icon { color: var(--home-blue); flex-shrink: 0; }
 .landing .home-results a small { margin-left: auto; color: var(--fg-2); }
 .landing .home-providers,
 .landing .home-providers span {
@@ -177,8 +177,8 @@
   --format-position: center;
 }
 .landing [data-format="Workflows"] {
-  --format-tone: var(--warning);
-  --format-wash: var(--warning-soft);
+  --format-tone: var(--workflow-accent);
+  --format-wash: var(--workflow-soft);
   --format-position: right;
 }
 .landing .home-formats {
@@ -215,7 +215,7 @@
   color: var(--fg-2);
   text-wrap: pretty;
 }
-.landing .home-format svg {
+.landing .home-format .ui-icon {
   display: block;
   margin-top: auto;
   color: var(--format-tone);
@@ -223,7 +223,7 @@
 }
 .landing .home-art {
   aspect-ratio: 1;
-  background: url("/landing/formats.webp") var(--format-position) center / 300% 100% no-repeat;
+  background: url("/art/formats.png") var(--format-position) center / 300% 100% no-repeat;
   filter: drop-shadow(0 8px 7px var(--line-2));
   transition: transform var(--home-ease);
 }
@@ -231,8 +231,8 @@
   transform: translateY(-3px);
   box-shadow: var(--shadow-2);
 }
-.landing .home-format:is(:hover, :focus-visible) .home-art { transform: rotate(4deg) scale(1.05); }
-.landing .home-format:is(:hover, :focus-visible) svg { transform: translateX(5px); }
+.landing .home-format:is(:hover, :focus-visible) .home-art { transform: translateY(-2px); }
+.landing .home-format:is(:hover, :focus-visible) .ui-icon { transform: translateX(5px); }
 .landing .home-format:active { transform: translateY(0); }
 
 .landing .home-featured { margin: 64px 0; }
@@ -268,9 +268,9 @@
   background: var(--format-wash);
 }
 .landing .home-pick small { margin-left: auto; color: var(--fg-2); font-weight: 400; }
-.landing .home-pick > svg { flex: none; color: var(--fg-3); transform: rotate(-45deg); }
+.landing .home-pick > .ui-icon { flex: none; color: var(--fg-3); transform: rotate(-45deg); }
 .landing .home-pick:is(:hover, :focus-visible),
-.landing .home-pick:hover > svg { color: var(--home-blue); }
+.landing .home-pick:hover > .ui-icon { color: var(--home-blue); }
 .landing .home-create {
   display: flex;
   align-items: center;
@@ -297,7 +297,7 @@
 }
 @media (max-width: 860px) {
   .landing .home-hero { padding-block: 58px 190px; }
-  .landing .home-landscape { height: 52%; }
+  .landing .home-board { height: min(33vw, 226px); mask-image: linear-gradient(transparent 13%, black 47%); mask-composite: add; }
   .landing .home-intro > p { max-width: 70%; }
   .landing .home-search { width: min(560px, 74%); }
   .landing .home-search-bar { gap: 10px; padding: 6px 6px 6px 15px; }
@@ -308,7 +308,7 @@
 }
 @media (max-width: 640px) {
   .landing .home-hero { padding: 48px 18px clamp(146px, 33vw, 195px); }
-  .landing .home-landscape { height: auto; mask-image: linear-gradient(transparent, black 23%); }
+  .landing .home-board { mask-image: linear-gradient(transparent 6%, black 31%); }
   .landing .home-intro h1 { font-size: clamp(35px, 10.4vw, 54px); }
   .landing .home-intro em { display: block; font-size: 1.22em; line-height: 1.08; margin: 0; }
   .landing .home-intro > p { max-width: 340px; font-size: 16px; margin-top: 15px; }
@@ -329,7 +329,7 @@
   .landing .home-picks { margin-top: 10px; }
   .landing .home-pick { font-size: 15px; gap: 10px; padding-inline: 0; }
   .landing .home-pick small { font-size: 12px; }
-  .landing .home-pick > svg { display: none; }
+  .landing .home-pick > .ui-icon { display: none; }
   .landing .home-create { flex-direction: column; align-items: start; padding: 24px; margin-bottom: 46px; }
   .landing .home-create p { font-size: 15px; }
 }

@@ -2,7 +2,6 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { Folder, Search, Settings2, SlidersHorizontal } from "lucide-react";
 import { Icon } from "@/components/Icon";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { ConfirmButton } from "@/components/ConfirmButton";
@@ -93,7 +92,7 @@ function ItemCard({ item, onManage }: {
           {item.favoriteTarget ? <span className="mct-fav"><BookmarkButton compact target={item.favoriteTarget} /></span> : null}
           {item.ownedItem ? (
             <button type="button" className="mct-manage" onClick={onManage} aria-label={`Manage ${item.title}`}>
-              <Settings2 size={15} strokeWidth={1.8} aria-hidden="true" />
+              <Icon name="settings2" size={15} />
             </button>
           ) : null}
         </span>
@@ -140,7 +139,7 @@ function WorkspaceItemsModal({
     <LibraryModal title={`Add items to ${workspace.name}`} onClose={onClose} wide>
       <div className="workspace-items-tools">
         <label className="workspace-items-search">
-          <Search size={16} strokeWidth={1.8} aria-hidden="true" />
+          <Icon name="search" size={16} />
           <span className="sr-only">Search library items</span>
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your library" autoFocus />
           {query ? <button type="button" onClick={() => setQuery("")} aria-label="Clear item search"><Icon name="x" size={13} /></button> : null}
@@ -330,7 +329,7 @@ export function LibraryBrowser({ items, workspaces, memberships, initialFilter }
           {workspaces.map((workspace) => (
             <div key={workspace.id} className={`library-workspace-row${workspaceId === workspace.id ? " is-active" : ""}`}>
               <button type="button" className="library-workspace-select" onClick={() => { setWorkspaceId(workspace.id); setType("all"); }}>
-                <Folder size={15} strokeWidth={1.7} aria-hidden="true" />
+                <Icon name="folder" size={15} />
                 <span>{workspace.name}</span>
                 <small>{workspaceCount(workspace.id)}</small>
               </button>
@@ -347,12 +346,12 @@ export function LibraryBrowser({ items, workspaces, memberships, initialFilter }
         <div className="library-commandbar">
           <label className="library-search">
             <span className="sr-only">Search your library</span>
-            <Search size={18} strokeWidth={1.8} aria-hidden="true" />
+            <Icon name="search" size={18} />
             <input ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search titles, content, categories..." />
             {query ? <button type="button" onClick={() => setQuery("")} aria-label="Clear search"><Icon name="x" size={14} /></button> : <kbd>Ctrl K</kbd>}
           </label>
           <label className="library-sort">
-            <SlidersHorizontal size={15} aria-hidden="true" />
+            <Icon name="sliders" size={15} />
             <span className="sr-only">Sort library</span>
             <select value={sort} onChange={(event) => setSort(event.target.value as LibrarySort)}>
               <option value="recent">Recently edited</option>
@@ -386,7 +385,7 @@ export function LibraryBrowser({ items, workspaces, memberships, initialFilter }
           </div>
         ) : (
           <div className="library-zero">
-            <span><Search size={22} /></span>
+            <span><Icon name="search" size={22} /></span>
             <h3>{query ? "No close matches" : workspaceId ? "This workspace is empty" : "Nothing here yet"}</h3>
             <p>{query ? "Try fewer words or search by category." : workspaceId ? "Choose Add items to build this workspace." : "Create or favorite an item to start your library."}</p>
             {query ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => setQuery("")}>Clear search</button> : null}

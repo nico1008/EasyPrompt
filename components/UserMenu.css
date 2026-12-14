@@ -104,8 +104,8 @@
   cursor: pointer;
   text-decoration: none;
 }
-.user-pop-group a svg,
-.user-pop-signout svg {
+.user-pop-group a .ui-icon,
+.user-pop-signout .ui-icon {
   flex-shrink: 0;
   color: var(--fg-3);
 }
@@ -113,7 +113,7 @@
 .user-pop-signout:hover {
   background: var(--bg-2);
 }
-.user-pop-group a:hover svg {
+.user-pop-group a:hover .ui-icon {
   color: var(--accent);
 }
 
@@ -134,7 +134,7 @@
 .user-pop-signout:hover {
   background: var(--danger-soft);
 }
-.user-pop-signout:hover svg {
+.user-pop-signout:hover .ui-icon {
   color: var(--danger);
 }
 
