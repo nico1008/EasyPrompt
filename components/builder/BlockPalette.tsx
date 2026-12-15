@@ -49,12 +49,19 @@ export function BlockPalette({
     setActive((a) => Math.min(a, Math.max(0, filtered.length - 1)));
   }, [filtered.length]);
 
+  useEffect(() => {
+    if (open && filtered[active]) {
+      document.getElementById(`pb-pe-${filtered[active].key}`)?.scrollIntoView({block: "nearest"});
+    }
+  }, [open, active, filtered]);
+
   const pick = (e: PaletteEntry) => {
     onInsert(e);
     onClose();
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.target !== inputRef.current) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setActive((a) => Math.min(a + 1, filtered.length - 1));
@@ -101,7 +108,7 @@ export function BlockPalette({
               setActive(0);
             }}
           />
-          <kbd>esc</kbd>
+          <button type="button" className="pb-iconbtn" onClick={onClose} aria-label="Close block picker"><Icon name="x" size={16} /></button>
         </div>
 
         <div className="pb-palette-list" role="listbox" id="pb-palette-listbox" aria-label="Block types">

@@ -206,6 +206,50 @@ await workbench("workflow",blue,
   stage(0,17,blue[0],path("M-23-21H23M-23 0H23M-23 21H8",white,8)) +
   stage(66,-15,white,path("M-25 0l17 17 33-37",blue[0],9)));
 
+// Account screens share a docking plate with a distinct tool mounted on each one.
+function indexFiles() {
+  const leaf = (x,y,color) => place(x,y,group("skewY(17)",
+    box(-68,-55,136,90,7,white,color,2) + box(-55,-43,26,6,2,color) +
+    range(3,i=>box(-55,-24+i*12,86-i*10,4,2,indigo[1]))));
+  return plate(indigo,125,11,indigo[2]) +
+    leaf(23,-42,teal[0]) + leaf(2,-28,blue[0]) + leaf(-19,-14,indigo[0]) +
+    group("skewY(17)",path("M-91 19V-30h55l13 11h81v55H-91Z",indigo[0],2,indigo[0]) +
+      path("M58-19l22-20v53L58 36Z",indigo[0],2,indigo[3]) +
+      box(-77,-8,32,8,2,white) + range(4,i=>box(19+i*7,16,3,11,1,indigo[1])));
+}
+const keyFace = dot(-18,-18,20,"none",white) +
+  path("M-4-4L32 32M14 14l10-10M25 25l9-9",white,6) +
+  dot(-18,-18,16,indigo[0],white) + dot(-18,-18,12,white) + dot(-18,-18,7,indigo[0]);
+const accountFace = dot(0,-15,14,white) + path("M-29 26q0-24 29-24t29 24Z",white,2,white);
+const mailFace = box(-35,-24,70,48,3,white) + path("M-35-23L0 4 35-23",indigo[0],4);
+const resetFace = path("M-25-6v-8a25 25 0 0 1 50 0v8",white,6) +
+  box(-34,-8,68,43,5,white) + dot(0,9,6,indigo[0]) + box(-3,9,6,14,1,indigo[0]);
+function dock(sign,accent) {
+  return plate(indigo,126,12,indigo[1]) +
+    place(0,-15,plate(indigo,126,13,white,range(4,i=>place(-40+i*26,36,box(0,0,14,4,1,indigo[1]))))) +
+    range(3,i=>place(57-i*13,22+i*6.5,dot(0,0,2.4,i?indigo[0]:teal[0]))) +
+    place(0,-40,plate(indigo,99,15,indigo[2])) +
+    place(0,-67,plate(indigo,99,14,indigo[0],sign)) +
+    place(87,-17,plate(teal,39,22,teal[0],accent));
+}
+const checkMark = path("M-24-2l16 16 32-32",white,8);
+const plusMark = path("M-24 0H24M0-24V24",white,8);
+const arrowMark = path("M-26 0H24M4-21L25 0 4 21",white,8);
+for (const [name,subject] of [
+  ["login",dock(keyFace,arrowMark)],["signup",dock(accountFace,plusMark)],
+  ["forgot",dock(mailFace,arrowMark)],["reset",dock(resetFace,checkMark)],
+  ["library",indexFiles()],
+]) {
+  const grid = range(18,i=>place(-380+i*48,0,path("M0 0l720 360M0 360l720-360",indigo[0],.85)));
+  const routes = path("M0 89h60l87 44M440 232h-65l-74-37M0 275h78l75-38M440 91h-67l-63 32",indigo[0],1.6) +
+    path("M0 182l79 39 61-30M440 150l-60 30-73-36M60 10l95 48v30M352 350l-70-35v-49",indigo[0],1.2,"none","4 5") +
+    cross(121,282,indigo[0]) + cross(334,56,indigo[0]) + cross(58,160,indigo[0]) +
+    [[60,89],[375,232],[78,275],[373,91],[79,221],[380,180],[155,58],[282,315]].map(([x,y],i) =>
+      dot(x,y,4.2,i%2?white:indigo[0],indigo[0])).join("");
+  await raster(440,360,fade(.105,grid)+fade(.65,routes)+place(220,204,subject,1.14))
+    .toFile(directory+"/"+name+".png");
+}
+
 const mark = box(1,1,62,62,13,white,"#dfe0ef",2) +
   path("M14 17 31 32 14 47",indigo[0],9) + path("M46 15V49",teal[0],9);
 await raster(64,64,mark).toFile("app/icon.png");

@@ -32,5 +32,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     if (!error) return NextResponse.redirect(`${origin}${next}`);
   }
 
-  return NextResponse.redirect(`${origin}/login?error=confirm`);
+  const destination = next.split("?")[0] === "/reset-password"
+    ? safeAuthRedirect(new URL(next, origin).searchParams.get("next")) : next;
+  return NextResponse.redirect(`${origin}/login?error=confirm&next=${encodeURIComponent(destination)}`);
 }

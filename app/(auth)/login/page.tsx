@@ -4,7 +4,7 @@ import { getServerUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { safeAuthRedirect } from "@/lib/auth/redirects";
 import { AuthShell, NotConfigured } from "../shell";
-import { LoginForm } from "../AuthForms";
+import { AuthForm } from "../AuthForms";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -24,17 +24,9 @@ export default async function LoginPage({
   if (user) redirect(nextPath);
 
   return (
-    <AuthShell
-      eyebrow="Welcome back"
-      title="Log in"
-      subtitle="Continue working with your library and Favorites."
-    >
-      {error === "confirm" && (
-        <p className="auth-error" role="alert" style={{ marginBottom: 16 }}>
-          That link didn&apos;t work or has expired. Log in, or request a new link.
-        </p>
-      )}
-      <LoginForm next={nextPath} />
+    <AuthShell mode="login" title="Welcome back"
+      subtitle={nextPath === "/my" ? "Log in to continue to My Library." : "Log in to return to your work."}>
+      <AuthForm mode="login" next={nextPath} expired={error === "confirm"} />
     </AuthShell>
   );
 }

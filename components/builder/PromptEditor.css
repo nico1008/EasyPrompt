@@ -6,8 +6,9 @@
 .prompt-editor .pe-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
 .prompt-editor .pe-top small { color: var(--fg-2); white-space: nowrap; font-size: 12px; }
 .prompt-editor .pe-tools {
+  position: relative;
   display: flex;
-  gap: 5px;
+  gap: 8px;
   align-items: center;
   padding: 8px 12px;
   background: white;
@@ -45,12 +46,39 @@
   .prompt-editor .pe-nav { margin-bottom: 12px; }
   .prompt-editor .pe-top { display: grid; gap: 4px; }
   .prompt-editor .pe-tools { padding: 5px; gap: 3px; }
-  .prompt-editor .pe-tools span { display: none; }
-  .prompt-editor .pe-tools button { flex: 1; padding-inline: 3px; min-height: 44px; }
   .prompt-editor .pd-actions { padding: 8px; gap: 6px; bottom: max(6px, env(safe-area-inset-bottom)); }
   .prompt-editor .pd-actions .btn { padding-inline: 10px; min-height: 44px; }
   .prompt-editor .md-mirror, .prompt-editor .md-input { font-size: 16px; }
 }
-@media (max-width: 365px) {
-  .prompt-editor .pe-tools .ui-icon { display: none; }
+.prompt-editor .pe-tools button { background: transparent; border: 0; min-height: 36px; }
+.prompt-editor .pe-tools .pe-trigger { color: var(--prompt-accent); background: var(--prompt-accent-soft); gap: 6px; font-size: 13px; }
+.prompt-editor .pe-formats { display: flex; align-items: center; gap: 2px; }
+.prompt-editor .pe-undo { margin-left: auto; }
+.prompt-editor .pe-undo:disabled { opacity: .4; }
+.prompt-editor .pe-picker {
+  position: absolute;
+  top: calc(100% - 3px);
+  left: 0;
+  width: min(100%,520px);
+  max-height: min(440px,55dvh);
+  overflow: auto;
+  z-index: calc(var(--z-copybar) + 1);
+  padding: 14px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-3);
+}
+.prompt-editor .pe-sections { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+.prompt-editor .pe-picker strong { display: block; font-size: 12px; margin: 4px 8px 7px; color: var(--fg-3); }
+.prompt-editor .pe-picker button { justify-content: flex-start; font-size: 13px; padding: 6px 8px; text-align: left; gap: 6px; }
+.prompt-editor .pe-sections button { width: 100%; }
+.prompt-editor .pe-outlines { padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--line-2); }
+@media (max-width: 520px) {
+  .prompt-editor .pe-tools { flex-wrap: wrap; gap: 2px; padding: 6px; }
+  .prompt-editor .pe-formats { order: 2; width: 100%; justify-content: space-between; }
+  .prompt-editor .pe-tools button { min-width: 42px; min-height: 42px; }
+  .prompt-editor .pe-picker { padding: 8px; }
+  .prompt-editor .pe-picker button { padding: 5px; font-size: 12px; }
+  .prompt-editor .pe-picker strong { margin-inline: 5px; font-size: 11px; }
 }

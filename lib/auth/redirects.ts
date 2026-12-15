@@ -3,7 +3,7 @@ const DEFAULT_AUTH_REDIRECT = "/my";
 function normalizePath(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const path = value.trim();
-  if (!path || !path.startsWith("/") || path.startsWith("//")) return null;
+  if (!path || !path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return null;
   if (/[\u0000-\u001f\u007f]/.test(path)) return null;
   return path;
 }

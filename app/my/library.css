@@ -1,0 +1,121 @@
+/* Private Library, scoped separately from Settings and the shared item dialogs. */
+.my-page .my-library-wrap { min-height: calc(100dvh - 64px); padding-top: 32px; }
+.my-page .my-library-wrap .library-page-head { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.my-page .library-page-head h1 { margin: 0; font: 650 clamp(29px,3.3vw,42px)/1.15 var(--font-sans); letter-spacing: -.045em; }
+.my-page .library-page-head .btn { min-height: 40px; padding-inline: 18px; }
+.my-page .library-shell .library-side-row { justify-content: start; min-height: 40px; }
+.my-page .library-side-row span:last-child { margin-left: auto; }
+.my-page .library-shell .library-sidebar { padding: 18px 12px 12px; max-height: calc(100dvh - 112px); overflow: auto; }
+.my-page .library-shell .library-workspaces { border-top: 1px solid var(--line-1); padding-top: 18px; }
+.my-page .library-shell .library-workspace-row.is-active { color: #4646cb; background: var(--accent-soft); }
+.my-page .library-shell .library-workspace-row.is-active .library-workspace-select { color: inherit; }
+.my-page .library-shell .library-workspace-more { min-height: 34px; }
+.my-page .library-shell .library-commandbar { grid-template-columns: minmax(0,1fr) auto auto; margin: 0 0 18px; }
+.my-page .library-shell .library-sort { gap: 8px; border-color: var(--line-2); }
+.my-page .library-shell .library-sort select { font-size: 13px; min-height: 42px; }
+.my-page .shelf-view { display: flex; align-items: stretch; background: white; border-radius: 10px; padding: 3px; border: 1px solid var(--line-2); }
+.my-page .shelf-view button { width: 39px; display: grid; place-items: center; background: transparent; color: var(--fg-2); border: none; border-radius: 7px; }
+.my-page .shelf-view button[aria-pressed=true] { color: #4242cf; background: var(--accent-soft); }
+.my-page .library-shell .library-results-head { flex-wrap: wrap; align-items: center; min-height: 32px; margin-bottom: 12px; gap: 10px; }
+.my-page .library-results-head h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; overflow-wrap: anywhere; min-width: 0; }
+.my-page .library-results-head small { font: 500 12px var(--font-mono); color: var(--fg-3); }
+.my-page .library-shell .library-results-actions { flex-direction: row; align-items: stretch; flex-wrap: wrap; }
+.my-page .shelf-items { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill,minmax(min(100%,285px),1fr)); }
+.my-page .shelf-item {
+  --tone: #4848ce;
+  --tint: #efefff;
+  display: grid;
+  position: relative;
+  min-width: 0;
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-areas: "type actions" "main main" "info info";
+  grid-template-rows: auto 1fr auto;
+  background: white;
+  padding: 12px 16px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  box-shadow: 0 2px 6px #19192b05;
+  transition: box-shadow .15s, border-color .15s;
+}
+.my-page .shelf-item.obj-prompt { --tone: var(--prompt-accent); --tint: #e4f8f2; }
+.my-page .shelf-item.obj-workflow { --tone: var(--workflow-accent); --tint: var(--workflow-soft); }
+.my-page .shelf-item:has(h3 a:is(:hover,:focus-visible)) { border-color: var(--tone); box-shadow: var(--shadow-2); }
+.my-page .shelf-type, .my-page .shelf-actions, .my-page .shelf-info, .my-page .shelf-info span { display: flex; align-items: center; }
+.my-page .shelf-type { grid-area: type; gap: 9px; color: var(--tone); font: 600 12px var(--font-sans); }
+.my-page .shelf-type span { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; background: var(--tint); }
+.my-page .obj-prompt .shelf-type span { background: #161d31; color: #66f4c8; }
+.my-page .shelf-main { grid-area: main; min-width: 0; margin: 13px 0 18px; }
+.my-page .shelf-main h3 { margin: 0 0 6px; font: 620 17px/1.35 var(--font-sans); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.my-page .shelf-main h3 a { color: var(--fg-1); }
+.my-page .shelf-main h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.my-page .shelf-main p { margin: 0; color: var(--fg-2); font: 400 13px/1.55 var(--font-sans); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.my-page .shelf-info { grid-area: info; gap: 10px; justify-content: space-between; font: 500 11.5px/1.4 var(--font-sans); color: var(--fg-3); }
+.my-page .shelf-info span { gap: 5px; }
+.my-page .shelf-info .public { color: var(--prompt-accent); }
+.my-page .shelf-actions { grid-area: actions; align-self: center; margin-right: -6px; }
+.my-page .shelf-actions :is(a,button) { position: relative; display: grid; place-items: center; min-width: 32px; width: 32px; min-height: 34px; padding: 0; border: 0; border-radius: 7px; color: var(--fg-2); background: transparent; }
+.my-page .shelf-actions :is(a,button):hover { background: var(--tint); color: var(--tone); }
+.my-page .shelf-actions .bookmark-btn.on { color: var(--tone); }
+.my-page .shelf-items.shelf-rows { grid-template-columns: minmax(0,1fr); gap: 7px; }
+.my-page .shelf-rows .shelf-item {
+  grid-template-columns: 113px minmax(0,1fr) 116px 126px;
+  grid-template-areas: "type main info actions";
+  grid-template-rows: auto;
+  align-items: center;
+  gap: 12px;
+  padding-block: 14px;
+}
+.my-page .shelf-rows .shelf-main { margin: 0; }
+.my-page .shelf-rows .shelf-main h3 { font-size: 15px; margin-bottom: 3px; }
+.my-page .shelf-rows .shelf-main p { -webkit-line-clamp: 1; }
+.my-page .shelf-rows .shelf-actions { justify-self: end; }
+.my-page .shelf-rows .shelf-info { flex-direction: column; align-items: flex-start; gap: 4px; }
+.my-page .my-library-wrap .library-zero { background: white; border: 1px solid var(--line-2); padding: 24px; }
+.my-page .library-zero img { mask-image: radial-gradient(ellipse,#000 52%,transparent 73%); }
+.my-page .library-zero h3 { margin-top: 8px; }
+.my-page .library-zero p { max-width: 44ch; }
+.my-page .my-library-wrap .library-modal { overflow: auto; overscroll-behavior: contain; }
+.my-page .library-modal .library-modal-close { flex-shrink: 0; }
+.my-page .library-modal .workspace-danger { flex-wrap: wrap; }
+.my-page .library-modal .workspace-assign-row strong { text-overflow: ellipsis; overflow: hidden; }
+.my-page .library-modal .workspace-assign-list { max-height: min(340px,40dvh); }
+.my-page .library-modal .workspace-assign-row input { flex: none; }
+.my-page .library-modal .library-form-error { color: var(--danger); }
+.my-page .library-modal .library-modal-foot { flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .my-page .my-library-wrap { padding: 24px 16px 48px; }
+  .my-page .library-shell { grid-template-columns: minmax(0,1fr); }
+  .my-page .library-shell .library-sidebar { display: none; }
+  .my-page .library-shell .library-mobile-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0 0 16px; gap: 8px; }
+  .my-page .library-mobile-filters select { width: 100%; padding: 0 9px; min-height: 44px; border: 1px solid var(--line-2); border-radius: 9px; color: var(--fg-2); background: white; font: 520 13px var(--font-sans); }
+  .my-page .library-shell .library-commandbar { margin-bottom: 9px; }
+  .my-page .library-results-actions :is(button,.btn), .my-page .shelf-actions :is(a,button) { min-height: 44px; min-width: 44px; }
+}
+@media (max-width: 670px) {
+  .my-page .my-library-wrap .library-page-head { margin: 0 0 16px; }
+  .my-page .library-shell .library-commandbar { grid-template-columns: minmax(0,1fr) auto; gap: 8px; margin-bottom: 8px; }
+  .my-page .library-search { grid-column: 1/-1; }
+  .my-page .library-search kbd { display: none; }
+  .my-page .library-shell .library-sort { justify-content: start; min-height: 44px; }
+  .my-page .library-sort select { width: 100%; }
+  .my-page .shelf-view button { min-width: 44px; }
+  .my-page .shelf-rows .shelf-item { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "type actions" "main main"; padding: 6px 12px 12px; gap: 2px; }
+  .my-page .shelf-rows .shelf-info { display: none; }
+  .my-page .shelf-rows .shelf-type span { width: 24px; height: 24px; }
+  .my-page .shelf-rows .shelf-main p { display: none; }
+  .my-page .shelf-item { padding: 9px 13px 14px; }
+  .my-page .shelf-main { margin-top: 6px; }
+  .my-page .library-shell .library-results-actions { gap: 6px; }
+  .my-page .library-results-actions .btn { padding: 0 9px; font-size: 12px; }
+}
+@media (max-width: 369px) {
+  .my-page .shelf-actions :is(a,button) { min-width: 37px; }
+}
+
+.my-page .lib-open-row .lib-open { min-height: 44px; }
+.my-page .library-modal .workspace-items-filters { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .my-page .lib-open-row .lib-open { flex: auto; }
+  .my-page .library-modal .workspace-items-filters button { min-height: 36px; }
+  .my-page .library-modal .library-modal-foot .btn { min-height: 44px; }
+}

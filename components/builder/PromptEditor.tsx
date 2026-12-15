@@ -13,7 +13,8 @@ import Link from "next/link";
 import { buildDraftKey, starterHref } from "@/lib/drafts/build";
 import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { flushSync, useFormStatus } from "react-dom";
+import { PromptTools } from "./PromptTools";
+import { useFormStatus } from "react-dom";
 import { Icon } from "@/components/Icon";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AuthGatedButton, currentAuthNext } from "@/components/AuthGatedButton";
@@ -152,18 +153,6 @@ export function PromptEditor({
     window.setTimeout(() => setCopyState("idle"), 2200);
   }, [body]);
 
-  function insertSection(heading: string) {
-    const field = editor.current;
-    if (!field) return;
-    const index = field.selectionStart;
-    const before = body.slice(0, index);
-    const after = body.slice(index);
-    const prefix = before + (before && !before.endsWith("\n") ? "\n\n" : "") + "# " + heading + "\n";
-    flushSync(() => setBody(prefix + after));
-    field.focus();
-    field.setSelectionRange(prefix.length, prefix.length);
-  }
-
   const fileName = `${(name || "untitled").replace(/\s+/g, "-").toLowerCase()}.md`;
   const providerLinks: ProviderOpenLinks = {
     chatgpt: { href: openInUrl("chatgpt", body) },
@@ -230,14 +219,7 @@ export function PromptEditor({
           )}
         </div>
 
-        <div className="pe-tools" role="group" aria-label="Insert a Markdown section">
-          <span>Insert section</span>
-          {["Role", "Task", "Context", "Output"].map(label => (
-            <button type="button" key={label} onClick={() => insertSection(label)}>
-              <Icon name="plus" size={13} />{label}
-            </button>
-          ))}
-        </div>
+        <PromptTools editor={editor} value={body} onChange={setBody} />
         <MarkdownEditorSurface
           inputRef={editor}
           value={body}
@@ -245,7 +227,7 @@ export function PromptEditor({
           fileName={fileName}
           tokens={tokens}
           kb={kb}
-          placeholder="What should the AI do? Write here or insert a section above."
+          placeholder="Describe the task, or choose Insert to start with an outline."
         />
 
         {copyState === "failed" && <p className="pe-err" role="alert">Clipboard unavailable. Select the text and copy it manually.</p>}

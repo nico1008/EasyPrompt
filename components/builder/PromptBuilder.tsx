@@ -45,7 +45,6 @@ import { CodeWell } from "@/components/CodeWell";
 import { AuthGatedButton, currentAuthNext } from "@/components/AuthGatedButton";
 import { BuilderTitleField } from "./BuilderTitleField";
 import { BlockCard } from "./BlockCard";
-import { Outline } from "./Outline";
 import { BlockPalette } from "./BlockPalette";
 import { usePopover } from "./usePopover";
 import type { PaletteEntry } from "@/lib/blocks/defaults";
@@ -132,11 +131,11 @@ export function PromptBuilder({
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>();
+  const expandedId = activeId === undefined ? doc.blocks.find(block => block.kind !== "divider")?.id : activeId;
   const [toast, setToast] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
-  // Narrow-screen view switch (the panes can't sit side-by-side under ~860px).
-  const [mobileView, setMobileView] = useState<"outline" | "build" | "preview">("build");
+  const [view, setView] = useState<"build" | "preview">("build");
   const [workspaceMode, setWorkspaceMode] = useState<"build" | "test">("build");
   const insertIndexRef = useRef<number>(0);
   // Save status (visibility of system status). New notebooks: the autosave-draft
@@ -308,31 +307,28 @@ export function PromptBuilder({
       blocks.splice(at, 0, block);
       return { ...d, blocks };
     });
-    setMobileView("build");
+    setView("build");
+    setActiveId(block.id);
     setFocusId(block.id);
   }, []);
 
-  const duplicate = useCallback((id: string) => {
-    setDoc((d) => {
-      const i = d.blocks.findIndex((b) => b.id === id);
-      if (i < 0) return d;
-      const copy = cloneBlock(d.blocks[i]);
-      const blocks = [...d.blocks];
-      blocks.splice(i + 1, 0, copy);
-      setFocusId(copy.id);
-      return { ...d, blocks };
-    });
-  }, []);
+  const duplicate = (id: string) => {
+    const index = doc.blocks.findIndex(block => block.id === id);
+    if (index < 0) return;
+    const blocks = [...doc.blocks];
+    const copy = cloneBlock(blocks[index]);
+    blocks.splice(index + 1, 0, copy);
+    setDoc({ ...doc, blocks });
+    setActiveId(copy.id);
+    setFocusId(copy.id);
+  };
 
-  const remove = useCallback((id: string) => {
-    setDoc((d) => {
-      const i = d.blocks.findIndex((b) => b.id === id);
-      const blocks = d.blocks.filter((b) => b.id !== id);
-      const neighbor = blocks[i] ?? blocks[i - 1];
-      if (neighbor) setActiveId(neighbor.id);
-      return { ...d, blocks };
-    });
-  }, []);
+  const remove = (id: string) => {
+    const index = doc.blocks.findIndex(block => block.id === id);
+    const blocks = doc.blocks.filter(block => block.id !== id);
+    if (expandedId === id) setActiveId((blocks[index] ?? blocks[index - 1])?.id);
+    setDoc({ ...doc, blocks });
+  };
 
   const move = useCallback((id: string, dir: -1 | 1) => {
     setDoc((d) => {
@@ -362,22 +358,14 @@ export function PromptBuilder({
     }));
   }, []);
 
-  const toggleCollapsed = useCallback((id: string) => {
-    setDoc((d) => ({
-      ...d,
-      blocks: d.blocks.map((b) => (b.id === id ? { ...b, collapsed: !b.collapsed } : b)),
-    }));
-  }, []);
-
-  const jumpTo = useCallback((id: string) => {
-    setActiveId(id);
-    // On narrow screens the canvas may be hidden behind the view switch — show it
-    // first, then scroll once it's laid out (rAF). Harmless on desktop.
-    setMobileView("build");
-    requestAnimationFrame(() => {
-      document.getElementById(`pb-block-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  function toggleBlock(id: string) {
+    const expanding = expandedId !== id;
+    setActiveId(expanding ? id : null);
+    if (expanding) requestAnimationFrame(() => {
+      const row = document.getElementById(`pb-block-${id}`);
+      if (row && row.getBoundingClientRect().top < 76) row.scrollIntoView({ block: "start" });
     });
-  }, []);
+  }
 
   /* ---- preview actions ---- */
   const flashToast = useCallback((msg: string) => {
@@ -486,7 +474,6 @@ export function PromptBuilder({
               canPublish={initialEditVersion === undefined || (!dirty && cloudStatus === "saved")}
             />
           )}
-          {hasOutput && <ExportMenu text={built.text} onDownload={download} />}
           {(!empty || notebookId) && (notebookId === undefined || initialEditVersion === undefined) && (
             <SaveControl
               notebookId={notebookId}
@@ -504,9 +491,6 @@ export function PromptBuilder({
               onAuthGateNavigate={persistNow}
             />
           )}
-          {hasOutput && <button className="btn btn-ghost btn-sm" onClick={() => void copy()}>
-            <Icon name="copy" size={14} /> Copy
-          </button>}
           {!empty && <button className="btn btn-primary btn-sm" onClick={() => setWorkspaceMode("test")}>
             <Icon name="review" size={14} /> Test Template
           </button>}
@@ -533,26 +517,19 @@ export function PromptBuilder({
         </div>
       )}
 
-      {/* ---- narrow-screen view switch (≤860px; hidden on desktop) ---- */}
       {!empty && (
-        <div className="pb-viewtoggle" role="group" aria-label="Builder view">
-          {(["build", "outline", "preview"] as const).map(view => (
-            <button type="button" key={view} aria-pressed={mobileView === view}
-              className={mobileView === view ? "pb-viewtab on" : "pb-viewtab"}
-              onClick={() => setMobileView(view)}>{view}</button>
-          ))}
+        <div className="pb-viewtoggle" role="group" aria-label="Template view">
+          <button type="button" aria-pressed={view === "build"} onClick={() => setView("build")}>
+            <Icon name="layers" size={15} />Blocks <small>{doc.blocks.length}</small>
+          </button>
+          <button type="button" aria-pressed={view === "preview"} onClick={() => setView("preview")}>
+            <Icon name="eye" size={15} />Preview
+          </button>
         </div>
       )}
 
-      <div className={empty ? "pb-start" : `pb-grid m-${mobileView}`}>
-        {!empty && <Outline
-          blocks={doc.blocks}
-          activeId={activeId}
-          onJump={jumpTo}
-          onAdd={() => openPalette(doc.blocks.length)}
-        />}
-
-        <div className="pb-canvas">
+      <div className={empty ? "pb-start" : "pb-grid"}>
+        <div className="pb-canvas" hidden={view !== "build"}>
           <details className="pb-template-details panel">
             <summary>Template details</summary>
             <p>These details explain the outcome and help people find the Template when you publish.</p>
@@ -597,7 +574,8 @@ export function PromptBuilder({
                   <button type="button" key={label} onClick={() => {
                     const blocks = make();
                     setDoc({ ...doc, blocks });
-                    setMobileView("build");
+                    setView("build");
+                    setActiveId(blocks[0].id);
                     setFocusId(blocks[0].id);
                   }}>
                     <Icon name={glyph} size={17} />
@@ -620,14 +598,14 @@ export function PromptBuilder({
                   total={doc.blocks.length}
                   dragOver={overIndex === i && dragIndex !== null && dragIndex !== i}
                   autoFocus={focusId === b.id}
-                  active={activeId === b.id}
+                  active={expandedId === b.id}
                   onChange={(next) => patchBlock(b.id, next)}
                   onToggleEnabled={() => toggleEnabled(b.id)}
-                  onToggleCollapsed={() => toggleCollapsed(b.id)}
+                  onToggleCollapsed={() => toggleBlock(b.id)}
+                  onInsertAfter={() => openPalette(i + 1)}
                   onDuplicate={() => duplicate(b.id)}
                   onDelete={() => remove(b.id)}
                   onMove={(dir) => move(b.id, dir)}
-                  onActivate={() => setActiveId(b.id)}
                   onDragStart={() => setDragIndex(i)}
                   onDragOver={() => setOverIndex(i)}
                   onDragEnd={() => {
@@ -641,18 +619,7 @@ export function PromptBuilder({
                   }}
                   onFocused={() => setFocusId(null)}
                 />
-                <button
-                  type="button"
-                  className="pb-insert"
-                  aria-label="Add a block here"
-                  onClick={() => openPalette(i + 1)}
-                >
-                  <span className="pb-insert-line" />
-                  <span className="pb-insert-plus">
-                    <Icon name="plus" size={14} />
-                  </span>
-                  <span className="pb-insert-line" />
-                </button>
+
               </div>
             ))
           )}
@@ -665,21 +632,29 @@ export function PromptBuilder({
         </div>
 
         {/* ---- inspector: preview + health ---- */}
-        {!empty && <aside className="pb-inspector">
+        {!empty && view === "preview" && <aside className="pb-inspector">
+          <div className="pb-preview-actions">
+            <strong>Prompt preview</strong>
+            {hasOutput && <ExportMenu text={built.text} onDownload={download} />}
+            <button type="button" className="btn btn-ghost btn-sm" disabled={!hasOutput} onClick={() => void copy()}>
+              <Icon name="copy" size={14} /> Copy
+            </button>
+          </div>
           <CodeWell
             title={`${(doc.title || "prompt").replace(/\s+/g, "-").toLowerCase()}.md`}
             segments={built.segments}
             tokens={built.text ? built.tokens : 0}
             kb={built.kb}
-            empty={<span className="pb-preview-empty">Your prompt appears here as you add blocks.</span>}
+            empty={<span className="pb-preview-empty">Write instructions or try an input to preview your Prompt.</span>}
             footer={<span className="pb-foot-count">{built.answered} of {built.total} active</span>}
           />
 
           {hasOutput && <PromptHealth health={health} />}
-          {saveError && <p className="helper">{saveError}</p>}
+
         </aside>}
       </div>
 
+      {!empty && saveError && <p className="helper" role="status">{saveError}</p>}
       <BlockPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onInsert={insertEntry} />
     </main>
   );

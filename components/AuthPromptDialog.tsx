@@ -87,6 +87,7 @@ export function AuthPromptDialog({
             <Icon name="x" size={18} />
           </button>
         </div>
+        <img src="/art/login.png" alt="" width="90" height="74" />
         <div className="apd-copy">
           <h2 id={titleId}>{title}</h2>
           <p id={bodyId}>{body}</p>

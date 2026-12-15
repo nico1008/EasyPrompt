@@ -9,7 +9,7 @@ import {
   workspaceNameSchema,
 } from "@/lib/workspaces/schema";
 
-export type WorkspaceActionState = { ok?: boolean; error?: string };
+export type WorkspaceActionState = { id?: string; ok?: boolean; error?: string };
 
 const workspaceIdSchema = z.string().uuid();
 
@@ -62,15 +62,15 @@ export async function createWorkspaceAction(
   const { supabase, user } = await authenticatedClient();
   if (!user) return { error: "Please log in again." };
 
-  const { error } = await supabase.from("library_workspaces").insert({
+  const { data, error } = await supabase.from("library_workspaces").insert({
     owner_id: user.id,
     name: parsed.data,
-  });
+  }).select("id").single();
   if (error?.code === "23505") return { error: "A workspace with that name already exists." };
-  if (error) return { error: "Couldn't create the workspace. Please try again." };
+  if (error || !data) return { error: "Couldn't create the workspace. Please try again." };
 
   revalidatePath("/my");
-  return { ok: true };
+  return { ok: true, id: data.id };
 }
 export async function renameWorkspaceAction(
   _previous: WorkspaceActionState,
@@ -94,13 +94,16 @@ export async function renameWorkspaceAction(
   return { ok: true };
 }
 
-export async function deleteWorkspaceAction(formData: FormData): Promise<void> {
+export async function deleteWorkspaceAction(formData: FormData): Promise<WorkspaceActionState> {
   const id = workspaceIdSchema.safeParse(formData.get("workspaceId"));
-  if (!id.success) return;
+  if (!id.success) return { error: "Invalid workspace." };
   const { supabase, user } = await authenticatedClient();
-  if (!user) return;
-  await supabase.from("library_workspaces").delete().eq("id", id.data);
+  if (!user) return { error: "Please log in again." };
+  const { data, error } = await supabase.from("library_workspaces").delete()
+    .eq("owner_id", user.id).eq("id", id.data).select("id").maybeSingle();
+  if (error || !data) return { error: "Couldn’t delete this workspace. Try again." };
   revalidatePath("/my");
+  return { ok: true };
 }
 
 export async function setWorkspaceItemAction(formData: FormData): Promise<WorkspaceActionState> {

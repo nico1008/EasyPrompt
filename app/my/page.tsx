@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import "./my.css";
+import "./library.css";
 import { Icon } from "@/components/Icon";
 import { LibraryBrowser, type LibraryBrowserItem } from "@/components/library/LibraryBrowser";
 import { getServerUser } from "@/lib/supabase/server";
@@ -12,7 +13,7 @@ import { listSavedPrompts } from "@/lib/savedPrompts/repo";
 import { listBookmarks } from "@/lib/bookmarks/repo";
 import { listUserWorkflows } from "@/lib/userWorkflows/repo";
 import { resolveFavoriteRows } from "@/lib/bookmarks/resolve";
-import { buildLibrary, isLibraryFilter, type LibraryFilter } from "@/lib/library/list";
+import { buildLibrary } from "@/lib/library/list";
 import { mergeOwnedFavorites } from "@/lib/library/merge";
 import { favoriteLibraryItemKey } from "@/lib/workspaces/schema";
 import { listLibraryWorkspaceData } from "@/lib/workspaces/repo";
@@ -22,17 +23,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function MyLibraryPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ filter?: string }>;
-}) {
+export default async function MyLibraryPage() {
   if (!isSupabaseConfigured()) redirect("/");
   const user = await getServerUser();
   if (!user) redirect("/login?next=/my");
 
-  const { filter: raw } = await searchParams;
-  const filter: LibraryFilter = isLibraryFilter(raw) ? raw : "all";
   const [notebooks, userTemplates, prompts, workflows, bookmarkRows, workspaceData] = await Promise.all([
     listNotebooks(),
     listUserTemplates(),
@@ -59,7 +54,6 @@ export default async function MyLibraryPage({
       updatedAt: item.updatedAt,
       isFavorite: mergedFavorites.favoriteTargetByOwnedKey.has(item.key),
       href: item.primaryHref,
-      icon: item.icon,
       visibility: item.visibility,
       ownedItem: item,
       favoriteTarget: mergedFavorites.favoriteTargetByOwnedKey.get(item.key) ?? null,
@@ -79,7 +73,6 @@ export default async function MyLibraryPage({
       updatedAt: item.createdAt,
       isFavorite: true,
       href: item.href,
-      icon: item.objectType === "template" ? "list" as const : item.objectType === "prompt" ? "code" as const : "book" as const,
       visibility: null,
       ownedItem: null,
       favoriteTarget: item.target,
@@ -91,10 +84,7 @@ export default async function MyLibraryPage({
     <main className="my-page">
       <div className="my-wrap my-library-wrap">
         <div className="my-head library-page-head">
-          <div>
-            <h1>My Library</h1>
-            <p>Your Templates, Prompts, Workflows, and Favorites.</p>
-          </div>
+          <h1>My Library</h1>
           <div className="my-head-actions">
             <Link className="btn btn-primary btn-sm" href="/build">
               <Icon name="plus" size={14} /> New
@@ -106,7 +96,6 @@ export default async function MyLibraryPage({
           items={browserItems}
           workspaces={workspaceData.workspaces}
           memberships={workspaceData.memberships}
-          initialFilter={filter}
         />
       </div>
     </main>

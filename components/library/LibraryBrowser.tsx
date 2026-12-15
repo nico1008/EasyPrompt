@@ -2,20 +2,20 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { LibraryActionDialog } from "@/components/library/LibraryActionDialog";
 import { objectMeta } from "@/lib/library/objectMeta";
 import { searchLibrary, type LibrarySearchType, type LibrarySort, type SearchableLibraryItem } from "@/lib/library/search";
-import type { LibraryFilter, LibraryItem } from "@/lib/library/list";
+import type { LibraryItem } from "@/lib/library/list";
 import type { BookmarkTarget } from "@/lib/bookmarks/schema";
 import type { LibraryWorkspace, LibraryWorkspaceItem } from "@/lib/workspaces/repo";
 import { createWorkspaceAction, deleteWorkspaceAction, renameWorkspaceAction, setWorkspaceItemAction } from "@/lib/workspaces/actions";
 
 export type LibraryBrowserItem = SearchableLibraryItem & {
   href: string;
-  icon: LibraryItem["icon"];
   visibility: LibraryItem["visibility"] | null;
   ownedItem: LibraryItem | null;
   favoriteTarget: BookmarkTarget | null;
@@ -33,7 +33,7 @@ const FILTERS: { id: LibrarySearchType; label: string }[] = [
 const PAGE_SIZE = 48;
 const EMPTY_KEYS: ReadonlySet<string> = new Set();
 
-function initialType(filter: LibraryFilter): LibrarySearchType {
+function initialType(filter: string | null): LibrarySearchType {
   if (filter === "templates") return "template";
   if (filter === "prompts") return "prompt";
   if (filter === "workflows") return "workflow";
@@ -54,7 +54,7 @@ function LibraryModal({ title, onClose, children, wide = false }: { title: strin
       ref={ref}
       className={`library-modal${wide ? " library-modal-wide" : ""}`}
       aria-label={title}
-      onClose={onClose}
+      onClose={event => { if (!event.currentTarget.open) onClose(); }}
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
@@ -75,32 +75,39 @@ function LibraryModal({ title, onClose, children, wide = false }: { title: strin
   );
 }
 
-function ItemCard({ item, onManage }: {
+function ItemCard({ item, onManage, onOrganize }: {
   item: LibraryBrowserItem;
   onManage: () => void;
+  onOrganize: () => void;
 }) {
   const meta = objectMeta(item.objectType);
+  const edit = item.ownedItem?.editHref;
   return (
-    <article className={`my-card-tile is-${item.objectType}`}>
-      <div className="mct-bar">
-        <span className="mct-glyph" aria-hidden="true"><Icon name={meta.icon} size={14} /></span>
-        <h3 className="mct-title">
-          <Link className="mct-link" href={item.href}>{item.title}</Link>
-        </h3>
-        <span className="mct-card-actions">
-          {item.visibility === "public" ? <span className="my-visibility my-visibility-public mct-status">Public</span> : null}
-          {item.favoriteTarget ? <span className="mct-fav"><BookmarkButton compact target={item.favoriteTarget} /></span> : null}
-          {item.ownedItem ? (
-            <button type="button" className="mct-manage" onClick={onManage} aria-label={`Manage ${item.title}`}>
-              <Icon name="settings2" size={15} />
-            </button>
-          ) : null}
-        </span>
+    <article className={`shelf-item ${meta.tone}`}>
+      <div className="shelf-type">
+        <span><Icon name={meta.icon} size={16} /></span>
+        {meta.label}
       </div>
-      <div className="mct-body">{item.preview ? <p className="mct-blurb">{item.preview}</p> : null}</div>
-      <div className="mct-foot">
-        <span className="mct-meta">{item.meta}</span>
-        {item.isFavorite ? <span className="mct-kind">Favorite</span> : null}
+      <div className="shelf-main">
+        <h3><Link href={item.href}>{item.title}</Link></h3>
+        <p>{item.preview || item.categoryLabel || item.sourceLabel || item.meta}</p>
+      </div>
+      <div className="shelf-info">
+        {item.visibility && <span className={item.visibility}>
+          <Icon name={item.visibility === "public" ? "globe" : "lock"} size={13} />
+          {item.visibility === "public" ? "Public" : "Private"}
+        </span>}
+        <span>{item.ownedItem?.updatedLabel ?? item.meta}</span>
+      </div>
+      <div className="shelf-actions">
+        {item.favoriteTarget && <BookmarkButton compact target={item.favoriteTarget} />}
+        <button type="button" onClick={onOrganize} title="Organize in workspaces" aria-label={`Organize ${item.title}`}>
+          <Icon name="folderPlus" size={16} />
+        </button>
+        {edit && <Link href={edit} title="Edit" aria-label={`Edit ${item.title}`}><Icon name="edit" size={15} /></Link>}
+        {item.ownedItem && <button type="button" title="Manage" onClick={onManage} aria-label={`Manage ${item.title}`}>
+          <Icon name="more" size={17} />
+        </button>}
       </div>
     </article>
   );
@@ -136,7 +143,7 @@ function WorkspaceItemsModal({
   ).length;
 
   return (
-    <LibraryModal title={`Add items to ${workspace.name}`} onClose={onClose} wide>
+    <LibraryModal title={`Items in ${workspace.name}`} onClose={onClose} wide>
       <div className="workspace-items-tools">
         <label className="workspace-items-search">
           <Icon name="search" size={16} />
@@ -146,7 +153,7 @@ function WorkspaceItemsModal({
         </label>
         <div className="workspace-items-filters" aria-label="Filter items by type">
           {FILTERS.map((filter) => (
-            <button key={filter.id} type="button" className={type === filter.id ? "is-active" : ""} onClick={() => setType(filter.id)}>
+            <button key={filter.id} type="button" aria-pressed={type === filter.id} className={type === filter.id ? "is-active" : ""} onClick={() => setType(filter.id)}>
               {filter.label}
             </button>
           ))}
@@ -170,25 +177,27 @@ function WorkspaceItemsModal({
       </div>
       {notice ? <p className="library-form-error" role="alert">{notice}</p> : null}
       <footer className="library-modal-foot">
-        <button type="button" className="btn btn-primary btn-sm" onClick={onClose}>Done</button>
+        <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={onClose}>Done</button>
       </footer>
     </LibraryModal>
   );
 }
 
-export function LibraryBrowser({ items, workspaces, memberships, initialFilter }: {
+export function LibraryBrowser({ items, workspaces, memberships }: {
   items: LibraryBrowserItem[];
   workspaces: LibraryWorkspace[];
   memberships: LibraryWorkspaceItem[];
-  initialFilter: LibraryFilter;
 }) {
   const searchRef = useRef<HTMLInputElement>(null);
   const loadMoreRef = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
-  const [type, setType] = useState<LibrarySearchType>(() => initialType(initialFilter));
-  const [sort, setSort] = useState<LibrarySort>("recent");
-  const [workspaceId, setWorkspaceId] = useState<string | null>(null);
+  const params = useSearchParams();
+  const type = initialType(params.get("filter"));
+  const sort: LibrarySort = params.get("sort") === "name" ? "name" : "recent";
+  const listView = params.get("view") === "list";
+  const workspaceId = workspaces.find(space => space.id === params.get("workspace"))?.id ?? null;
+  const [organizeKey, setOrganizeKey] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [manageWorkspaceId, setManageWorkspaceId] = useState<string | null>(null);
   const [assignWorkspaceId, setAssignWorkspaceId] = useState<string | null>(null);
@@ -200,10 +209,8 @@ export function LibraryBrowser({ items, workspaces, memberships, initialFilter }
 
   useEffect(() => setMembershipState(memberships), [memberships]);
   useEffect(() => {
-    if (workspaceId && !workspaces.some((workspace) => workspace.id === workspaceId)) setWorkspaceId(null);
-  }, [workspaceId, workspaces]);
-  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       const target = event.target as HTMLElement;
       const typing = target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable;
       if ((event.key === "/" && !typing) || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k")) {
@@ -225,14 +232,17 @@ export function LibraryBrowser({ items, workspaces, memberships, initialFilter }
     return map;
   }, [membershipState]);
   const itemByKey = useMemo(() => new Map(items.map((item) => [item.key, item])), [items]);
+  const scopedKeys = workspaceId ? membershipMap.get(workspaceId) ?? EMPTY_KEYS : null;
   const typeCounts = useMemo(() => {
-    const counts = { all: items.length, template: 0, prompt: 0, workflow: 0, favorite: 0 };
+    const counts = { all: 0, template: 0, prompt: 0, workflow: 0, favorite: 0 };
     for (const item of items) {
+      if (scopedKeys && !item.membershipKeys.some(key => scopedKeys.has(key))) continue;
+      counts.all++;
       counts[item.objectType] += 1;
       if (item.isFavorite) counts.favorite += 1;
     }
     return counts;
-  }, [items]);
+  }, [items, scopedKeys]);
   const workspaceCount = (id: string) => {
     const selected = membershipMap.get(id) ?? EMPTY_KEYS;
     return items.filter((item) => item.membershipKeys.some((key) => selected.has(key))).length;
@@ -275,12 +285,17 @@ export function LibraryBrowser({ items, workspaces, memberships, initialFilter }
   const activeWorkspace = workspaces.find((workspace) => workspace.id === manageWorkspaceId) ?? null;
   const assignWorkspace = workspaces.find((workspace) => workspace.id === assignWorkspaceId) ?? null;
 
-  const chooseType = (next: LibrarySearchType) => {
-    setType(next);
-    setWorkspaceId(null);
-    const legacy = next === "template" ? "templates" : next === "prompt" ? "prompts" : next === "workflow" ? "workflows" : next === "favorite" ? "favorites" : null;
-    window.history.replaceState(null, "", legacy ? `/my?filter=${legacy}` : "/my");
-  };
+  function change(patch: Record<string, string | null>) {
+    const next = new URLSearchParams(window.location.search);
+    for (const [key, value] of Object.entries(patch)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    window.history.replaceState(null, "", next.size ? "/my?" + next : "/my");
+  }
+  function chooseType(next: LibrarySearchType) {
+    change({filter: next === "all" ? null : next + "s"});
+  }
 
   const toggleMembership = (targetWorkspaceId: string, item: LibraryBrowserItem, included: boolean) => {
     const before = membershipState;
@@ -294,14 +309,15 @@ export function LibraryBrowser({ items, workspaces, memberships, initialFilter }
       : current.filter((entry) => !(entry.workspace_id === targetWorkspaceId && itemKeys.includes(entry.item_key))));
     setNotice(null);
     startTransition(async () => {
-      const results = await Promise.all(itemKeys.map((itemKey) => {
+      const results = await Promise.allSettled(itemKeys.map((itemKey) => {
         const formData = new FormData();
         formData.set("workspaceId", targetWorkspaceId);
         formData.set("itemKey", itemKey);
         formData.set("included", String(included));
         return setWorkspaceItemAction(formData);
       }));
-      const error = results.find((result) => result.error)?.error;
+      const error = results.map(result => result.status === "fulfilled"
+        ? result.value.error : "Couldn’t confirm the change. Check your connection and try again.").find(Boolean);
       if (error) {
         setMembershipState(before);
         setNotice(error);
@@ -309,32 +325,39 @@ export function LibraryBrowser({ items, workspaces, memberships, initialFilter }
     });
   };
 
+  const organize = organizeKey ? itemByKey.get(organizeKey) : undefined;
+  const scope = workspaces.find(space => space.id === workspaceId);
+  const selectedFilter = FILTERS.find(filter => filter.id === type)!;
+  const browse = type === "prompt" ? "/prompts" : type === "workflow" ? "/workflows" : "/templates";
+  const hasFilters = !!query || (!!scope && type !== "all");
+  const addItems = () => { setAssignWorkspaceId(workspaceId); setNotice(null); };
   return (
     <div className="library-shell">
       <aside className="library-sidebar" aria-label="Library navigation">
         <div className="library-side-group">
-          <span className="library-side-label">Library</span>
-          {FILTERS.map((filter) => (
-            <button key={filter.id} type="button" className={`library-side-row${!workspaceId && type === filter.id ? " is-active" : ""}`} onClick={() => chooseType(filter.id)}>
+          <span className="library-side-label">Collections</span>
+          {FILTERS.map(filter => (
+            <button key={filter.id} type="button" aria-pressed={type === filter.id}
+              className={`library-side-row${type === filter.id ? " is-active" : ""}`} onClick={() => chooseType(filter.id)}>
+              <Icon name={filter.id === "all" ? "library" : filter.id === "favorite" ? "bookmark" : objectMeta(filter.id).icon} size={16} />
               <span>{filter.label}</span>
               <span>{typeCounts[filter.id]}</span>
             </button>
           ))}
         </div>
         <div className="library-side-group library-workspaces">
-          <div className="library-side-title">
-            <span className="library-side-label">Workspaces</span>
-          </div>
-          {workspaces.length === 0 ? <p className="library-no-workspaces">Group related items into focused spaces.</p> : null}
-          {workspaces.map((workspace) => (
+          <span className="library-side-label">Workspaces</span>
+          {workspaces.length === 0 && <p className="library-no-workspaces">Group items by project or client.</p>}
+          {workspaces.map(workspace => (
             <div key={workspace.id} className={`library-workspace-row${workspaceId === workspace.id ? " is-active" : ""}`}>
-              <button type="button" className="library-workspace-select" onClick={() => { setWorkspaceId(workspace.id); setType("all"); }}>
+              <button type="button" aria-pressed={workspaceId === workspace.id} className="library-workspace-select"
+                onClick={() => change({workspace: workspace.id === workspaceId ? null : workspace.id})}>
                 <Icon name="folder" size={15} />
                 <span>{workspace.name}</span>
                 <small>{workspaceCount(workspace.id)}</small>
               </button>
               <button type="button" className="library-workspace-more" onClick={() => setManageWorkspaceId(workspace.id)} aria-label={`Manage ${workspace.name}`}>
-                <Icon name="more" size={14} />
+                <Icon name="more" size={15} />
               </button>
             </div>
           ))}
@@ -344,51 +367,71 @@ export function LibraryBrowser({ items, workspaces, memberships, initialFilter }
 
       <section className="library-results" aria-label="Library items">
         <div className="library-commandbar">
-          <label className="library-search">
-            <span className="sr-only">Search your library</span>
+          <div className="library-search">
             <Icon name="search" size={18} />
-            <input ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search titles, content, categories..." />
-            {query ? <button type="button" onClick={() => setQuery("")} aria-label="Clear search"><Icon name="x" size={14} /></button> : <kbd>Ctrl K</kbd>}
-          </label>
+            <input ref={searchRef} aria-label="Search your library" value={query} onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search your library" onKeyDown={event => { if (event.key === "Escape") setQuery(""); }} />
+            {query ? <button type="button" onClick={() => {setQuery(""); searchRef.current?.focus();}} aria-label="Clear search"><Icon name="x" size={14} /></button> : <kbd>Ctrl K</kbd>}
+          </div>
           <label className="library-sort">
-            <Icon name="sliders" size={15} />
-            <span className="sr-only">Sort library</span>
-            <select value={sort} onChange={(event) => setSort(event.target.value as LibrarySort)}>
-              <option value="recent">Recently edited</option>
-              <option value="name">Name</option>
+            <Icon name="sort" size={16} />
+            <select aria-label="Sort library" value={sort} onChange={event => change({sort: event.target.value === "name" ? "name" : null})}>
+              <option value="recent">Most recent</option>
+              <option value="name">Name A–Z</option>
             </select>
           </label>
+          <div className="shelf-view" role="group" aria-label="Library layout">
+            <button type="button" title="Grid view" aria-label="Grid view" aria-pressed={!listView} onClick={() => change({view: null})}><Icon name="grid" size={16} /></button>
+            <button type="button" title="List view" aria-label="List view" aria-pressed={listView} onClick={() => change({view: "list"})}><Icon name="rows" size={16} /></button>
+          </div>
         </div>
-
-        <div className="library-mobile-filters" aria-label="Content type">
-          {FILTERS.map((filter) => <button key={filter.id} type="button" className={!workspaceId && type === filter.id ? "is-active" : ""} onClick={() => chooseType(filter.id)}>{filter.label}</button>)}
+        <div className="library-mobile-filters">
+          <select aria-label="Content type" value={type} onChange={event => chooseType(event.target.value as LibrarySearchType)}>
+            {FILTERS.map(filter => <option key={filter.id} value={filter.id}>{filter.label} ({typeCounts[filter.id]})</option>)}
+          </select>
+          <select aria-label="Workspace" value={workspaceId ?? ""} onChange={event => {
+            if (event.target.value === "create") setCreateOpen(true);
+            else change({workspace: event.target.value || null});
+          }}>
+            <option value="">All workspaces</option>
+            {workspaces.map(space => <option key={space.id} value={space.id}>{space.name}</option>)}
+            <option value="create">+ New workspace</option>
+          </select>
         </div>
 
         <div className="library-results-head">
-          <div>
-            <h2>{workspaceId ? workspaces.find((workspace) => workspace.id === workspaceId)?.name : query ? "Search results" : FILTERS.find((filter) => filter.id === type)?.label}</h2>
-            <p>{visible.length} {visible.length === 1 ? "item" : "items"}{query ? ` matching “${query}”` : ""}</p>
-          </div>
-          {workspaceId ? (
+          <h2>{scope ? scope.name : type === "all" ? "All items" : selectedFilter.label}
+            <small role="status">{visible.length} {visible.length === 1 ? "item" : "items"}</small>
+          </h2>
+          {scope && (
             <div className="library-results-actions">
-              <button type="button" className="library-add-items" onClick={() => { setAssignWorkspaceId(workspaceId); setNotice(null); }}>
+              <button type="button" className="library-add-items" onClick={addItems}>
                 <Icon name="plus" size={14} /> Add items
               </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setWorkspaceId(null)}>Show all</button>
+              <button type="button" className="btn btn-ghost btn-sm" aria-label="Workspace settings" onClick={() => setManageWorkspaceId(scope.id)}><Icon name="settings2" size={16} /></button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => change({workspace: null})}>Exit workspace</button>
             </div>
-          ) : null}
+          )}
         </div>
 
-        {visible.length > 0 ? (
-          <div className="my-grid library-grid-results">
-            {displayed.map((item) => <ItemCard key={item.key} item={item} onManage={() => setActiveManageKey(item.key)} />)}
+        {visible.length ? (
+          <div className={`shelf-items${listView ? " shelf-rows" : ""}`}>
+            {displayed.map(item => <ItemCard key={item.key} item={item}
+              onManage={() => setActiveManageKey(item.key)}
+              onOrganize={() => { setNotice(null); setOrganizeKey(item.key); }} />)}
           </div>
         ) : (
           <div className="library-zero">
-            <span><Icon name="search" size={22} /></span>
-            <h3>{query ? "No close matches" : workspaceId ? "This workspace is empty" : "Nothing here yet"}</h3>
-            <p>{query ? "Try fewer words or search by category." : workspaceId ? "Choose Add items to build this workspace." : "Create or favorite an item to start your library."}</p>
-            {query ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => setQuery("")}>Clear search</button> : null}
+            {hasFilters ? <span><Icon name="search" size={20} /></span> :
+              <img src="/art/library.png" width="172" height="141" alt="" />}
+            <h3>{hasFilters ? "No matching items" : scope ? "This workspace is empty" :
+              type === "favorite" ? "No Favorites yet" : type === "all" ? "Start your library" : "No " + selectedFilter.label + " yet"}</h3>
+            <p>{hasFilters ? "Try a different search or clear the filters." :
+              scope && items.length ? "Group existing items here. They’ll stay in My Library." :
+              "Bookmark a favorite in the catalog or create something of your own."}</p>
+            {hasFilters ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setQuery(""); chooseType("all"); }}>Clear filters</button>
+              : scope && items.length ? <button type="button" className="btn btn-primary btn-sm" onClick={addItems}>Choose items</button>
+              : <Link className="btn btn-primary btn-sm" href={browse}>Browse {browse.slice(1,2).toUpperCase()+browse.slice(2)} <Icon name="arrow-right" size={14} /></Link>}
           </div>
         )}
         {visibleLimit < visible.length ? (
@@ -412,18 +455,47 @@ export function LibraryBrowser({ items, workspaces, memberships, initialFilter }
         />
       ) : null}
 
+      {organize && !createOpen && (
+        <LibraryModal title={organize.title} onClose={() => setOrganizeKey(null)}>
+          <div className="workspace-assign-list">
+            {!workspaces.length && <p>Create a workspace to group related items.</p>}
+            {workspaces.map(space => (
+              <label key={space.id} className="workspace-assign-row">
+                <span><Icon name="folder" size={16} /><strong>{space.name}</strong></span>
+                <input type="checkbox" disabled={pending}
+                  checked={organize.membershipKeys.some(key => membershipMap.get(space.id)?.has(key))}
+                  onChange={event => toggleMembership(space.id, organize, event.target.checked)} />
+              </label>
+            ))}
+          </div>
+          {notice && <p role="alert" className="library-form-error">{notice}</p>}
+          <footer className="library-modal-foot">
+            <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => setCreateOpen(true)}>New workspace</button>
+            <button type="button" className="btn btn-primary btn-sm" disabled={pending} onClick={() => setOrganizeKey(null)}>Done</button>
+          </footer>
+        </LibraryModal>
+      )}
+
       {createOpen ? (
-        <WorkspaceCreateModal onClose={() => setCreateOpen(false)} />
+        <WorkspaceCreateModal onClose={() => setCreateOpen(false)} onCreated={id => {
+          setCreateOpen(false);
+          if (organize) toggleMembership(id, organize, true);
+          else {
+            setQuery("");
+            change({workspace: id, filter: null});
+          }
+        }} />
       ) : null}
 
       {activeWorkspace ? (
-        <WorkspaceManageModal workspace={activeWorkspace} onClose={() => setManageWorkspaceId(null)} />
+        <WorkspaceManageModal workspace={activeWorkspace} onClose={() => setManageWorkspaceId(null)}
+          onDeleted={() => { if (workspaceId === activeWorkspace.id) change({ workspace: null }); }} />
       ) : null}
     </div>
   );
 }
 
-function WorkspaceCreateModal({ onClose }: { onClose: () => void }) {
+function WorkspaceCreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   return (
@@ -435,7 +507,7 @@ function WorkspaceCreateModal({ onClose }: { onClose: () => void }) {
         startTransition(async () => {
           const result = await createWorkspaceAction({}, data);
           if (result.error) setError(result.error);
-          else onClose();
+          else if (result.id) onCreated(result.id);
         });
       }}>
         <label><span>Name</span><input name="name" required maxLength={60} autoFocus placeholder="Client launches" /></label>
@@ -447,7 +519,7 @@ function WorkspaceCreateModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function WorkspaceManageModal({ workspace, onClose }: { workspace: LibraryWorkspace; onClose: () => void }) {
+function WorkspaceManageModal({ workspace, onClose, onDeleted }: { workspace: LibraryWorkspace; onClose: () => void; onDeleted: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   return (
@@ -468,7 +540,11 @@ function WorkspaceManageModal({ workspace, onClose }: { workspace: LibraryWorksp
       </form>
       <div className="workspace-danger">
         <div><strong>Delete workspace</strong><p>Items stay in your library.</p></div>
-        <form action={deleteWorkspaceAction} onSubmit={onClose}><input type="hidden" name="workspaceId" value={workspace.id} /><ConfirmButton label="Delete workspace" confirmLabel="Confirm delete" /></form>
+        <form action={async data => {
+          const result = await deleteWorkspaceAction(data);
+          if (result.error) setError(result.error);
+          else { onDeleted(); onClose(); }
+        }}><input type="hidden" name="workspaceId" value={workspace.id} /><ConfirmButton label="Delete workspace" confirmLabel="Confirm delete" /></form>
       </div>
     </LibraryModal>
   );

@@ -162,9 +162,11 @@ export async function requestPasswordResetAction(
   }
 
   const supabase = await createClient();
+  const next = safeAuthRedirect(formData.get("next"));
+  const reset = next === "/my" ? "/reset-password" : "/reset-password?next=" + encodeURIComponent(next);
   await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${await siteOrigin()}/auth/confirm?next=${encodeURIComponent(
-      "/reset-password"
+      reset
     )}`,
   });
 

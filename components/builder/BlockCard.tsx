@@ -1,14 +1,7 @@
 "use client";
 
-/* One builder block. A compact header (drag grip, type chip, enable switch,
- * collapse, and an overflow "⋯" menu for duplicate / move / delete) over a body
- * that depends on the kind:
- *   section  → heading + markdown
- *   variable → field settings + the live FieldControl the reader fills
- *   note     → a private annotation (never added to the prompt)
- *   divider  → a structural rule, no body
- * Keyboard-first: the grip moves the block with Alt+↑/↓; every control is
- * labelled. */
+/* The header summarizes a collapsed block. The menu handles insertion, inclusion,
+ * reordering, duplication and removal. Alt+Up/Down moves the focused grip. */
 
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { Icon } from "@/components/Icon";
@@ -36,7 +29,7 @@ export function BlockCard({
   onDragEnd,
   onDrop,
   onFocused,
-  onActivate,
+  onInsertAfter,
 }: {
   block: Block;
   index: number;
@@ -55,7 +48,7 @@ export function BlockCard({
   onDragEnd: () => void;
   onDrop: () => void;
   onFocused: () => void;
-  onActivate: () => void;
+  onInsertAfter: () => void;
 }) {
   const firstFieldRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
   const menu = usePopover();
@@ -83,13 +76,16 @@ export function BlockCard({
 
   const typeLabel = blockTypeLabel(block);
   const typeIcon = blockTypeIcon(block);
+  const title = block.kind === "section" ? block.heading : block.kind === "variable" ? block.field.label :
+    block.kind === "form_group" ? block.title : block.kind === "optional_toggle" ? block.label : typeLabel;
+  const summary = block.kind === "section" ? block.body : block.kind === "note" ? block.text :
+    block.kind === "variable" ? typeLabel : "";
   const hasBody = block.kind !== "divider";
 
   return (
     <div
       id={`pb-block-${block.id}`}
       className={`pb-block${block.enabled ? "" : " is-off"}${dragOver ? " drag-over" : ""}${active ? " is-active" : ""}${block.kind === "divider" ? " is-divider" : ""}`}
-      onFocusCapture={onActivate}
       onDragOver={(e: DragEvent) => {
         e.preventDefault();
         onDragOver();
@@ -113,42 +109,22 @@ export function BlockCard({
           <Icon name="menu" size={15} />
         </button>
 
-        <span className="pb-type">
-          <Icon name={typeIcon} size={14} />
-          {typeLabel}
-        </span>
-
+        <button type="button" className="pb-toggle" aria-expanded={hasBody ? active : undefined}
+          disabled={!hasBody} onClick={onToggleCollapsed}>
+          <Icon name={typeIcon} size={16} />
+          <span>
+            <strong>{title.trim() || typeLabel}</strong>
+            {!active && summary && <small>{summary}</small>}
+          </span>
+          {!block.enabled && <em>Excluded</em>}
+          {hasBody && <Icon name="chevron" size={15} className={active ? "pb-rot-up" : undefined} />}
+        </button>
         <span className="pb-block-controls">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={block.enabled}
-            aria-label={block.enabled ? "Disable block (exclude from prompt)" : "Enable block"}
-            title={block.enabled ? "Included — click to exclude" : "Excluded — click to include"}
-            className={`pb-switch${block.enabled ? " on" : ""}`}
-            onClick={onToggleEnabled}
-          >
-            <span className="pb-switch-dot" />
-          </button>
-
-          {hasBody && (
-            <button
-              type="button"
-              className="pb-iconbtn"
-              aria-label={block.collapsed ? "Expand block" : "Collapse block"}
-              aria-expanded={!block.collapsed}
-              title={block.collapsed ? "Expand" : "Collapse"}
-              onClick={onToggleCollapsed}
-            >
-              <Icon name="chevron" size={16} className={block.collapsed ? "pb-rot" : undefined} />
-            </button>
-          )}
-
           <div className="pb-pop-wrap" ref={menu.ref}>
             <button
               type="button"
               className="pb-iconbtn"
-              aria-label="More actions"
+              aria-label={`Actions for ${title.trim() || typeLabel}`}
               aria-haspopup="menu"
               aria-expanded={menu.open}
               title="More"
@@ -158,6 +134,14 @@ export function BlockCard({
             </button>
             {menu.open && (
               <div className="pb-pop pb-pop-menu" role="menu">
+                <button type="button" role="menuitem" className="pb-menu-item" onClick={() => {
+                  menu.setOpen(false);
+                  onInsertAfter();
+                }}><Icon name="plus" size={15} /> Insert below</button>
+                <button type="button" role="menuitem" className="pb-menu-item" onClick={() => {
+                  onToggleEnabled();
+                  menu.setOpen(false);
+                }}><Icon name={block.enabled ? "eyeOff" : "eye"} size={15} />{block.enabled ? "Exclude block" : "Include block"}</button>
                 <button
                   type="button"
                   role="menuitem"
@@ -222,7 +206,7 @@ export function BlockCard({
         </span>
       </div>
 
-      {hasBody && !block.collapsed && (
+      {hasBody && active && (
         <div className="pb-block-body">
           {block.kind === "section" && (
             <SectionBody
@@ -283,8 +267,9 @@ function SectionBody({
 }) {
   return (
     <>
-      <div className="field">
-        <label htmlFor={`${block.id}-heading`}>Heading</label>
+      <details className="pb-edit-label">
+        <summary>Edit heading</summary>
+        <label className="sr-only" htmlFor={`${block.id}-heading`}>Heading</label>
         <input
           id={`${block.id}-heading`}
           className="input"
@@ -292,9 +277,9 @@ function SectionBody({
           placeholder="Optional — becomes a # heading"
           onChange={(e) => onChange({ ...block, heading: e.target.value })}
         />
-      </div>
+      </details>
       <div className="field">
-        <label htmlFor={`${block.id}-body`}>Content</label>
+        <label className="sr-only" htmlFor={`${block.id}-body`}>Content</label>
         <textarea
           id={`${block.id}-body`}
           ref={bodyRef}
@@ -543,9 +528,10 @@ function VariableBody({
         </div>
       )}
 
-      <div className="pb-var-value">
+      <details className="pb-var-value">
+        <summary>Try a sample answer</summary>
         <FieldControl field={field} value={block.value} onText={(_, value) => onChange({ ...block, value })} />
-      </div>
+      </details>
     </>
   );
 }

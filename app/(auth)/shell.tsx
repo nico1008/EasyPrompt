@@ -1,50 +1,47 @@
-/* Shared chrome for the auth pages (server component). Importing auth.css here
- * pulls it in wherever the shell is used. CSS is global in the App Router, so
- * every rule in auth.css is scoped under `.auth-page` (see CLAUDE.md gotcha). */
-
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Eyebrow } from "@/components/Eyebrow";
 import "./auth.css";
 
-export function AuthShell({
-  eyebrow,
-  title,
-  subtitle,
-  children,
-}: {
-  eyebrow: string;
+const panels = {
+  login: ["Pick up where you left off", "Your Templates, Prompts and Workflows are together in My Library."],
+  signup: ["Your own library", "Keep your work private, organize projects and share when you’re ready."],
+  forgot: ["Reset by email", "Use the email address you signed up with. The link will let you choose a new password."],
+  reset: ["A fresh start", "Use a unique password you can keep in your password manager."],
+};
+
+export function AuthShell({ mode, title, subtitle, children }: {
+  mode: keyof typeof panels;
   title: string;
-  subtitle?: string;
+  subtitle: string;
   children: ReactNode;
 }) {
+  const [heading, description] = panels[mode];
   return (
     <main className="auth-page">
-      <section className="panel auth-card">
-        <div className="auth-head">
-          <Eyebrow>{eyebrow}</Eyebrow>
-          <h1>{title}</h1>
-          {subtitle && <p>{subtitle}</p>}
+      <section className="auth-card">
+        <div className="auth-content">
+          <header className="auth-head">
+            <h1>{title}</h1>
+            <p>{subtitle}</p>
+          </header>
+          {children}
         </div>
-        {children}
+        <aside className="auth-art">
+          <img src={`/art/${mode}.png`} width="880" height="720" alt="" />
+          <div><strong>{heading}</strong><p>{description}</p></div>
+        </aside>
       </section>
     </main>
   );
 }
 
-/** Shown on auth routes when Supabase env isn't set, so the pages never crash. */
 export function NotConfigured() {
   return (
     <main className="auth-page">
-      <section className="panel auth-card">
-        <div className="auth-head">
-          <Eyebrow>Heads up</Eyebrow>
-          <h1>Accounts coming soon</h1>
-          <p className="auth-notice">
-            This deployment doesn&apos;t have accounts configured yet. The prompt
-            builder works without one — <Link href="/templates">browse Templates →</Link>
-          </p>
-        </div>
+      <section className="panel auth-content">
+        <h1>Accounts are unavailable</h1>
+        <p>You can still build and copy Prompts without an account.</p>
+        <Link className="btn btn-primary" href="/templates">Browse Templates</Link>
       </section>
     </main>
   );

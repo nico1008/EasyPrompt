@@ -4,7 +4,7 @@ import { getServerUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { safeAuthRedirect } from "@/lib/auth/redirects";
 import { AuthShell, NotConfigured } from "../shell";
-import { SignupForm } from "../AuthForms";
+import { AuthForm } from "../AuthForms";
 
 export const metadata: Metadata = {
   title: "Create an account",
@@ -24,12 +24,9 @@ export default async function SignupPage({
   if (user) redirect(nextPath);
 
   return (
-    <AuthShell
-      eyebrow="Account"
-      title="Create your account"
-      subtitle="Keep your work in My Library and share it when you choose."
-    >
-      <SignupForm next={nextPath} />
+    <AuthShell mode="signup" title="Create your account"
+      subtitle="Choose a public username and a password.">
+      <AuthForm mode="signup" next={nextPath} />
     </AuthShell>
   );
 }

@@ -14,4 +14,7 @@ export const glyphs = {
   minus: "Minus", more: "Ellipsis", folder: "Folder", library: "Library",
   logOut: "LogOut", sliders: "SlidersHorizontal", settings: "Settings",
   settings2: "Settings2", sort: "ArrowDownWideNarrow", bookmarkActive: "Bookmark",
+  eye: "Eye", eyeOff: "EyeOff", grid: "LayoutGrid", rows: "Rows3", edit: "Pencil",
+  folderPlus: "FolderPlus", bold: "Bold", italic: "Italic", quote: "Quote", lock: "LockKeyhole",
+  globe: "Globe", undo: "Undo2", layers: "Layers", file: "FileText", brackets: "Braces",
 } as const satisfies Record<IconName, string> & Record<string, string>;
