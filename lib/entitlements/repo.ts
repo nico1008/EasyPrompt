@@ -12,10 +12,11 @@ export type EntitlementRow = Database["public"]["Tables"]["entitlements"]["Row"]
 
 export type ActiveEntitlement = { plan: Plan; entExp?: string };
 
-/** The signed-in user's active entitlement, or null. */
-export async function getEntitlement(): Promise<ActiveEntitlement | null> {
+/** Null means no active plan. Undefined means the status could not be verified. */
+export async function getEntitlement(): Promise<ActiveEntitlement | null | undefined> {
   const supabase = await createClient();
-  const { data } = await supabase.from("entitlements").select("*").maybeSingle();
+  const { data, error } = await supabase.from("entitlements").select("plan, ent_exp").maybeSingle();
+  if (error) return undefined;
   if (!data) return null;
 
   // A `pass` with a past ent_exp is no longer active.

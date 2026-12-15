@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import "./profile.css";
-import { isReservedUsername } from "@/lib/auth/usernames";
+import { usernameSchema } from "@/lib/auth/schemas";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getPublicProfile, getPublicProfileContent } from "@/lib/profiles/repo";
 import { PublicProfile } from "@/components/PublicProfile";
@@ -17,19 +17,19 @@ export async function generateMetadata({
   params: Promise<{ username: string }>;
 }): Promise<Metadata> {
   const { username } = await params;
-  if (!isSupabaseConfigured() || isReservedUsername(username)) {
+  if (!isSupabaseConfigured() || !usernameSchema.safeParse(username).success) {
     return { robots: { index: false, follow: false } };
   }
   const profile = await getPublicProfile(username);
   if (!profile) return { title: "Profile not found", robots: { index: false, follow: false } };
   const name = profile.username;
   return {
-    title: `${name} - EasyPrompt creator profile`,
+    title: `${name} - Creator profile`,
     description: profile.bio?.trim() || `${name}'s public Templates, Prompts, and Workflows on EasyPrompt.`,
     alternates: { canonical: `/${profile.username}` },
     openGraph: {
       title: `${name} on EasyPrompt`,
-      description: profile.bio?.trim() || `Public prompts and templates by ${name}.`,
+      description: profile.bio?.trim() || `Public Templates, Prompts and Workflows by ${name}.`,
       url: `/${profile.username}`,
       type: "profile",
     },
@@ -43,7 +43,7 @@ export default async function ProfilePage({
 }) {
   if (!isSupabaseConfigured()) notFound();
   const { username } = await params;
-  if (isReservedUsername(username)) notFound();
+  if (!usernameSchema.safeParse(username).success) notFound();
 
   const profile = await getPublicProfile(username);
   if (!profile) notFound();

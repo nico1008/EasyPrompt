@@ -51,6 +51,11 @@ async function fetchAccountState(signal: AbortSignal): Promise<SupabaseAccountUs
 
 export const AccountStateContext = createContext<SupabaseAccountState | null>(null);
 
+/** Refresh the shared account menu after a successful profile change on the same route. */
+export function refreshAccountState() {
+  window.dispatchEvent(new Event("easyprompt:profile-changed"));
+}
+
 /** Run once in AuthProvider so cards, navigation and actions share the same snapshot. */
 export function useAccountStateSource(): SupabaseAccountState {
   const [state, setState] = useState<SupabaseAccountState>({
@@ -66,21 +71,18 @@ export function useAccountStateSource(): SupabaseAccountState {
   useEffect(() => {
     if (!isSupabaseConfigured()) return;
     const controller = new AbortController();
-    let pending = false;
+    let request = 0;
     async function refresh() {
-      if (pending) return;
-      pending = true;
+      const current = ++request;
       const hint = hasAuthHintCookie();
       if (hint) setState((prev) => prev.authLikely ? prev : { ...prev, authLikely: true });
       try {
         const account = await fetchAccountState(controller.signal);
-        if (!controller.signal.aborted) {
+        if (!controller.signal.aborted && current === request) {
           setState({ account, authLikely: Boolean(account), loaded: true });
         }
       } catch {
-        if (!controller.signal.aborted) setState((prev) => ({ ...prev, loaded: true }));
-      } finally {
-        pending = false;
+        if (!controller.signal.aborted && current === request) setState((prev) => ({ ...prev, loaded: true }));
       }
     }
     void refresh();
@@ -88,10 +90,12 @@ export function useAccountStateSource(): SupabaseAccountState {
       if (document.visibilityState === "visible") void refresh();
     }
     window.addEventListener("focus", refresh);
+    window.addEventListener("easyprompt:profile-changed", refresh);
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       controller.abort();
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("easyprompt:profile-changed", refresh);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [pathname]);

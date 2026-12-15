@@ -81,25 +81,22 @@ export function UserMenu({
             </span>
             <div className="user-pop-id">
               <strong>{username}</strong>
+              <small>View public profile</small>
             </div>
           </Link>
 
           <div className="user-pop-group">
-            <Link href={`/${username}`} onClick={() => setOpen(false)}>
-              <Icon name="user" size={16} />
-              <span>Profile</span>
-            </Link>
             <Link href="/my" onClick={() => setOpen(false)}>
               <Icon name="library" size={16} />
-              <span>My library</span>
+              <span>My Library</span>
             </Link>
             <Link href="/settings" onClick={() => setOpen(false)}>
               <Icon name="settings" size={16} />
               <span>Settings</span>
             </Link>
-            <Link href="/settings#pro" onClick={() => setOpen(false)}>
+            <Link href="/settings?section=pro" onClick={() => setOpen(false)}>
               <Icon name="zap" size={16} />
-              <span>Pro</span>
+              <span>Pro access</span>
             </Link>
           </div>
 

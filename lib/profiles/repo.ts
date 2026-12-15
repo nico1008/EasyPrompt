@@ -4,11 +4,10 @@ import "server-only";
  * never reads the signed-in user, so the /[username] route stays cacheable. */
 
 import { createPublicClient } from "@/lib/supabase/server";
-import type { IconName } from "@/components/iconNames";
+import { categoryLabel } from "@/data/templates";
 import { blurbFromBody } from "@/lib/community/map";
 
 export type PublicProfile = {
-  id: string;
   username: string;
   bio: string | null;
   createdAt: string;
@@ -21,7 +20,6 @@ export type PublicProfileItem = {
   title: string;
   blurb: string;
   category: string | null;
-  icon: IconName;
   updatedAt: string;
   uses: number;
 };
@@ -31,10 +29,10 @@ export async function getPublicProfile(username: string): Promise<PublicProfile 
   const { data, error } = await supabase.rpc("public_profile", {
     p_username: username.toLowerCase(),
   });
-  if (error || !data || data.length === 0) return null;
+  if (error) throw new Error("Could not load this profile.");
+  if (!data?.length) return null;
   const r = data[0];
   return {
-    id: r.id,
     username: r.username ?? username,
     bio: r.bio,
     createdAt: r.created_at,
@@ -44,20 +42,34 @@ export async function getPublicProfile(username: string): Promise<PublicProfile 
 
 export async function getPublicProfileContent(username: string): Promise<PublicProfileItem[]> {
   const supabase = createPublicClient();
-  const [content, workflows] = await Promise.all([supabase.rpc("public_profile_content", { p_username: username.toLowerCase() }), supabase.rpc("public_profile_workflows", { p_username: username.toLowerCase() })]);
-  const items: PublicProfileItem[] = content.error || !content.data ? [] : content.data.map((r) => ({
+  const args = { p_username: username.toLowerCase() };
+  const [content, workflows] = await Promise.all([
+    supabase.rpc("public_profile_content", args),
+    supabase.rpc("public_profile_workflows", args),
+  ]);
+  if (content.error || workflows.error) throw new Error("Could not load published work.");
+  const items: PublicProfileItem[] = content.data.map((r) => ({
     objectType: r.object_type,
     slug: r.share_slug,
     title: r.title,
     blurb:
       r.object_type === "prompt"
-        ? blurbFromBody(r.preview)
-        : r.preview?.trim() || "A community template.",
-    category: r.category,
-    icon: (r.icon as IconName) ?? "letter",
+        ? blurbFromBody(r.preview, "")
+        : r.preview?.trim() || "",
+    category: r.category ? categoryLabel(r.category) : null,
     updatedAt: r.updated_at,
     uses: r.uses,
   }));
-  if (!workflows.error) for (const row of workflows.data ?? []) items.push({ objectType:"workflow", slug:row.share_slug, title:row.title, blurb:row.blurb, category:row.category, icon:"book", updatedAt:row.updated_at, uses:0 });
-  return items.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+  for (const row of workflows.data) {
+    items.push({
+      objectType: "workflow",
+      slug: row.share_slug,
+      title: row.title,
+      blurb: row.blurb,
+      category: row.category ? categoryLabel(row.category) : null,
+      updatedAt: row.updated_at,
+      uses: 0,
+    });
+  }
+  return items.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
 }

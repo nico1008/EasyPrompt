@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { PasswordField } from "@/components/PasswordField";
 import { Icon } from "@/components/Icon";
 import { signInAction, signUpAction, requestPasswordResetAction, updatePasswordAction } from "@/lib/auth/actions";
 import { safeAuthRedirect } from "@/lib/auth/redirects";
@@ -15,39 +16,6 @@ const forms = {
   reset: { action: updatePasswordAction, label: "Update password", pending: "Updating…" },
 };
 type Mode = keyof typeof forms;
-
-function PasswordField({ name, label, current, error, help, onChange, value, recovery }: {
-  name: "password" | "confirmPassword";
-  label: string;
-  current?: boolean;
-  error?: string;
-  help?: string;
-  recovery?: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const [visible, setVisible] = useState(false);
-  return (
-    <div className="field">
-      <div className="auth-label">
-        <label htmlFor={name}>{label}</label>
-        {recovery && <Link href={recovery}>Forgot password?</Link>}
-      </div>
-      <div className="auth-secret">
-        <input id={name} name={name} className="input" type={visible ? "text" : "password"}
-          autoComplete={current ? "current-password" : "new-password"} required
-          spellCheck={false} autoCapitalize="none" autoCorrect="off"
-          value={value} onChange={event => onChange(event.target.value)}
-          aria-invalid={Boolean(error)} aria-describedby={error || help ? name + "-help" : undefined} />
-        <button type="button" aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
-          onClick={() => setVisible(!visible)}>
-          <Icon name={visible ? "eyeOff" : "eye"} size={17} />
-        </button>
-      </div>
-      {(error || help) && <span id={name + "-help"} className={error ? "auth-field-err" : "helper"}>{error || help}</span>}
-    </div>
-  );
-}
 
 export function AuthForm({ mode, next, expired }: { mode: Mode; next?: string; expired?: boolean }) {
   const config = forms[mode];

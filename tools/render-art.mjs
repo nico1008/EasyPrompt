@@ -250,6 +250,45 @@ for (const [name,subject] of [
     .toFile(directory+"/"+name+".png");
 }
 
+// A circuit fragment for the compact settings preview. Keep its left edge clear for the label.
+const mesh = range(16,i=>place(-320+i*43,0,path("M0 0l570 285M0 285l570-285",indigo[0],.85)));
+const pins = range(4,i=>place(i*11,i*5.5,dot(0,0,2.1,i===3?teal[0]:indigo[0])));
+await raster(350,112,fade(.105,mesh) + fade(.65,
+  path("M350 30h-68l-76 38h-58M323 112l-61-31h-60l-60 30M182 0l54 27h114",indigo[0],1.3) +
+  path("M350 65h-51l-71 36h-87L0 30M294 0l-51 25h-51L142 0",indigo[0],1,"none","3 4") +
+  dot(148,68,4,white,indigo[0]) + dot(236,27,3,indigo[0]) + dot(299,65,3,teal[0])) +
+  place(264,63,plate(indigo,49,12,white) + place(0,-11,plate(indigo,49,14,indigo[0],terminalSign(white))) +
+    place(34,0,plate(teal,17,19,teal[0])) + place(-42,10,pins,.75)))
+  .toFile(directory+"/preview.png");
+
+const bolt = path("M5-37L-30 6h24l-5 30L29-9H4Z",white,3,white);
+await raster(172,128,fade(.10,mesh) + place(86,67,
+  plate(indigo,73,11,indigo[2]) + place(-52,33,pins) +
+  place(0,-12,plate(indigo,73,10,white)) +
+  place(0,-29,plate(teal,60,23,teal[0],bolt))))
+  .toFile(directory+"/plan.png");
+
+// Public profile. The three format modules route into a single upright identity card.
+const identity = group("skewY(17)",
+  box(-74,-57,136,90,7,indigo[3],indigo[0],2) +
+  box(-79,-52,136,90,7,white,indigo[0],2) +
+  box(-68,-39,45,46,5,indigo[0]) + place(-45,-15,accountFace,.55) +
+  range(3,i=>box(-12,-34+i*13,57-i*10,5,2,i?indigo[1]:indigo[0])) +
+  range(12,i=>box(-68+i*4,17,i%3===0?2:1,10,0,indigo[0])) +
+  box(11,17,33,8,2,teal[0]));
+const modulePin = (x,y,color,sign)=>place(x,y,plate(color,35,22,color[0],sign));
+await raster(450,208,fade(.085,mesh) + fade(.6,
+  path("M0 84h63l91 46M90 208l107-54M272 119l85-43h93M450 186h-64l-75-38M157 0l46 23v48",indigo[0],1.5) +
+  path("M0 130h50l103-52M114 0l46 23M263 201l70-35h117M450 28h-87l-65 33",indigo[0],1.2,"none","3 5") +
+  dot(63,84,4,indigo[0]) + dot(357,76,4,white,indigo[0]) + dot(386,186,4,teal[0]) +
+  cross(118,34,indigo[0]) + cross(398,108,teal[0])) +
+  place(226,127,plate(indigo,104,10,indigo[1]) + place(0,-12,plate(indigo,104,10,white)) +
+    place(-70,27,pins) + place(0,-22,plate(indigo,79,14,indigo[2])) + place(6,-54,identity,.91)) +
+  modulePin(104,115,indigo,path("M-24-20H25M-24 0H25M-24 20H15",white,8)) +
+  modulePin(324,150,teal,terminalSign(white)) +
+  modulePin(347,65,blue,path("M-26-18H0v36h26M0 0h26",white,6)))
+  .toFile(directory+"/creator.png");
+
 const mark = box(1,1,62,62,13,white,"#dfe0ef",2) +
   path("M14 17 31 32 14 47",indigo[0],9) + path("M46 15V49",teal[0],9);
 await raster(64,64,mark).toFile("app/icon.png");

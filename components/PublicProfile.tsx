@@ -1,188 +1,124 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "./Icon";
+import { BookmarkButton } from "./BookmarkButton";
 import { ReputationBadge } from "./ReputationBadge";
 import { ShareProfileButton } from "./ShareProfileButton";
-import { categoryLabel } from "@/data/templates";
+import { useSupabaseAccount } from "@/lib/supabase/useUser";
+import { objectMeta } from "@/lib/library/objectMeta";
 import { compactNumber } from "@/lib/metrics/format";
 import type { PublicProfile as Profile, PublicProfileItem } from "@/lib/profiles/repo";
 
-/* Public, indexable profile (/<username>). Shows creator identity, public work,
- * and usage stats without reading private auth state. */
+const formats = {
+  template: { path: "/p/", kind: "user_template", fallback: "Open this Template to fill in your own details." },
+  prompt: { path: "/prompts/", kind: "user_prompt", fallback: "Open this Prompt to read or copy it." },
+  workflow: { path: "/w/", kind: "user_workflow", fallback: "Open this Workflow to explore the steps." },
+} as const;
+const types = ["template", "prompt", "workflow"] as const;
+const month = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-function initial(name: string): string {
-  return (name.trim()[0] || "?").toUpperCase();
-}
-
-function formattedMonth(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
-}
-
-function formattedShortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-function titleFor(it: PublicProfileItem): string {
-  if (it.title?.trim()) return it.title.trim();
-  return it.objectType === "prompt" ? "Untitled prompt" : it.objectType === "workflow" ? "Untitled Workflow" : "Untitled template";
-}
-
-function blurbFor(it: PublicProfileItem): string {
-  if (it.blurb?.trim()) return it.blurb.trim();
-  return it.objectType === "prompt"
-    ? "A ready-to-use prompt published on EasyPrompt."
-    : "A reusable template published on EasyPrompt.";
-}
-
-function itemHref(it: PublicProfileItem): string {
-  return it.objectType === "prompt" ? `/prompts/${it.slug}` : it.objectType === "workflow" ? `/w/${it.slug}` : `/p/${it.slug}`;
-}
-
-function itemMeta(it: PublicProfileItem): string {
-  if (it.category?.trim()) return categoryLabel(it.category);
-  return it.objectType === "prompt" ? "Ready prompt" : it.objectType === "workflow" ? "Guided Workflow" : "Reusable template";
-}
-
-function plural(n: number, one: string, many: string): string {
-  return n === 1 ? one : many;
-}
-
-function ProfileWorkCard({ item }: { item: PublicProfileItem }) {
-  const isPrompt = item.objectType === "prompt";
-  const type = isPrompt ? "Prompt" : item.objectType === "workflow" ? "Workflow" : "Template";
-  const uses = item.uses || 0;
-
+function WorkCard({ item }: { item: PublicProfileItem }) {
+  const format = formats[item.objectType];
+  const meta = objectMeta(item.objectType);
   return (
-    <article className={`profile-work-card is-${item.objectType}`}>
-      <div className="profile-card-top">
-        <span className="profile-type-chip">
-          <Icon name={isPrompt ? "code" : item.objectType === "workflow" ? "book" : "list"} size={13} />
-          {type}
-        </span>
-        <span className="profile-card-date">Updated {formattedShortDate(item.updatedAt)}</span>
+    <article className={"creator-item " + meta.tone}>
+      <div className="creator-item-head">
+        <span><i><Icon name={meta.icon} size={16} /></i>{meta.label}</span>
+        <BookmarkButton compact target={{ kind: format.kind, key: item.slug }} />
       </div>
-      <div className="profile-card-body">
-        <h3>
-          <Link href={itemHref(item)}>{titleFor(item)}</Link>
-        </h3>
-        <p>{blurbFor(item)}</p>
-      </div>
-      <div className="profile-card-foot">
-        <span>{itemMeta(item)}</span>
-        <span className="profile-uses">
-          <Icon name="zap" size={13} />
-          {compactNumber(uses)} {plural(uses, "use", "uses")}
-        </span>
-      </div>
+      <h3><Link href={format.path + item.slug}>{item.title?.trim() || "Untitled " + meta.label}</Link></h3>
+      <p>{item.blurb?.trim() || format.fallback}</p>
+      <footer>
+        {item.category && <span>{item.category}</span>}
+        {item.uses > 0 && <span><Icon name="zap" size={13} />{compactNumber(item.uses)} {item.uses === 1 ? "use" : "uses"}</span>}
+        <time dateTime={item.updatedAt}>Updated {date.format(new Date(item.updatedAt))}</time>
+      </footer>
     </article>
   );
 }
 
-export function PublicProfile({
-  profile,
-  items,
-}: {
-  profile: Profile;
-  items: PublicProfileItem[];
-}) {
-  const name = profile.username;
-  const since = formattedMonth(profile.createdAt);
-  const totalUses = items.reduce((sum, i) => sum + (i.uses || 0), 0);
-  const templateCount = items.filter((i) => i.objectType === "template").length;
-  const promptCount = items.filter((i) => i.objectType === "prompt").length;
-  const workflowCount = items.filter((i) => i.objectType === "workflow").length;
+export function PublicProfile({ profile, items }: { profile: Profile; items: PublicProfileItem[] }) {
+  const [type, setType] = useState<"all" | PublicProfileItem["objectType"]>("all");
+  const [query, setQuery] = useState("");
+  // This only changes the shortcuts. All reads on this page are public.
+  const owner = useSupabaseAccount()?.profile.username === profile.username;
+  const totalUses = items.reduce((sum, item) => sum + item.uses, 0);
+  const filters = types.map(id => ({
+    id, count: items.filter(item => item.objectType === id).length,
+  })).filter(filter => filter.count);
+  const term = query.trim().toLowerCase();
+  const matches = items.filter(item => (type === "all" || item.objectType === type) &&
+    (!term || [item.title, item.category, item.blurb].some(part => part?.toLowerCase().includes(term))));
 
   return (
     <main className="profile-page">
-      <div className="profile-wrap">
-        <header className="profile-head panel">
-          <div className="profile-head-main">
-            <div className="profile-avatar-wrap" aria-hidden="true">
-              <div className="profile-avatar">{initial(name)}</div>
-            </div>
-
-            <div className="profile-id">
-              <div className="profile-name-row">
-                <h1>{name}</h1>
-                <ReputationBadge reputation={profile.reputation} />
-              </div>
-              <p className="profile-since">Member since {since}</p>
-            </div>
+      <header className="creator-head">
+        <div className="creator-initial" aria-hidden="true">{profile.username[0].toUpperCase()}</div>
+        <div className="creator-identity">
+          <div className="creator-name">
+            <h1>{profile.username}</h1>
+            <ReputationBadge reputation={profile.reputation} />
           </div>
-
-          <div className="profile-head-side">
+          <div className="creator-meta">
+            <span>Member since {month.format(new Date(profile.createdAt))}</span>
+            {totalUses > 0 && <span>{compactNumber(totalUses)} {totalUses === 1 ? "use" : "uses"}</span>}
+          </div>
+          {profile.bio?.trim() && <p>{profile.bio}</p>}
+          <div className="creator-actions">
+            {owner && <Link className="btn btn-sm btn-primary" href="/settings"><Icon name="edit" size={15} /> Edit profile</Link>}
             <ShareProfileButton username={profile.username} />
           </div>
+        </div>
+        <img src="/art/creator.png" alt="" width="450" height="208" />
+      </header>
 
-          <div className="profile-stats-strip" aria-label="Creator stats">
-            <span>
-              <strong>{items.length}</strong> published
-            </span>
-            <span>
-              <strong>{compactNumber(totalUses)}</strong> {plural(totalUses, "use", "uses")}
-            </span>
-            <span>
-              <strong>{templateCount}</strong> {plural(templateCount, "template", "templates")}
-            </span>
-            <span>
-              <strong>{promptCount}</strong> {plural(promptCount, "prompt", "prompts")}
-            </span>
-            <span><strong>{workflowCount}</strong> {plural(workflowCount,"Workflow","Workflows")}</span>
-          </div>
-        </header>
-
-        <section className="profile-work">
-          <div className="profile-section-head">
-            <div>
-              <h2>Public work</h2>
-              <p>
-                {items.length > 0
-                  ? "Latest published Templates, Prompts, and Workflows from this creator."
-                  : "Published Templates, Prompts, and Workflows will appear here."}
-              </p>
-            </div>
-            {items.length > 0 && (
-              <div className="profile-section-counts" aria-label="Public work counts">
-                {templateCount > 0 && (
-                  <span>
-                    {templateCount} {plural(templateCount, "template", "templates")}
-                  </span>
-                )}
-                {promptCount > 0 && (
-                  <span>
-                    {promptCount} {plural(promptCount, "prompt", "prompts")}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-
-          {items.length === 0 ? (
-            <div className="profile-empty panel">
-              <span className="profile-empty-icon" aria-hidden="true">
-                <Icon name="user" size={22} />
-              </span>
-              <h3>No public work yet</h3>
-              <p>
-                This creator has not published any templates or prompts. Check back after
-                they share work with the community.
-              </p>
-            </div>
-          ) : (
-            <div className={`profile-work-grid${items.length <= 2 ? ` is-count-${items.length}` : ""}`}>
-              {items.map((it) => (
-                <ProfileWorkCard key={`${it.objectType}-${it.slug}`} item={it} />
-              ))}
+      <section className="creator-work" aria-label="Public work">
+        <div className="creator-heading">
+          <h2>Public work <span aria-live="polite">{matches.length}{matches.length !== items.length && " of " + items.length}</span></h2>
+          {items.length > 3 && (
+            <div className="creator-search">
+              <Icon name="search" size={16} />
+              <input aria-label="Search public work" value={query} placeholder="Search public work"
+                onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Escape") setQuery(""); }} />
+              {query && <button aria-label="Clear search" onClick={event => {
+                setQuery("");
+                event.currentTarget.parentElement?.querySelector("input")?.focus();
+              }}><Icon name="x" size={14} /></button>}
             </div>
           )}
-        </section>
-      </div>
+        </div>
+        {filters.length > 1 && (
+          <div className="creator-filters" role="group" aria-label="Filter by format">
+            <button aria-pressed={type === "all"} onClick={() => setType("all")}>All</button>
+            {filters.map(({ id, count }) => <button key={id} aria-pressed={type === id} onClick={() => setType(id)}>
+              {objectMeta(id).label}s <span>{count}</span>
+            </button>)}
+          </div>
+        )}
+        {!items.length ? (
+          <div className="creator-empty panel">
+            <h3>No public work yet</h3>
+            <p>{owner ? "Open Manage in My Library to publish a Template, Prompt or Workflow here." :
+              "This creator hasn’t published anything yet. Explore the catalog in the meantime."}</p>
+            <Link className="btn btn-primary btn-sm" href={owner ? "/my" : "/templates"}>
+              {owner ? "Open My Library" : "Browse Templates"} <Icon name="arrow-right" size={14} />
+            </Link>
+          </div>
+        ) : !matches.length ? (
+          <div className="creator-empty panel">
+            <h3>No matching work</h3>
+            <p>Try a different search or show everything from this creator.</p>
+            <button className="btn btn-ghost btn-sm" onClick={() => { setType("all"); setQuery(""); }}>Clear filters</button>
+          </div>
+        ) : (
+          <div className="creator-grid">
+            {matches.map(item => <WorkCard key={item.objectType + item.slug} item={item} />)}
+          </div>
+        )}
+      </section>
     </main>
   );
 }

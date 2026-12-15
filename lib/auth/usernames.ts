@@ -13,6 +13,7 @@ export const RESERVED_USERNAMES = [
   "prompts",
   "reset-password",
   "s",
+  "settings",
   "signup",
   "submit-template",
   "templates",

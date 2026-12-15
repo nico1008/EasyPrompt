@@ -42,7 +42,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  z-index: 50;
+  z-index: var(--z-drawer);
 }
 
 .user-pop-head {
@@ -79,6 +79,7 @@
 .user-pop-id {
   min-width: 0;
 }
+.user-menu .user-pop-id small { display: block; margin-top: 3px; color: var(--fg-2); font-size: 12px; }
 .user-pop-id strong {
   display: block;
   overflow: hidden;

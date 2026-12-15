@@ -199,7 +199,7 @@ export async function updatePasswordAction(
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return { error: "Your reset link has expired. Request a new one." };
+    return { error: "Your session has expired. Log in again or request a new reset link." };
   }
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
@@ -240,16 +240,18 @@ export async function updateProfileAction(
     .eq("id", user.id)
     .maybeSingle();
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("profiles")
     .update({
       username: parsed.data.username,
       bio: parsed.data.bio ?? null,
     })
-    .eq("id", user.id);
+    .eq("id", user.id)
+    .select("id")
+    .single();
 
-  if (error) {
-    if (error.code === "23505")
+  if (error || !updated) {
+    if (error?.code === "23505")
       return { fieldErrors: { username: ["That username is already taken."] } };
     return { error: "Couldn't save your profile. Please try again." };
   }
@@ -260,7 +262,7 @@ export async function updateProfileAction(
   if (currentProfile?.username && currentProfile.username !== parsed.data.username) {
     revalidatePath(`/${currentProfile.username}`);
   }
-  return { ok: true, message: "Profile saved." };
+  return { ok: true, message: "Profile updated." };
 }
 
 /* --------------------------------- sign out ------------------------------- */
@@ -274,8 +276,9 @@ export async function signOutAction(): Promise<void> {
 }
 
 /* ------------------------------ delete account ---------------------------- */
-export async function deleteAccountAction(): Promise<void> {
-  if (!isSupabaseConfigured()) redirect("/");
+export async function deleteAccountAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
+  if (formData.get("confirmation") !== "DELETE") return { error: "Type DELETE to confirm." };
 
   const supabase = await createClient();
   const {
@@ -284,7 +287,8 @@ export async function deleteAccountAction(): Promise<void> {
   if (!user) redirect("/login");
 
   // security-definer RPC: deletes auth.users row → cascades to all owned data.
-  await supabase.rpc("delete_current_user");
+  const { error } = await supabase.rpc("delete_current_user");
+  if (error) return { error: "Couldn’t delete your account. Please try again." };
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
   redirect("/?account=deleted");

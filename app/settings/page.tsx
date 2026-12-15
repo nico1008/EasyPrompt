@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import "../my/my.css";
-import { Icon } from "@/components/Icon";
-import { AccountDangerZone, AccountForms } from "../account/AccountForms";
+import { AccountForms } from "../account/AccountForms";
 import { ProSection } from "../account/ProSection";
 import { createClient, getServerUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getEntitlement } from "@/lib/entitlements/repo";
+import "./settings.css";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -20,67 +18,17 @@ export default async function SettingsPage() {
   if (!user) redirect("/login?next=/settings");
 
   const supabase = await createClient();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("username, bio")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  const entitlement = await getEntitlement();
-  const username = profile?.username ?? "";
-  const initial = (username.trim()[0] ?? "?").toUpperCase();
+  const [{ data: profile, error }, entitlement] = await Promise.all([
+    supabase.from("profiles").select("username, bio").eq("id", user.id).single(),
+    getEntitlement(),
+  ]);
 
   return (
-    <main className="my-page account-page">
-      <div className="account-layout">
-        <aside className="account-sidebar" aria-label="Settings sections">
-          <nav className="account-nav" aria-label="Settings sections">
-            <a href="#profile">
-              <Icon name="user" size={15} /> Profile
-            </a>
-            <a href="#password">
-              <Icon name="shield" size={15} /> Password
-            </a>
-            <a href="#pro">
-              <Icon name="zap" size={15} /> Pro
-            </a>
-            <a href="#danger-zone">
-              <Icon name="trash" size={15} /> Danger zone
-            </a>
-          </nav>
-        </aside>
-
-        <div className="account-main">
-          <header className="account-head">
-            <h1>Settings</h1>
-            <p>Manage your public profile, security, and Pro access.</p>
-          </header>
-
-          <AccountForms username={username} bio={profile?.bio ?? ""} />
-          <ProSection
-            currentPlan={entitlement?.plan ?? null}
-            entExp={entitlement?.entExp}
-          />
-          <AccountDangerZone />
-        </div>
-
-        <aside className="account-identity" aria-label="Account summary">
-          <div className="account-side-card">
-            <span className="account-avatar" aria-hidden="true">
-              {initial}
-            </span>
-            <div className="account-side-id">
-              <strong>{username || "Your account"}</strong>
-              <span>Public creator profile</span>
-            </div>
-            {username ? (
-              <Link className="account-public-link" href={`/${username}`}>
-                View profile
-              </Link>
-            ) : null}
-          </div>
-        </aside>
-      </div>
+    <main className="settings-page">
+      <AccountForms username={profile?.username ?? ""} bio={profile?.bio ?? ""}
+        email={user.email} profileUnavailable={Boolean(error)} key={user.id}>
+        <ProSection unavailable={entitlement === undefined} currentPlan={entitlement?.plan ?? null} entExp={entitlement?.entExp} />
+      </AccountForms>
     </main>
   );
 }

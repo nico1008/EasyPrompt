@@ -6,6 +6,7 @@ import { copyText } from "@/lib/clipboard";
 
 export function ShareProfileButton({ username }: { username: string }) {
   const [copied, setCopied] = useState(false);
+  const [manual, setManual] = useState("");
 
   useEffect(() => {
     if (!copied) return;
@@ -14,20 +15,23 @@ export function ShareProfileButton({ username }: { username: string }) {
   }, [copied]);
 
   async function onShare() {
-    const origin = window.location.origin;
-    const ok = await copyText(`${origin}/${username}`);
-    if (ok) setCopied(true);
+    const link = window.location.origin + "/" + username;
+    const ok = await copyText(link);
+    setCopied(ok);
+    setManual(ok ? "" : link);
   }
 
   return (
-    <button
-      type="button"
-      className="profile-share-btn"
-      onClick={onShare}
-      aria-live="polite"
-    >
-      <Icon name={copied ? "check" : "share"} size={14} />
-      {copied ? "Copied" : "Share profile"}
-    </button>
+    <>
+      <button type="button" className="btn btn-sm btn-ghost" onClick={onShare} aria-live="polite">
+        <Icon name={copied ? "check" : "copy"} size={15} />
+        {copied ? "Link copied" : "Copy profile link"}
+      </button>
+      {manual && (
+        <label className="creator-copy">Copy this link manually
+          <input className="input" readOnly value={manual} autoFocus onFocus={event => event.target.select()} />
+        </label>
+      )}
+    </>
   );
 }
