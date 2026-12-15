@@ -104,7 +104,7 @@ export function PromptTools({ editor, value, onChange }: {
       }}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) menu.setOpen(false); }}>
       <button type="button" ref={opener} className="pe-trigger" aria-expanded={menu.open} onClick={() => menu.setOpen(!menu.open)}>
-        <Icon name="plus" size={15} />Insert<Icon name="chevron" size={13} />
+        <Icon name="plus" size={16} />Insert<Icon name="chevron" size={14} />
       </button>
       {menu.open && (
         <div className="pe-picker">

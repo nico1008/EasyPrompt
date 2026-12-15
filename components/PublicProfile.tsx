@@ -66,11 +66,11 @@ export function PublicProfile({ profile, items }: { profile: Profile; items: Pub
             <span>Member since {month.format(new Date(profile.createdAt))}</span>
             {totalUses > 0 && <span>{compactNumber(totalUses)} {totalUses === 1 ? "use" : "uses"}</span>}
           </div>
-          {profile.bio?.trim() && <p>{profile.bio}</p>}
-          <div className="creator-actions">
-            {owner && <Link className="btn btn-sm btn-primary" href="/settings"><Icon name="edit" size={15} /> Edit profile</Link>}
-            <ShareProfileButton username={profile.username} />
-          </div>
+        </div>
+        {profile.bio?.trim() && <p>{profile.bio}</p>}
+        <div className="creator-actions">
+          {owner && <Link className="btn btn-sm btn-primary" href="/settings"><Icon name="edit" size={16} /> Edit profile</Link>}
+          <ShareProfileButton username={profile.username} />
         </div>
         <img src="/art/creator.png" alt="" width="450" height="208" />
       </header>

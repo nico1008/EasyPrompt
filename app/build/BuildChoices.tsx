@@ -87,7 +87,10 @@ export function BuildChoices() {
           return (
             <article key={kind} className={`bo-choice bo-${kind}`}>
               <Link href={`/build/${kind}`}>
-                <img src={`/art/build-${kind}.png`} width="640" height="264" alt="" />
+                <picture>
+                  <source media="(max-width: 800px)" srcSet={`/art/build-${kind}-compact.png`} width="224" height="132" />
+                  <img src={`/art/build-${kind}.png`} width="640" height="264" alt="" />
+                </picture>
                 <h2>{label}</h2>
                 <p>{blurb}</p>
                 <span className="bo-go">

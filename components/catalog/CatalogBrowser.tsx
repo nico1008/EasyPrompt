@@ -8,7 +8,6 @@ import {
   defaults, discover, matchesFilter, readSelection,
   type CatalogKind, type Selection, type Filter, type Sort, type Source,
 } from "@/lib/browse/discovery";
-import Image from "next/image";
 import { Icon, type GlyphName } from "../Icon";
 import { CatalogMenu, CatalogMenuSection } from "./CatalogControls";
 
@@ -106,7 +105,10 @@ export function CatalogBrowser<T extends BrowseItem>({ kind, items, children, af
             <h1>{kind}</h1>
             <p>{descriptions[kind]}</p>
           </div>
-          <Image className="catalog-diagram" src={`/art/${kind.toLowerCase()}.png`} width={960} height={360} alt="" unoptimized priority />
+          <picture className="catalog-diagram">
+            <source media="(max-width: 760px)" srcSet={`/art/${kind.toLowerCase()}-compact.png`} />
+            <img src={`/art/${kind.toLowerCase()}.png`} width="960" height="360" alt="" fetchPriority="high" />
+          </picture>
         </div>
       </header>
       <div className="catalog-width catalog-body">

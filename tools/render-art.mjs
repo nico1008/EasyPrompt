@@ -101,8 +101,12 @@ async function banner(name, [tone], drawing) {
     path("M41 83h44l96 48M454 92h-45l-96-48", tone, 1, "none", "3 5") +
     dot(78, 47, 3, white, tone) + dot(418, 134, 3, tone) +
     cross(64, 107, tone) + cross(349, 151, tone) + cross(164, 24, tone) + cross(426, 65, tone);
-  await raster(480, 180, fade(.2, grid) + fade(.7, traces) + place(240, 88, drawing, .94))
+  const subject = place(240, 88, drawing, .94);
+  await raster(480, 180, fade(.2, grid) + fade(.7, traces) + subject)
     .toFile(directory + "/" + name + ".png");
+  // At phone widths the fine grid competes with the subject. Keep just the signal paths.
+  await sharp(await raster(480, 180, fade(.55, traces) + subject).toBuffer()).resize(320)
+    .toFile(directory + "/" + name + "-compact.png");
 }
 
 await banner("templates", indigo, layers());
@@ -173,6 +177,8 @@ async function workbench(name, [tone], drawing) {
   const grid = range(16,i=>place(i*38-260,0,path("M0 0l264 132M0 132l264-132",tone,.7)));
   await raster(320,132,fade(.105,grid)+fade(.65,traces)+place(160,66,drawing))
     .toFile(directory+"/build-"+name+".png");
+  await sharp(await raster(224,132,place(112,66,drawing)).toBuffer()).resize(224)
+    .toFile(directory+"/build-"+name+"-compact.png");
 }
 
 // A form assembled from three independently mounted input rails.
@@ -282,11 +288,11 @@ await raster(450,208,fade(.085,mesh) + fade(.6,
   path("M0 130h50l103-52M114 0l46 23M263 201l70-35h117M450 28h-87l-65 33",indigo[0],1.2,"none","3 5") +
   dot(63,84,4,indigo[0]) + dot(357,76,4,white,indigo[0]) + dot(386,186,4,teal[0]) +
   cross(118,34,indigo[0]) + cross(398,108,teal[0])) +
-  place(226,127,plate(indigo,104,10,indigo[1]) + place(0,-12,plate(indigo,104,10,white)) +
+  place(29,25,place(226,127,plate(indigo,104,10,indigo[1]) + place(0,-12,plate(indigo,104,10,white)) +
     place(-70,27,pins) + place(0,-22,plate(indigo,79,14,indigo[2])) + place(6,-54,identity,.91)) +
   modulePin(104,115,indigo,path("M-24-20H25M-24 0H25M-24 20H15",white,8)) +
   modulePin(324,150,teal,terminalSign(white)) +
-  modulePin(347,65,blue,path("M-26-18H0v36h26M0 0h26",white,6)))
+  modulePin(347,65,blue,path("M-26-18H0v36h26M0 0h26",white,6)),.87))
   .toFile(directory+"/creator.png");
 
 // Free tooling and voluntary support each have their own circuit module.
@@ -327,14 +333,20 @@ await copyFile("app/icon.png",directory+"/brand.png");
 const names = Object.keys(glyphs);
 const columns = 8;
 const rows = Math.ceil(names.length / columns);
+const cell = 96;
 const cells = names.map((name, i) => {
   const filled = ["star", "bookmarkActive", "more"].includes(name);
   const shape = renderToStaticMarkup(createElement(lucide[glyphs[name]], {
-    size: 72, strokeWidth: filled ? 1.5 : 2, color: "black", fill: filled ? "black" : "none",
+    size: cell, strokeWidth: filled ? 1.5 : 2.2, color: "black", fill: filled ? "black" : "none",
   }));
-  return place((i % columns) * 72, Math.floor(i / columns) * 72, shape);
+  return place((i % columns) * cell, Math.floor(i / columns) * cell, shape);
 });
-await raster(columns * 72, rows * 72, cells.join(""), 1).toFile(directory + "/icons.png");
+// Filter alpha offline so small strokes survive fractional display scaling.
+const atlas = await raster(columns * cell, rows * cell, cells.join(""), 1).toBuffer();
+for (const [file, size] of [["icons", 32], ["icons-2x", 48], ["icons-3x", 64]]) {
+  await sharp(atlas).resize(columns * size, rows * size).png({ palette: true, dither: 0 })
+    .toFile(directory + "/" + file + ".png");
+}
 await raster(16, 16, path("M4 6l4 4 4-4", "#626476", 1.6)).toFile(directory + "/select.png");
 const require = createRequire(import.meta.url);
 await copyFile(require.resolve("lucide-react/package.json").replace(/package\.json$/, "LICENSE"), directory + "/lucide-license.txt");

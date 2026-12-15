@@ -28,7 +28,10 @@ export default function HowItWorksPage() {
           <h1>How it works</h1>
           <p>Find instructions for your task, make them your own, then run them in the AI tool you already use.</p>
         </div>
-        <img src="/art/guide.png" width="480" height="180" alt="" />
+        <picture>
+          <source media="(max-width: 600px)" srcSet="/art/guide-compact.png" />
+          <img src="/art/guide.png" width="480" height="180" alt="" />
+        </picture>
       </header>
 
       <FormatDemo

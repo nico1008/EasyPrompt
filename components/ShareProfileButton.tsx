@@ -24,7 +24,7 @@ export function ShareProfileButton({ username }: { username: string }) {
   return (
     <>
       <button type="button" className="btn btn-sm btn-ghost" onClick={onShare} aria-live="polite">
-        <Icon name={copied ? "check" : "copy"} size={15} />
+        <Icon name={copied ? "check" : "copy"} size={16} />
         {copied ? "Link copied" : "Copy profile link"}
       </button>
       {manual && (

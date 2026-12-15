@@ -45,7 +45,11 @@
 .settings-page .btn:disabled { transform: none; }
 .settings-page .settings-success { color: var(--prompt-accent); font: 550 13px var(--font-sans); display: inline-flex; align-items: center; gap: 6px; margin-right: auto; }
 .settings-page .settings-preview { overflow: hidden; }
-.settings-page .preview-board { background: #f0f1ff url(/art/preview.png) center right / cover no-repeat; height: 112px; padding: 17px 20px; }
+.settings-page .preview-board {
+  background: linear-gradient(90deg, #f0f1ff 35%, transparent 62%),
+    #f0f1ff url(/art/preview.png) center right / auto 100% no-repeat;
+  height: 112px; padding: 17px 20px;
+}
 .settings-page .preview-board span { color: #40419a; display: inline-flex; align-items: center; gap: 7px; font: 560 12px var(--font-sans); }
 .settings-page .preview-body { padding: 0 22px 22px; margin-top: -30px; overflow-wrap: anywhere; }
 .settings-page .preview-initial {

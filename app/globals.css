@@ -535,7 +535,6 @@ button { font-family: inherit; cursor: pointer; }
   width: 26px;
   height: 26px;
   flex: 0 0 auto;
-  transform: translateY(-0.5px);
   filter: drop-shadow(0 5px 12px rgba(15, 15, 30, 0.08));
 }
 .ui-icon {
@@ -547,6 +546,12 @@ button { font-family: inherit; cursor: pointer; }
   mask-repeat: no-repeat;
   forced-color-adjust: none;
   pointer-events: none;
+}
+@media (min-resolution: 1.75dppx) {
+  .ui-icon { mask-image: url("/art/icons-2x.png"); }
+}
+@media (min-resolution: 2.5dppx) {
+  .ui-icon { mask-image: url("/art/icons-3x.png"); }
 }
 .footer-brand .brand {
   display: flex;

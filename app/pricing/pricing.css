@@ -9,7 +9,11 @@
   border: 1px solid #d5d5f0; border-radius: 18px; overflow: hidden;
   background: white; box-shadow: 0 4px 16px #21195508;
 }
-.pricing-page .price-included img { position: absolute; top: 0; right: 0; width: min(48%,216px); height: auto; }
+.pricing-page .price-included img {
+  position: absolute; top: 0; right: 0; width: min(46%,200px); height: auto;
+  mask-image: linear-gradient(90deg, transparent, black 24%), linear-gradient(black 89%, transparent);
+  mask-composite: intersect;
+}
 .pricing-page .price-included h2 { margin: 0; color: #4344c6; font: 570 14px/1.5 var(--font-mono); }
 .pricing-page .price-amount { display: flex; align-items: baseline; gap: 9px; color: var(--fg-2); font-size: 15px; margin-top: 6px; }
 .pricing-page .price-amount strong { color: var(--fg-1); font: 660 44px/1.12 var(--font-sans); letter-spacing: -.05em; }
@@ -37,7 +41,6 @@
   .pricing-page { max-width: min(610px,100% - 32px); }
   .pricing-page .price-layout, .pricing-page .price-questions { grid-template-columns: minmax(0,1fr); gap: 16px; }
   .pricing-page .price-questions { margin-top: 32px; }
-  .pricing-page .support-card img { width: min(41%,174px); }
 }
 @media (max-width: 540px) {
   .pricing-page .price-intro { margin-bottom: 22px; text-align: left; }
