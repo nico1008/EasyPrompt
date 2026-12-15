@@ -94,9 +94,9 @@ export function UserMenu({
               <Icon name="settings" size={16} />
               <span>Settings</span>
             </Link>
-            <Link href="/settings?section=pro" onClick={() => setOpen(false)}>
-              <Icon name="zap" size={16} />
-              <span>Pro access</span>
+            <Link href="/pricing#support" onClick={() => setOpen(false)}>
+              <Icon name="heart" size={16} />
+              <span>Support the author</span>
             </Link>
           </div>
 

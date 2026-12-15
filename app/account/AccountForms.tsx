@@ -12,7 +12,7 @@ import { refreshAccountState } from "@/lib/supabase/useUser";
 const sections = [
   { id: "profile", label: "Profile", icon: "user" },
   { id: "security", label: "Security", icon: "shield" },
-  { id: "pro", label: "Pro access", icon: "zap" },
+  { id: "pro", label: "Support", icon: "heart" },
 ] as const;
 
 export function AccountForms({ username, bio, email, profileUnavailable, children }: {

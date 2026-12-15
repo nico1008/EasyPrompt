@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         </div>
 
         <div className="prose">
-          <p className="meta">Last updated June 12, 2026</p>
+          <p className="meta">Last updated December 15, 2026</p>
 
           <p>
             EasyPrompt is built to need as little of your data as possible. This
@@ -67,9 +67,10 @@ export default function PrivacyPage() {
               you enter, and we&apos;ll update this policy first.
             </li>
             <li>
-              <strong>Pro unlock:</strong> If you enter a Pro access code, the code
-              itself is sent to our server once to verify its signature. The unlocked
-              state is then stored in your browser&apos;s local storage, on your device.
+              <strong>Existing Pro codes</strong> are sent to our server for verification.
+              Redeeming one in Settings links its hash and plan details to your account.
+              The browser stores a token and may retain a previously entered device code.
+              Supporting the author through Telegram does not require entering a code here.
             </li>
           </ul>
 

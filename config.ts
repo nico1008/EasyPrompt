@@ -11,17 +11,10 @@ export const config = {
   /** Default rail shown in UI. Runtime uses the PAYMENT_PROVIDER env var. */
   paymentProvider: "telegram" as "telegram" | "crypto",
 
-  /** Telegram storefront product link — buyer pays here, gets a code. */
-  checkoutUrl: "https://t.me/easyprompt_store",
-
-  /** Display prices only. No amounts are processed on-site. */
-  pricing: {
-    lifetime: "$5 once",
-  },
-
-  /** Feature flags for premium conveniences. */
-  premiumFeatures: {
-    proBoosters: true,
+  /** Voluntary support only. No product feature depends on a contribution. */
+  support: {
+    url: "https://t.me/easyprompt_store",
+    amount: "$5",
   },
 
   /** User accounts (Supabase). This flag only governs whether the account UI is

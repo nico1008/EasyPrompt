@@ -39,7 +39,7 @@ export async function redeemEntitlementAction(
   if (!isSupabaseConfigured()) return { error: "Accounts aren't set up here." };
 
   const env = readEnv();
-  if (!env.ACCESS_SIGNING_SECRET) return { error: "Premium isn't configured here." };
+  if (!env.ACCESS_SIGNING_SECRET) return { error: "Code verification is unavailable right now." };
 
   const user = await getServerUser();
   if (!user) return { error: "Please log in first." };
@@ -57,7 +57,7 @@ export async function redeemEntitlementAction(
   try {
     supabase = createServiceRoleClient();
   } catch {
-    return { error: "Premium isn't configured here." };
+    return { error: "Code verification is unavailable right now." };
   }
 
   const code_hash = await hashCode(env.ACCESS_SIGNING_SECRET, code);
@@ -71,7 +71,7 @@ export async function redeemEntitlementAction(
     },
     { onConflict: "owner_id" }
   );
-  if (error) return { error: "Couldn't save your entitlement. Please try again." };
+  if (error) return { error: "Couldn’t link this code. Please try again." };
 
   const token = await mintEntitlementToken(
     env.ACCESS_SIGNING_SECRET,

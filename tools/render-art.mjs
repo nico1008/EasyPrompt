@@ -289,6 +289,35 @@ await raster(450,208,fade(.085,mesh) + fade(.6,
   modulePin(347,65,blue,path("M-26-18H0v36h26M0 0h26",white,6)))
   .toFile(directory+"/creator.png");
 
+// Free tooling and voluntary support each have their own circuit module.
+const heartPixels = ["01100110","11111111","11111111","11111111","01111110","00111100","00011000"]
+  .map((row,y)=>range(8,x=>row[x]==="1"?box(x*9-36,y*9-32,8.5,8.5,1,white):"")).join("");
+const openLock = path("M-22-6v-8a22 22 0 0 1 43-6",white,7) +
+  box(-31,-7,62,41,5,white) + dot(0,8,6,indigo[0]) + box(-3,10,6,12,1,indigo[0]);
+for(const [name,palette,symbol] of [["free",indigo,openLock],["support",teal,heartPixels]]) {
+  const [tone,,soft] = palette;
+  const wires = path("M35 0l44 22v18l39 20M216 48h-25l-45 22M216 106h-27l-44-22M0 94h48l39-20",tone,1.3) +
+    dot(79,22,3,tone) + dot(191,48,3,white,tone) + dot(48,94,3,tone) + cross(49,54,tone) +
+    path("M216 25h-29l-45 22M216 125h-40l-27-14H88l-50 25",tone,1.2,"none","3 5");
+  await raster(216,140,fade(.10,mesh)+fade(.65,wires)+place(124,82,
+    plate(palette,74,9,soft)+place(0,-10,plate(palette,74,11,white))+
+    place(0,-23,plate(palette,60,11,soft))+place(0,-34,plate(palette,60,16,tone,symbol))+
+    place(-60,14,pins,.75))).toFile(directory+"/"+name+".png");
+}
+
+const inputFace = range(3,i=>box(-31,-29+i*22,62-i*6,11,2,white));
+const resultFace = group("skewY(14)",box(-42,-40,80,61,5,ink,blue[3],2) +
+  dot(-34,-33,2,teal[1])+dot(-27,-33,2,white)+path("M-40-26H36",blue[1],1)+
+  place(-3,-2,terminalSign(teal[1]),.69));
+await banner("guide",indigo,
+  path("M-142 15l75 38 114-57 71 36M-142 21l75 38 114-57 71 36",indigo[0],1.6)+
+  path("M-94 27l85-43 45 23 80-40",teal[0],2.2)+
+  dot(-67,53,4,white,indigo[0])+dot(47,-4,4,teal[0])+
+  place(-108,4,plate(indigo,58,14,white)+place(0,-16,plate(indigo,58,13,indigo[0],inputFace)))+
+  place(0,12,plate(teal,43,20,teal[0],arrowMark))+
+  place(110,8,plate(blue,69,11,blue[2])+place(0,-9,plate(blue,69,10,white))+
+    place(0,-28,resultFace)+place(-48,18,pins,.65)));
+
 const mark = box(1,1,62,62,13,white,"#dfe0ef",2) +
   path("M14 17 31 32 14 47",indigo[0],9) + path("M46 15V49",teal[0],9);
 await raster(64,64,mark).toFile("app/icon.png");

@@ -33,7 +33,7 @@ export function Footer() {
           <Link href="/workflows">Workflows</Link>
           <Link href="/build">Build</Link>
           <Link href="/how-it-works">How it works</Link>
-          <Link href="/pricing">Pricing</Link>
+          <Link href="/pricing">Pricing &amp; support</Link>
           <Link href="/submit-template">Submit a Template</Link>
         </nav>
 

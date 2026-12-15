@@ -1,131 +1,70 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import "../content.css";
-import { Eyebrow } from "@/components/Eyebrow";
-import { CrosshairCard } from "@/components/CrosshairCard";
 import { Icon } from "@/components/Icon";
-import { UnlockForm } from "@/components/UnlockForm";
-import { config } from "@/config";
+import { SupportCard } from "@/components/SupportCard";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import "./pricing.css";
 
 export const metadata: Metadata = {
-  title: "Pricing — free core, optional Pro",
-  description:
-    "The EasyPrompt builder is free forever — no limits. A free account lets you save prompts and build your own templates. Optional Pro Boosters unlock with an access code bought on Telegram or in crypto. No card handling on-site.",
+  title: "Pricing and optional support",
+  description: "Use every EasyPrompt tool for free. Pro is a one-time way to support the author.",
   alternates: { canonical: "/pricing" },
 };
 
-const FREE = [
-  "Every public Template, Prompt, and Workflow",
-  "Unlimited browsing, filling, and copying",
-  "Save Prompts and build your own Templates with a free account",
-  "Works with ChatGPT, Claude & Gemini",
-  "Download and share your Prompts",
-];
-
-const PRO = [
-  "Everything in Free",
-  "Pro Boosters: expert role priming & quality self-check",
-  "A strict output format tuned per template",
-  "Per-model tuning for ChatGPT, Claude & Gemini",
-  "Unlocks with a code — bought off-site, no card on-site",
-];
-
-const FAQ = [
-  {
-    q: "Is the builder really free?",
-    a: "Yes. Every Template, Prompt, and Workflow is available without a paid plan. The core builder runs in your browser, and a free account lets you save Prompts and build your own Templates.",
-  },
-  {
-    q: "What does Pro add?",
-    a: "Pro Boosters — expert enhancement blocks appended to the prompt the free builder already makes. The free prompt works great; Pro makes it sharper. It's convenience, never a gate on core features.",
-  },
-  {
-    q: "How do I pay? Do you handle my card?",
-    a: "No. Payment happens off-site — in Telegram (card or Telegram Stars) or in crypto. You're handed an access code; paste it here to unlock. This site never processes payments and stores no payment data.",
-  },
-  {
-    q: "Do you train on my inputs?",
-    a: "No, we don't train on anything. Building a prompt happens in your browser; your answers are only sent to us if you choose to save a prompt to your account. Unlocking Pro only sends the access code to verify its signature.",
-  },
-];
+const features = [
+  ["list", "Fill in Templates", "Turn your answers into a Prompt."],
+  ["code", "Copy ready-made Prompts", "Use them as written or customize the text."],
+  ["book", "Follow Workflows", "Break a larger project into manageable steps."],
+  ["layers", "Build your own", "Use all three editors without a subscription."],
+] as const;
 
 export default function PricingPage() {
+  const accounts = isSupabaseConfigured();
+  const questions = [
+    ["Do I need an account?", accounts
+      ? "Browse, build and copy without signing in. A free account gives you My Library, where you can organize Favorites and keep your work across devices."
+      : "You can browse, build and copy without signing in."],
+    ["What changes if I support the author?", "Your contribution helps fund ongoing development. You keep exactly the same features and limits as everyone else."],
+    ["Does EasyPrompt include an AI subscription?", "EasyPrompt prepares the instructions. You run them in your preferred AI tool, which has its own plans and usage limits."],
+    ["How does the contribution work?", "The link opens a Telegram chat in a new tab. Ask how to make a one-time contribution there. EasyPrompt doesn’t collect your payment details."],
+  ];
   return (
-    <main className="content-page">
-      <div className="content-wrap">
-        <div className="page-hero">
-          <Eyebrow>Pricing</Eyebrow>
-          <h1>
-            Free core. Optional Pro<span className="accent">.</span>
-          </h1>
-          <p>
-            The builder is free forever — no limits, runs in your browser. A free
-            account lets you save prompts and build your own templates. Pro Boosters
-            are a paid convenience, unlocked with a code you buy off-site.
-          </p>
-        </div>
-
-        <div className="price-grid">
-          <CrosshairCard className="price-card feature">
-            <span className="plan">Free</span>
-            <div className="amount">
-              $0<span className="per"> / forever</span>
-            </div>
-            <p className="tagline">Everything you need to build great prompts.</p>
-            <ul>
-              {FREE.map((f) => (
-                <li key={f}>
-                  <Icon name="check" size={16} />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <Link className="btn btn-primary btn-lg" href="/templates">
-              Get started →
-            </Link>
-          </CrosshairCard>
-
-          <CrosshairCard className="price-card">
-            <span className="plan">Pro</span>
-            <div className="amount">
-              {config.pricing.lifetime.split(" ")[0]}
-              <span className="per"> · one-time</span>
-            </div>
-            <p className="tagline">Pro Boosters, unlocked with an access code.</p>
-            <ul>
-              {PRO.map((f) => (
-                <li key={f}>
-                  <Icon name="check" size={16} />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <a
-              className="btn btn-ink btn-lg"
-              href={config.checkoutUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Get a code on Telegram →
-            </a>
-            <div className="price-unlock">
-              <UnlockForm />
-            </div>
-          </CrosshairCard>
-        </div>
-
-        <div className="prose">
-          <h2>Questions</h2>
-        </div>
-        <div className="faq">
-          {FAQ.map((f) => (
-            <CrosshairCard key={f.q} className="faq-item">
-              <h3>{f.q}</h3>
-              <p>{f.a}</p>
-            </CrosshairCard>
+    <main className="pricing-page">
+      <header className="price-intro">
+        <h1>EasyPrompt is <span>free.</span></h1>
+        <p>Every tool is included. Support the author only if you’d like to.</p>
+      </header>
+      <div className="price-layout">
+        <section className="price-included" aria-labelledby="included-title">
+          <img src="/art/free.png" alt="" width="216" height="140" />
+          <h2 id="included-title">Full access</h2>
+          <div className="price-amount"><strong>$0</strong> forever</div>
+          <ul>
+            {features.map(([icon, title, text]) => (
+              <li key={title}>
+                <span><Icon name={icon} size={16} /></span>
+                <div><strong>{title}</strong><p>{text}</p></div>
+              </li>
+            ))}
+          </ul>
+          <div className="price-actions">
+            <Link href="/templates" className="btn btn-primary">Browse Templates <Icon name="arrow-right" size={16} /></Link>
+            <Link href="/how-it-works">How it works</Link>
+          </div>
+        </section>
+        <SupportCard />
+      </div>
+      <section className="price-questions">
+        <h2>Common questions</h2>
+        <div>
+          {questions.map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}<Icon name="chevron" size={16} /></summary>
+              <p>{answer}</p>
+            </details>
           ))}
         </div>
-      </div>
+      </section>
     </main>
   );
 }

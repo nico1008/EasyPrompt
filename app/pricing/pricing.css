@@ -1,0 +1,51 @@
+.pricing-page { max-width: min(1030px,100% - 64px); margin: 0 auto; padding: clamp(32px,5vw,62px) 0 88px; }
+.pricing-page .price-intro { text-align: center; margin-bottom: 32px; }
+.pricing-page h1 { font: 660 clamp(36px,4.6vw,56px)/1.07 var(--font-sans); letter-spacing: -.055em; margin: 0; text-wrap: balance; }
+.pricing-page h1 span { color: #4a4bdf; }
+.pricing-page .price-intro p { margin: 14px auto 0; color: var(--fg-2); font: 410 17px/1.5 var(--font-sans); text-wrap: balance; }
+.pricing-page .price-layout { display: grid; grid-template-columns: 1.24fr 1fr; gap: 20px; }
+.pricing-page .price-included {
+  position: relative; display: flex; flex-direction: column; padding: 28px 30px;
+  border: 1px solid #d5d5f0; border-radius: 18px; overflow: hidden;
+  background: white; box-shadow: 0 4px 16px #21195508;
+}
+.pricing-page .price-included img { position: absolute; top: 0; right: 0; width: min(48%,216px); height: auto; }
+.pricing-page .price-included h2 { margin: 0; color: #4344c6; font: 570 14px/1.5 var(--font-mono); }
+.pricing-page .price-amount { display: flex; align-items: baseline; gap: 9px; color: var(--fg-2); font-size: 15px; margin-top: 6px; }
+.pricing-page .price-amount strong { color: var(--fg-1); font: 660 44px/1.12 var(--font-sans); letter-spacing: -.05em; }
+.pricing-page ul { margin: 25px 0 26px; padding: 0; list-style: none; display: grid; gap: 15px; }
+.pricing-page li { display: flex; align-items: flex-start; gap: 12px; }
+.pricing-page li > span { display: grid; place-items: center; width: 32px; height: 32px; flex: none; margin-top: 2px; color: #4748cb; background: var(--accent-soft); border-radius: 9px; }
+.pricing-page li:nth-child(2) > span { color: #66f4c8; background: #161d31; }
+.pricing-page li:nth-child(3) > span { background: var(--workflow-soft); color: var(--workflow-accent); }
+.pricing-page li strong { font: 605 15px/1.35 var(--font-sans); letter-spacing: -.015em; }
+.pricing-page li p { margin: 3px 0 0; color: var(--fg-2); font-size: 13px; line-height: 1.45; }
+.pricing-page .price-actions { display: flex; gap: 12px 22px; align-items: center; margin-top: auto; flex-wrap: wrap; }
+.pricing-page .price-actions a:not(.btn) { color: #4344c6; font-size: 14px; font-weight: 560; }
+.pricing-page .price-actions a:not(.btn):hover { text-decoration: underline; }
+.pricing-page .price-questions { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; margin-top: 50px; }
+.pricing-page .price-questions h2 { margin: 0; font: 640 25px/1.25 var(--font-sans); letter-spacing: -.035em; }
+.pricing-page .price-questions > div { background: white; border: 1px solid var(--line-2); border-radius: 14px; }
+.pricing-page details { padding: 0 20px; }
+.pricing-page details + details { border-top: 1px solid var(--line-1); }
+.pricing-page summary { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 17px 0; cursor: pointer; font: 565 15px/1.4 var(--font-sans); }
+.pricing-page summary::-webkit-details-marker { display: none; }
+.pricing-page summary:hover { color: #4344c6; }
+.pricing-page details[open] i { transform: rotate(180deg); }
+.pricing-page details p { margin: -4px 18px 19px 0; color: var(--fg-2); font: 400 14px/1.6 var(--font-sans); }
+@media (max-width: 880px) {
+  .pricing-page { max-width: min(610px,100% - 32px); }
+  .pricing-page .price-layout, .pricing-page .price-questions { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .pricing-page .price-questions { margin-top: 32px; }
+  .pricing-page .support-card img { width: min(41%,174px); }
+}
+@media (max-width: 540px) {
+  .pricing-page .price-intro { margin-bottom: 22px; text-align: left; }
+  .pricing-page .price-intro p { margin-top: 10px; font-size: 15px; text-wrap: pretty; }
+  .pricing-page .price-included { padding: 21px; }
+  .pricing-page .price-included img { max-width: 156px; }
+  .pricing-page .price-actions { flex-direction: column; }
+  .pricing-page .price-actions .btn { width: 100%; justify-content: center; padding-inline: 10px; }
+  .pricing-page .price-actions a:not(.btn) { line-height: 32px; }
+  .pricing-page details { padding-inline: 16px; }
+}

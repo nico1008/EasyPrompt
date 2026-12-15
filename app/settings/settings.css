@@ -58,7 +58,7 @@
 .settings-page .preview-body p { white-space: pre-line; margin-top: 12px; }
 .settings-page .preview-note { display: flex; align-items: flex-start; gap: 9px; border-top: 1px solid var(--line-1); padding: 16px 21px; font: 450 13px/1.5 var(--font-sans); color: var(--fg-2); }
 .settings-page .preview-note i { margin-top: 2px; }
-.settings-page .settings-security, .settings-page .settings-plan { max-width: 710px; }
+.settings-page .settings-security { max-width: 710px; }
 .settings-page .settings-email { display: flex; align-items: center; gap: 9px; }
 .settings-page .settings-delete { margin-top: 18px; grid-template-columns: minmax(0,1fr) auto; align-items: center; }
 .settings-page .settings-delete > button { color: var(--danger); border-color: var(--danger-line); background: white; }
@@ -67,10 +67,12 @@
 .settings-page .settings-delete dialog::backdrop { background: #10152866; }
 .settings-page .settings-remove { color: white; background: var(--danger); }
 .settings-page .settings-remove:hover { background: var(--danger-hover); }
-.settings-page .settings-plan header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.settings-page .settings-plan h2 { margin-top: 6px; font-size: 27px; }
-.settings-page .settings-plan a { display: inline-flex; align-items: center; gap: 6px; color: var(--settings-ink); font-size: 13px; font-weight: 560; margin-top: 12px; }
-.settings-page .settings-plan form { border-top: 1px solid var(--line-1); padding-top: 22px; }
+.settings-page .settings-support { max-width: 550px; }
+.settings-page .settings-legacy { background: white; border: 1px solid var(--line-2); border-radius: 12px; margin-top: 16px; padding: 0 18px; }
+.settings-page .settings-legacy summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 0; font: 550 14px/1.4 var(--font-sans); color: var(--fg-2); }
+.settings-page .settings-legacy summary::-webkit-details-marker { display: none; }
+.settings-page .settings-legacy[open] summary i { transform: rotate(180deg); }
+.settings-page .settings-legacy > :last-child { margin-bottom: 18px; }
 .settings-page .code-entry { display: flex; gap: 10px; margin-top: 8px; }
 .settings-page .code-entry button { flex-shrink: 0; justify-content: center; }
 @media (max-width: 1040px) {
@@ -90,7 +92,6 @@
   .settings-page .field :is(.input,.textarea) { font-size: 16px; }
   .settings-page .settings-delete { grid-template-columns: minmax(0,1fr); }
   .settings-page .settings-delete > button { justify-self: start; }
-  .settings-page .settings-plan img { width: 26%; height: auto; align-self: flex-start; }
   .settings-page .code-entry { flex-direction: column; }
   .settings-page .settings-success { width: 100%; }
   .settings-page .settings-card footer { padding-top: 15px; }

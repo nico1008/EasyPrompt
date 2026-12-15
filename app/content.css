@@ -1,4 +1,4 @@
-/* Shared layout for the static content pages (how-it-works, pricing, legal,
+/* Shared layout for the static content pages (legal,
    submit, 404). Scoped under .content-page. Uses only system tokens. */
 
 .content-page { background: transparent; }
@@ -36,48 +36,7 @@
   margin-bottom: 32px;
 }
 
-/* Steps (how it works) — reuse the numbered tile look */
-.content-page .how-steps { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
-.content-page .how-step { display: flex; gap: 18px; padding: 20px; border-radius: var(--r-4); }
-.content-page .how-step .num {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px; border-radius: var(--r-2); flex-shrink: 0;
-  background: var(--accent-soft); color: var(--accent); font: 600 15px var(--font-sans);
-}
-.content-page .how-step h3 { font: 600 18px var(--font-sans); margin: 4px 0 6px; color: var(--fg-1); }
-.content-page .how-step h2 { font: 600 19px var(--font-sans); margin: 4px 0 6px; color: var(--fg-1); }
-.content-page .how-step p { font: 400 14px/1.55 var(--font-sans); color: var(--fg-2); margin: 0; }
-.content-page .how-kind a {
-  display: inline-flex;
-  margin-top: 12px;
-  color: var(--accent-press);
-  font: 600 14px var(--font-sans);
-}
-
-/* Pricing */
-.content-page .price-grid {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px;
-}
-.content-page .price-card { padding: 32px 30px; display: flex; flex-direction: column; gap: 6px; }
-.content-page .price-card .plan { font: 600 13px var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-3); }
-.content-page .price-card .amount { font: 600 44px/1 var(--font-sans); letter-spacing: -0.03em; color: var(--fg-1); margin: 6px 0 2px; }
-.content-page .price-card .amount .per { font: 500 14px var(--font-sans); color: var(--fg-3); letter-spacing: 0; }
-.content-page .price-card .tagline { font: 400 14px/1.5 var(--font-sans); color: var(--fg-2); margin-bottom: 14px; }
-.content-page .price-card ul { list-style: none; padding: 0; margin: 0 0 22px; display: flex; flex-direction: column; gap: 10px; }
-.content-page .price-card li { display: flex; gap: 10px; align-items: flex-start; font: 400 14px/1.4 var(--font-sans); color: var(--fg-1); }
-.content-page .price-card li .ui-icon { color: var(--accent); flex-shrink: 0; margin-top: 1px; }
-.content-page .price-card .btn { margin-top: auto; justify-content: center; }
-.content-page .price-card.feature { box-shadow: inset 0 2px 0 var(--accent), var(--shadow-1); }
-.content-page .price-unlock { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line-1); }
-
-/* FAQ */
-.content-page .faq { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; }
-.content-page .faq-item { padding: 22px 26px; }
-.content-page .faq-item h3 { font: 600 16px var(--font-sans); color: var(--fg-1); margin: 0 0 8px; }
-.content-page .faq-item p { font: 400 14px/1.6 var(--font-sans); color: var(--fg-2); margin: 0; }
-
-/* Centered CTA / 404 */
-.content-page .center-cta { text-align: center; padding: 24px 0 0; }
+/* 404 */
 .content-page .center-card { max-width: 520px; margin: 0 auto; padding: 48px 40px; text-align: center; }
 .content-page .center-card .big { font: 600 64px/1 var(--font-sans); letter-spacing: -0.04em; color: var(--accent); margin: 0 0 12px; }
 .content-page .center-card h1 { font: 600 26px var(--font-sans); letter-spacing: -0.02em; margin: 0 0 10px; color: var(--fg-1); }
@@ -93,18 +52,10 @@
 .content-page .submit-note-inline { margin-top: 0; }
 
 @media (max-width: 680px) {
-  .content-page .price-grid { grid-template-columns: minmax(0, 1fr); }
-  .content-page :is(.submit-card, .center-card, .price-card, .faq-item) { padding: 20px; }
+  .content-page :is(.submit-card, .center-card) { padding: 20px; }
   .content-page .submit-card .actions { flex-wrap: wrap; }
-  .content-page .how-step { gap: 12px; padding: 16px; }
   .content-page .submit-card .input { font-size: 16px; }
   .content-page .submit-card .row-2 { grid-template-columns: 1fr; }
 }
 
-.content-page .how-kind:nth-child(2) .num { color: var(--prompt-accent); background: var(--prompt-accent-soft); }
-.content-page .how-kind:nth-child(2) a { color: var(--prompt-accent); }
-.content-page .how-kind:nth-child(3) .num { color: var(--workflow-accent); background: var(--workflow-soft); }
-.content-page .how-kind:nth-child(3) a { color: var(--workflow-accent); }
-.content-page .how-kind a:hover { text-decoration: underline; }
-.content-page .price-card.feature { background: linear-gradient(160deg, #f0f1ff, white 60%); }
 .content-page .prose:has(.meta) { padding: 20px; border: 1px solid var(--line-2); border-radius: var(--r-4); background: white; }

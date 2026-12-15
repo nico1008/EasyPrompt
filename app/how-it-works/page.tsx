@@ -1,113 +1,75 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import "../content.css";
-import { Eyebrow } from "@/components/Eyebrow";
-import { Icon, type IconName } from "@/components/Icon";
+import { Icon } from "@/components/Icon";
+import { getExamplePrompt } from "@/data/prompts";
+import { getTemplate } from "@/data/templates";
+import { getWorkflow } from "@/data/workflows";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { curatedTemplateDefinition } from "@/lib/templates/adapters";
+import { FormatDemo } from "./FormatDemo";
+import "./guide.css";
 
 export const metadata: Metadata = {
   title: "How it works",
-  description:
-    "Choose a reusable Template, a ready-to-use Prompt, or a guided Workflow, then move from a real task to useful AI output.",
+  description: "Try a Template, copy a ready-to-use Prompt and explore a Workflow. Bring the instructions to your AI tool for free.",
   alternates: { canonical: "/how-it-works" },
 };
 
-const STARTING_POINTS: {
-  icon: IconName;
-  title: string;
-  body: string;
-  href: string;
-  action: string;
-}[] = [
-  {
-    icon: "list",
-    title: "Template",
-    body: "Use a Template when the task repeats but the details change. Fill a short form and get a Prompt tailored to this situation.",
-    href: "/templates",
-    action: "Browse Templates",
-  },
-  {
-    icon: "code",
-    title: "Prompt",
-    body: "Use a Prompt when the instruction is already finished. Copy it as-is, open it in your AI tool, or customize a copy.",
-    href: "/prompts",
-    action: "Browse Prompts",
-  },
-  {
-    icon: "book",
-    title: "Workflow",
-    body: "Use a Workflow when one Prompt is not enough. Follow an ordered playbook that connects the right Templates, Prompts, and inline instructions.",
-    href: "/workflows",
-    action: "Browse Workflows",
-  },
-];
-
-const STEPS = [
-  {
-    n: 1,
-    title: "Start from the size of the task",
-    body: "Choose a Template for repeat work, a Prompt for immediate use, or a Workflow for a larger outcome.",
-  },
-  {
-    n: 2,
-    title: "Use the content where it helps",
-    body: "Fill only what matters, copy finished text, or work through the next Workflow step. Blank Template fields are left out cleanly.",
-  },
-  {
-    n: 3,
-    title: "Copy, continue, or come back later",
-    body: "Open the result in the AI tool you already use. Favorite useful public content, save your own Prompts, or return to a linked Workflow step.",
-  },
-];
-
 export default function HowItWorksPage() {
+  const template = getTemplate("react-component-scaffold");
+  const prompt = getExamplePrompt("react-table-scaffold");
+  const workflow = getWorkflow("website-ux-improvement");
+  if (!template || !prompt || !workflow) throw new Error("Missing catalog example for How it works.");
+
   return (
-    <main className="content-page">
-      <div className="content-wrap">
-        <div className="page-hero">
-          <Eyebrow>How it works</Eyebrow>
-          <h1>
-            Which format fits your task?
-          </h1>
-          <p>
-            For a job application, you can fill in a cover letter Template, copy a sample Prompt, or follow a Workflow to prepare your application.
-          </p>
+    <main className="guide-page">
+      <header className="guide-intro">
+        <div>
+          <h1>How it works</h1>
+          <p>Find instructions for your task, make them your own, then run them in the AI tool you already use.</p>
         </div>
+        <img src="/art/guide.png" width="480" height="180" alt="" />
+      </header>
 
-        <div className="how-steps how-starting-points">
-          {STARTING_POINTS.map((point) => (
-            <div key={point.title} className="panel how-step how-kind">
-              <div className="num" aria-hidden="true">
-                <Icon name={point.icon} size={17} />
-              </div>
-              <div>
-                <h2>{point.title}</h2>
-                <p>{point.body}</p>
-                <Link href={point.href}>{point.action} →</Link>
-              </div>
+      <FormatDemo
+        template={curatedTemplateDefinition(template)}
+        prompt={{ title: prompt.title, body: prompt.body, slug: prompt.slug }}
+        workflow={{ title: workflow.title, slug: workflow.slug,
+          steps: workflow.steps.map(({ id, title, explanation }) => ({ id, title, explanation })) }}
+      />
+
+      <section className="guide-next">
+        <h2>After you copy</h2>
+        <div className="guide-destinations">
+          <div>
+            <div className="guide-providers">
+              {["chatgpt", "claude", "gemini"].map(name => (
+                <img key={name} src={"/brand/providers/" + name + ".webp"} alt="" width="22" height="22" />
+              ))}
             </div>
-          ))}
-        </div>
-
-        <div className="prose">
-          <h2>One simple flow</h2>
-        </div>
-        <div className="how-steps">
-          {STEPS.map((step) => (
-            <div key={step.n} className="panel how-step">
-              <div className="num">{step.n}</div>
-              <div>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
-              </div>
+            <h3>Run the Prompt</h3>
+            <p>Paste into ChatGPT, Claude, Gemini or another AI tool. Check the details before sending, then review the response.</p>
+          </div>
+          <div>
+            <Icon name="layers" size={21} />
+            <h3>Make it repeatable</h3>
+            <p>If only a few details change each time, turn those details into questions in your own Template.</p>
+            <Link href="/build/template">Build a Template <Icon name="arrow-right" size={14} /></Link>
+          </div>
+          {isSupabaseConfigured() && (
+            <div>
+              <Icon name="library" size={21} />
+              <h3>Keep your favorites</h3>
+              <p>Bookmark useful finds and organize them by project in My Library with a free account.</p>
+              <Link href="/my">Open My Library <Icon name="arrow-right" size={14} /></Link>
             </div>
-          ))}
+          )}
         </div>
+      </section>
 
-        <div className="center-cta">
-          <Link className="btn btn-primary btn-lg" href="/templates">
-            Find a starting point →
-          </Link>
-        </div>
+      <div className="guide-free">
+        <span>All three formats are free to use.</span>
+        <Link href="/pricing">Pricing &amp; optional support <Icon name="arrow-right" size={14} /></Link>
       </div>
     </main>
   );

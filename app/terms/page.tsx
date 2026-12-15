@@ -18,7 +18,7 @@ export default function TermsPage() {
         </div>
 
         <div className="prose">
-          <p className="meta">Last updated June 12, 2026</p>
+          <p className="meta">Last updated December 15, 2026</p>
 
           <p>
             By using EasyPrompt you agree to these terms. They&apos;re intentionally
@@ -27,28 +27,22 @@ export default function TermsPage() {
 
           <h2>Using EasyPrompt</h2>
           <p>
-            EasyPrompt helps you assemble text prompts from templates. The core
-            builder is free; an optional paid tier (&ldquo;Pro Boosters&rdquo;) adds
-            enhancement blocks to the prompts you build. You may use EasyPrompt for
-            personal or commercial purposes. You are responsible for what you do with
+            EasyPrompt is free to use for personal or commercial purposes. You are responsible for what you do with
             the prompts you generate and the outputs you get from third-party AI
             tools.
           </p>
 
-          <h2>Pro Boosters &amp; access codes</h2>
+          <h2>Optional support</h2>
           <p>
-            Pro Boosters unlock with an access code. Payment happens off-site — via
-            our Telegram storefront or a cryptocurrency payment processor — and this
-            site never processes payments or stores payment details. An access code
-            is a license, not an account: it unlocks the device where you enter it,
-            and you may use your code on the devices you personally use. Don&apos;t
-            publish, resell, or share codes; we may invalidate codes that are abused.
+            Pro is a voluntary, one-time contribution to the author. All EasyPrompt
+            tools are available for free. The support link opens Telegram to discuss a contribution. EasyPrompt does not process or store payment details.
           </p>
+          <h2>Previously issued access codes</h2>
           <p>
-            <strong>Plans.</strong> A lifetime code does not expire. A pass or
-            subscription code expires on the date encoded in it, after which Pro
-            features lock again until you enter a new code. The free builder is never
-            affected by an expired code.
+            You may use an existing code on your personal devices. Don&apos;t
+            publish, resell, or share codes. We may invalidate codes that are abused.
+            Lifetime codes do not expire. A pass or subscription code expires on
+            the date encoded in it. Expiration leaves the free tools available.
           </p>
           <p>
             <strong>Refunds.</strong> If a valid code fails to unlock Pro and we
