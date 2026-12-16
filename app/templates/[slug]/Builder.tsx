@@ -5,7 +5,6 @@ import { displayTitle, categoryLabel } from "@/data/templates";
 import type { Answers } from "@/lib/buildPrompt";
 import type { BreadcrumbItem } from "@/components/Breadcrumbs";
 import type { SaveSource } from "@/components/SavePromptButton";
-import { WorkflowContextBar } from "@/components/WorkflowContextBar";
 import type { WorkflowReturnContext } from "@/lib/workflows/context";
 import type { EcosystemLink } from "@/data/ecosystem";
 import type { Creator } from "@/lib/browse/types";
@@ -55,6 +54,7 @@ export function Builder({
   source,
   crumbs,
   workflowContext,
+  ecosystemLinks,
   bookmarkTarget,
   ownerEditHref,
   definition,
@@ -86,18 +86,18 @@ export function Builder({
     : undefined);
 
   return (
-    <>
-      {workflowContext && <WorkflowContextBar context={workflowContext} />}
-      <UnifiedTemplateFill
-        definition={canonical}
-        breadcrumbs={breadcrumbs}
-        source={source ?? { kind: "catalog", slug: template.slug }}
-        initialAnswers={canonicalAnswers(template, initialAnswers)}
-        savedPromptId={savedPromptId}
-        saveDefaultName={saveDefaultName}
-        bookmarkTarget={favorite}
-        ownerEditHref={ownerEditHref}
-      />
-    </>
+    <UnifiedTemplateFill
+      workflowContext={workflowContext}
+      ecosystemLinks={ecosystemLinks}
+      definition={canonical}
+      repeat={source?.kind === "catalog" && !savedPromptId ? template.repeat : undefined}
+      breadcrumbs={breadcrumbs}
+      source={source ?? { kind: "catalog", slug: template.slug }}
+      initialAnswers={canonicalAnswers(template, initialAnswers)}
+      savedPromptId={savedPromptId}
+      saveDefaultName={saveDefaultName}
+      bookmarkTarget={favorite}
+      ownerEditHref={ownerEditHref}
+    />
   );
 }

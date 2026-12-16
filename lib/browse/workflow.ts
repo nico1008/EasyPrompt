@@ -18,6 +18,7 @@ export function workflowToItem(w: Workflow): BrowseWorkflowItem {
   return {
     key: "house-" + w.id, origin: "house", href: "/workflows/" + w.slug,
     title: w.title, category: w.category, blurb: w.blurb, icon: taskIcons[w.slug] ?? "book",
+    stepTitles: w.steps.map(step => step.title).join(" "),
     time: w.timeLabel, overview: w.overview, steps: workflowStepCount(w), mix: workflowToolMix(w).label,
     creator: { kind: "house" }, bookmark: { kind: "catalog_workflow", key: w.catalogId },
     popular: Boolean(w.popular), recency: w.added ?? 0,

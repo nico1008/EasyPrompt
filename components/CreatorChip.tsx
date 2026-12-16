@@ -30,7 +30,6 @@ export function CreatorChip({ creator, compact = false }: { creator: Creator; co
     <Link
       className={`creator-tag is-community${compactClass}`}
       href={`/${author.username}`}
-      aria-label={`Creator: ${name}`}
       title={author.username}
     >
       <span className="ct-avatar ct-avatar-initial" aria-hidden="true">

@@ -10,9 +10,9 @@ export function WorkflowContextBar({ context }: { context: WorkflowReturnContext
       </span>
       <span className="workflow-context-copy">
         <strong>{context.workflowTitle}</strong>
-        <span>
+        {context.stepNumber !== null && <span>
           Step {context.stepNumber} of {context.stepCount}: {context.stepTitle}
-        </span>
+        </span>}
       </span>
       <Link className="workflow-context-return" href={context.returnHref}>
         Return to Workflow <Icon name="arrow-right" size={14} />

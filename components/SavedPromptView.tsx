@@ -9,13 +9,13 @@ import { CodeWell } from "@/components/CodeWell";
 import { Icon } from "@/components/Icon";
 import { Toast } from "@/components/Toast";
 import { DetailActions } from "@/components/detail/DetailActions";
+import { WorkflowContextBar } from "@/components/WorkflowContextBar";
+import { keepWorkflow } from "@/lib/workflows/links";
+import type { WorkflowReturnContext } from "@/lib/workflows/context";
 import { DetailShell } from "@/components/detail/DetailShell";
-import {
-  ProviderOpenActions,
-  type ProviderOpenLinks,
-} from "@/components/detail/ProviderOpenActions";
+import { ProviderOpenActions } from "@/components/detail/ProviderOpenActions";
 import { copyText } from "@/lib/clipboard";
-import { openInUrl, type Segment } from "@/lib/buildPrompt";
+import type { Segment } from "@/lib/buildPrompt";
 
 export function SavedPromptView({
   name,
@@ -26,6 +26,7 @@ export function SavedPromptView({
   editHref,
   editLabel,
   source,
+  workflowContext,
 }: {
   name: string;
   segments: Segment[];
@@ -34,31 +35,30 @@ export function SavedPromptView({
   text: string;
   editHref: string;
   editLabel: "Edit Prompt" | "Edit answers";
+  workflowContext?: WorkflowReturnContext | null;
   source?: { label: string; href?: string };
 }) {
-  const [toast, setToast] = useState(false);
+  const [toast, setToast] = useState("");
   const [copied, setCopied] = useState(false);
 
   const copy = useCallback(async () => {
     if (await copyText(text)) {
-      setToast(true);
+      setToast("Prompt copied to clipboard");
       setCopied(true);
-      window.setTimeout(() => setToast(false), 2200);
       window.setTimeout(() => setCopied(false), 1600);
+    } else {
+      setToast("Copy failed. Select the Prompt text and copy it manually.");
     }
+    window.setTimeout(() => setToast(""), 3000);
   }, [text]);
 
   const fileName = `${(name || "prompt").replace(/\s+/g, "-").toLowerCase()}.md`;
-  const providerLinks: ProviderOpenLinks = {
-    chatgpt: { href: openInUrl("chatgpt", text) },
-    claude: { href: openInUrl("claude", text) },
-    gemini: { href: openInUrl("gemini", text) },
-  };
 
   return (
     <>
-      <Toast show={toast} message="Prompt copied to clipboard" />
+      <Toast show={Boolean(toast)} message={toast} />
       <DetailShell
+        context={workflowContext ? <WorkflowContextBar context={workflowContext} /> : undefined}
         breadcrumbItems={[
           { href: "/my", label: "My Library" },
           { label: name || "Untitled Prompt" },
@@ -68,7 +68,7 @@ export function SavedPromptView({
         metadata={
           source ? (
             <span className="pd-source">
-              Created from {source.href ? <Link href={source.href}>{source.label}</Link> : <span>{source.label} · Source Template unavailable</span>}
+              Created from {source.href ? <Link href={keepWorkflow(source.href, workflowContext)}>{source.label}</Link> : <span>{source.label} · Source Template unavailable</span>}
             </span>
           ) : undefined
         }
@@ -88,7 +88,7 @@ export function SavedPromptView({
                 {editLabel}
               </Link>
             }
-            providers={<ProviderOpenActions links={providerLinks} disabled={!text} />}
+            providers={<ProviderOpenActions text={text} disabled={!text} />}
           />
         }
       />

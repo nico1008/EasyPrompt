@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { resolveWorkflowContext } from "@/lib/workflows/context";
 import { notFound } from "next/navigation";
 import "@/app/templates/[slug]/builder.css";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -38,7 +39,9 @@ export async function generateMetadata({
 
 export default async function CommunityTemplatePage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ workflow?: string; step?: string; workflowReturn?: string }>;
   params: Promise<{ slug: string }>;
 }) {
   if (!isSupabaseConfigured()) notFound();
@@ -48,10 +51,13 @@ export default async function CommunityTemplatePage({
 
   const tpl = await getCommunityTemplate(slug);
   if (!tpl) notFound();
+  const query = await searchParams;
+  const workflowContext = resolveWorkflowContext(query.workflow, query.step, query.workflowReturn);
 
   if (tpl.kind === "canonical") {
     return (
       <UnifiedTemplateFill
+        workflowContext={workflowContext}
         definition={tpl.definition}
         breadcrumbs={[{ href: "/templates", label: "Templates" }, { label: tpl.title }]}
         bookmarkTarget={{ kind: "user_template", key: slug }}
@@ -62,6 +68,7 @@ export default async function CommunityTemplatePage({
   if (tpl.kind === "user_template") {
     return (
       <Builder
+        workflowContext={workflowContext}
         template={tpl.template}
         related={[]}
         source={{ kind: "community", slug }}
@@ -75,6 +82,7 @@ export default async function CommunityTemplatePage({
 
   return (
     <CommunityBlockTemplateRunner
+      workflowContext={workflowContext}
       slug={slug}
       title={tpl.title}
       doc={tpl.doc}

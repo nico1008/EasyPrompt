@@ -122,7 +122,7 @@ export function BookmarkButton({
         type="button"
         className={`bookmark-btn${on ? " on" : ""}${authPending || !bookmarkLoaded ? " is-pending" : ""}`}
         aria-pressed={on}
-        aria-label={label}
+        aria-label={compact ? label : undefined}
         disabled={busy || authPending || !bookmarkLoaded}
         onClick={(e) => {
           e.preventDefault();

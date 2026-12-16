@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 import { PremiumProvider } from "@/components/PremiumProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import { BackgroundField } from "@/components/BackgroundField";
-import { Analytics } from "@vercel/analytics/next";
+import { PageAnalytics } from "@/components/PageAnalytics";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -88,7 +88,7 @@ export default function RootLayout({
           </div>
           <Footer />
         </AuthProvider>
-        {ENABLE_ANALYTICS && <Analytics />}
+        {ENABLE_ANALYTICS && <PageAnalytics />}
       </body>
     </html>
   );

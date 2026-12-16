@@ -86,6 +86,7 @@ export default async function PromptDetailPage({
 
   return (
     <CommunityPrompt
+      workflowContext={workflowContext}
       slug={slug}
       name={community.name}
       text={community.text}

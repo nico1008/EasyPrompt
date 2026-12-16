@@ -29,7 +29,7 @@ export const landingCatalog: CatalogEntry[] = [
     title: w.title,
     href: `/workflows/${w.slug}`,
     icon: workflowIcons[w.category] ?? "book",
-    keywords: `${categoryLabel(w.category)} ${w.blurb}`,
+    keywords: `${categoryLabel(w.category)} ${w.blurb} ${w.steps.map(step => step.title).join(" ")}`,
   })),
 ];
 
@@ -39,7 +39,7 @@ const featuredPaths = [
   "/workflows/job-application-pack",
   "/workflows/website-ux-improvement",
   "/prompts/react-table-scaffold",
-  "/templates/workout-plan",
+  "/templates/daily-work-update",
 ];
 
 export const featuredEntries = featuredPaths.map((href) => {

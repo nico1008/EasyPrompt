@@ -1,3 +1,4 @@
+import { displayTitle } from "@/data/templates";
 import type { Template, Field } from "@/data/types";
 import type { Block, BlockDoc, BlockPreset } from "@/lib/blocks/types";
 import type { Database } from "@/lib/supabase/types";
@@ -68,7 +69,7 @@ export function curatedTemplateDefinition(template: Template): TemplateDefinitio
   return {
     identity: { template_key: `curated:${template.id}`, source_kind: "curated" },
     metadata: {
-      title: template.seo_title,
+      title: displayTitle(template),
       outcome: template.blurb,
       category: template.category,
       icon: template.icon,
@@ -78,7 +79,7 @@ export function curatedTemplateDefinition(template: Template): TemplateDefinitio
     revision: {
       template_key: `curated:${template.id}`,
       source_kind: "curated",
-      content_revision: 1,
+      content_revision: template.contentRevision ?? 1,
     },
     publication: { visibility: "public", share_slug: template.slug },
     provenance: { source_surface: "curated_catalog" },

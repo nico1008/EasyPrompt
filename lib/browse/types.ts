@@ -54,6 +54,7 @@ export type BrowseTemplateItem = {
   popular: boolean;
   /** House only — community templates carry neither. */
   questionCount: number | null;
+  requiredCount: number | null;
   showRating: boolean;
   bookmark: BookmarkTarget | null;
   creator: Creator;
@@ -70,6 +71,7 @@ export type BrowseWorkflowItem = {
   icon: IconName;
   time: string;
   overview: string;
+  stepTitles?: string;
   steps: number | null;
   mix: string | null;
   creator: Creator;

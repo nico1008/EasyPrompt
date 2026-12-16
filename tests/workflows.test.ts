@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { CATEGORIES, TEMPLATES } from "@/data/templates";
 import { EXAMPLE_PROMPTS } from "@/data/prompts";
+import { resolveWorkflowContext } from "@/lib/workflows/context";
+import { keepWorkflow } from "@/lib/workflows/links";
 import { profileSchema } from "@/lib/auth/schemas";
 import {
   WORKFLOWS,
@@ -128,5 +130,40 @@ describe("workflow route safety", () => {
 
   it("reserves the workflows route from profile usernames", () => {
     expect(profileSchema.safeParse({ username: "workflows" }).success).toBe(false);
+  });
+});
+
+describe("Workflow return links", () => {
+  it.each([
+    ["job-application-pack", undefined, "/workflows/job-application-pack"],
+    [undefined, "/w/my-playbook", "/w/my-playbook"],
+    [undefined, "/my/workflows/5bc22010-7913-4192-a38d-717f85051cd8", "/my/workflows/5bc22010-7913-4192-a38d-717f85051cd8"],
+  ])("keeps the original step after customizing from %s %s", (slug, path, destination) => {
+    const source = resolveWorkflowContext(slug, "cover-letter", path);
+    const href = keepWorkflow("/build/prompt?from=swe-cover-letter#preview", source);
+    const url = new URL(href, "https://example.test");
+    expect(url.searchParams.get("from")).toBe("swe-cover-letter");
+    expect(url.hash).toBe("#preview");
+    const result = resolveWorkflowContext(
+      url.searchParams.get("workflow") ?? undefined,
+      url.searchParams.get("step") ?? undefined,
+      url.searchParams.get("workflowReturn") ?? undefined
+    );
+    expect(result?.returnHref).toBe(destination + "#step-cover-letter");
+    expect(result?.stepNumber).toBe(slug ? 2 : null);
+  });
+
+  it("only carries validated Workflow destinations", () => {
+    expect(resolveWorkflowContext(undefined, "step", "//example.test")).toBeNull();
+    expect(resolveWorkflowContext(undefined, "step#other", "/w/valid")).toBeNull();
+    expect(keepWorkflow("/templates/example", null)).toBe("/templates/example");
+  });
+
+  it("uses the applicant's evidence and requests both profile deliverables", () => {
+    const step = getWorkflow("job-application-pack")?.steps.find(item => item.id === "profile-summary");
+    const body = step?.inlinePrompts?.[0].body;
+    expect(body).toContain("evidence map");
+    expect(body).toContain("two distinct headline options");
+    expect(body).not.toContain("8 years");
   });
 });

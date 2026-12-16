@@ -11,7 +11,9 @@ import { useRouter } from "next/navigation";
 import { Icon } from "./Icon";
 import { copyText } from "@/lib/clipboard";
 import { trackUse } from "@/lib/metrics/track";
-import { getTemplate } from "@/data/templates";
+import { keepWorkflow } from "@/lib/workflows/links";
+import type { WorkflowReturnContext } from "@/lib/workflows/context";
+import { displayTitle, getTemplate } from "@/data/templates";
 import type { ExamplePrompt } from "@/data/prompts";
 
 export function CustomizeModal({
@@ -19,11 +21,15 @@ export function CustomizeModal({
   open,
   onClose,
   onCopied,
+  onCopyFailed,
+  workflowContext,
 }: {
   prompt: ExamplePrompt;
   open: boolean;
   onClose: () => void;
   onCopied: () => void;
+  onCopyFailed: () => void;
+  workflowContext?: WorkflowReturnContext | null;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const router = useRouter();
@@ -64,13 +70,13 @@ export function CustomizeModal({
             <button
               type="button"
               className="cd-option"
-              onClick={() => router.push(`/templates/${sourceTemplate.slug}`)}
+              onClick={() => router.push(keepWorkflow(`/templates/${sourceTemplate.slug}`, workflowContext))}
             >
               <span className="cd-ic">
                 <Icon name="list" size={18} />
               </span>
               <span className="cd-text">
-                <strong>Open the {sourceTemplate.tag || "template"} form</strong>
+                <strong>Open {displayTitle(sourceTemplate)}</strong>
                 <span>Answer a few questions and generate your own version.</span>
               </span>
               <Icon name="arrow-right" size={15} />
@@ -80,7 +86,7 @@ export function CustomizeModal({
           <button
             type="button"
             className="cd-option"
-            onClick={() => router.push(`/build/prompt?from=${prompt.slug}`)}
+            onClick={() => router.push(keepWorkflow(`/build/prompt?from=${prompt.slug}`, workflowContext))}
           >
             <span className="cd-ic">
               <Icon name="letter" size={18} />
@@ -99,6 +105,8 @@ export function CustomizeModal({
               if (await copyText(prompt.body)) {
                 trackUse({ kind: "example_prompt", key: prompt.slug }, "copy");
                 onCopied();
+              } else {
+                onCopyFailed();
               }
               onClose();
             }}

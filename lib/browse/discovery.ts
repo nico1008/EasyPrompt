@@ -1,7 +1,7 @@
 import { categoryLabel } from "@/data/templates";
 import { affinityScore } from "@/lib/personalization/affinity";
 import { byOriginThenRecency } from "./map";
-import { normalize, taskKeywords } from "./search";
+import { matchScore, taskKeywords } from "./search";
 import type { BrowseItem } from "./types";
 
 export type CatalogKind = "Templates" | "Prompts" | "Workflows";
@@ -49,17 +49,16 @@ export function discover<T extends BrowseItem>(
   affinity = new Map<string, number>()
 ) {
   const keywords = taskKeywords(q);
-  const words = keywords.split(" ");
   const counts = new Map<string, number>();
   const results = items.filter((item) => {
     if (source !== "all" && (source === "official") !== (item.origin === "house")) return false;
     if (!matchesFilter(item, filter)) return false;
     if (q.trim()) {
-      const details = "time" in item ? [item.time, item.overview, item.mix] : [item.tag];
+      const details = "time" in item ? [item.time, item.overview, item.mix, item.stepTitles] : [item.tag];
       if ("fileName" in item) details.push(item.fileName);
       if (item.creator.kind === "community") details.push(item.creator.author?.username ?? "");
-      const text = normalize([item.title, item.blurb, categoryLabel(item.category ?? ""), ...details].join(" "));
-      if (!keywords || !words.every((word) => text.includes(word))) return false;
+      const text = [item.blurb, categoryLabel(item.category ?? ""), ...details].join(" ");
+      if (matchScore(keywords, item.title, text) === null) return false;
     }
     counts.set("all", (counts.get("all") ?? 0) + 1);
     if (item.category) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);

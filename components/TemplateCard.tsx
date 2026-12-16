@@ -17,7 +17,9 @@ export function TemplateCard({ item, uses, rating }: {
   return (
     <CatalogCard item={item} impression={ref} meta={
       <>
-        {item.questionCount !== null && <span><Icon name="list" size={16} /> {item.questionCount} inputs</span>}
+        {item.questionCount !== null && item.requiredCount !== null && (
+          <span>{item.requiredCount} required · {item.questionCount - item.requiredCount} optional</span>
+        )}
         {score != null && <span><Icon name="star" size={14} /> {score}</span>}
         <UsesBadge target={{ kind: item.metricKind, key: item.slug }} count={uses} managed />
       </>

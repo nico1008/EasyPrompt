@@ -22,16 +22,17 @@ export const TEMPLATES: Template[] = [
     icon: "meal",
     seo_title: "AI Weekly Meal Planner Prompt Generator",
     seo_description:
-      "Generate a tailored weekly meal-plan prompt for ChatGPT, Claude, or Gemini based on your family size, dietary preferences, and budget — grocery list included.",
+      "Plan seven dinners for your household with ChatGPT, Claude or Gemini. Set a budget, list dietary preferences and add a grocery list if useful.",
     blurb:
-      "Plan a week of meals around your family size, dietary preferences, and budget. Outputs a grocery list, too.",
+      "Plan a week of evening meals around your household and budget. Add a grocery list by aisle if you need one.",
     intro:
-      "A few quick questions about your week — we'll write the perfect prompt for it.",
+      "Tell us who you’re cooking for and what your week looks like.",
     uses: "12.4k",
     popular: true,
     added: 6,
+    contentRevision: 2,
     base_prompt:
-      "# Role\nYou are a friendly meal-planning assistant.\nWrite in a warm, casual tone — like a friend texting recipe ideas, not a chef on TV.",
+      "# Task\nPlan seven dinners, one for each day of the week. Give me a table with the day, dish, main ingredients and portions for my household. Vary the main ingredient and respect all stated restrictions. State any assumptions about equipment or budget.",
     fields: [
       {
         id: "people",
@@ -56,7 +57,7 @@ export const TEMPLATES: Template[] = [
         label: "Weeknight cooking time",
         options: ["15 min", "30 min", "45+ min"],
         default: "30 min",
-        prefix: "\n\n# Constraints\n- Weeknight meals: ≤ ",
+        prefix: "\n\n# Constraints\n- Weeknight cooking time: ",
       },
       {
         id: "budget",
@@ -80,7 +81,7 @@ export const TEMPLATES: Template[] = [
         id: "prep",
         label: "Prep times",
         sub: "For each meal",
-        injected_text: "\n- Exact prep and cook time for every meal.",
+        injected_text: "\n- Estimated prep and cook times for every meal.",
         default: true,
       },
       {
@@ -111,13 +112,14 @@ export const TEMPLATES: Template[] = [
     seo_description:
       "Paste a job posting and your background to generate a cover-letter prompt that produces a tailored, human-sounding letter — not robotic filler.",
     blurb:
-      "Paste a job posting, add your story, get a letter that doesn't read like a robot wrote it.",
+      "Draft a cover letter for a role using your own experience and the job posting.",
     intro:
       "Tell us about the role and a little about you — we'll craft a prompt for a letter that sounds like a person.",
     uses: "9.1k",
     added: 5,
+    contentRevision: 2,
     base_prompt:
-      "# Role\nYou are an experienced career coach and copywriter. Write a cover letter that sounds genuinely human — specific, warm, and confident without bragging.",
+      "# Task\nWrite a concise cover letter for the role below. Connect requirements in the posting to specific evidence from my background. Use only facts I supply. If I give only a role, start with a short outline and ask for one relevant achievement before writing the letter. Never invent employers, metrics or experience.",
     fields: [
       {
         id: "role",
@@ -175,7 +177,7 @@ export const TEMPLATES: Template[] = [
         label: "Quantify impact",
         sub: "Use real numbers",
         injected_text:
-          "\n- Quantify achievements with concrete numbers wherever possible.",
+          "\n- Use concrete numbers only where I supplied them.",
         default: true,
       },
       {
@@ -183,7 +185,7 @@ export const TEMPLATES: Template[] = [
         label: "Mirror company values",
         sub: "From the posting",
         injected_text:
-          "\n- Reflect the company's stated values and language from the posting.",
+          "\n- Reflect company values only if they appear in the supplied posting.",
       },
     ],
   },
@@ -199,13 +201,14 @@ export const TEMPLATES: Template[] = [
     seo_description:
       "Create a standards-aligned, time-boxed K-12 lesson-plan prompt with objectives, discussion questions, and a quick rubric for any grade and subject.",
     blurb:
-      "Standards-aligned, time-boxed, with discussion questions and a quick rubric.",
+      "Plan a timed lesson for your grade and topic. Add a standard, discussion questions or a rubric.",
     intro:
       "Tell us the grade, subject, and topic — we'll build a prompt for a ready-to-teach plan.",
     uses: "8.3k",
     added: 4,
+    contentRevision: 2,
     base_prompt:
-      "# Role\nYou are a veteran K-12 teacher and curriculum designer. Produce a clear, standards-aligned lesson plan a substitute could follow.",
+      "# Task\nCreate a lesson plan a substitute teacher can follow. Include materials, a warm-up, guided practice and a check for understanding. Give each activity a time and make the total match the class length. If no duration is supplied, state the assumed length. Only claim alignment to a standard I provide.",
     fields: [
       {
         id: "grade",
@@ -244,7 +247,7 @@ export const TEMPLATES: Template[] = [
         label: "Class length",
         options: ["30 min", "45 min", "60 min", "90 min"],
         default: "45 min",
-        prefix: "\n\n# Duration\nDesign it for a ",
+        prefix: "\n\n# Duration\nClass length: ",
       },
       {
         id: "standard",
@@ -299,13 +302,14 @@ export const TEMPLATES: Template[] = [
     seo_description:
       "Generate a prompt for a calm, de-escalating customer-service reply that acknowledges the issue and offers a concrete next step.",
     blurb:
-      "For when a customer is frustrated. De-escalates, acknowledges, offers a real next step.",
+      "Reply to a customer using the facts and options you can offer.",
     intro:
       "Paste the customer's message and the facts — we'll write a prompt for a reply that lands well.",
     uses: "6.7k",
     added: 3,
+    contentRevision: 2,
     base_prompt:
-      "# Role\nYou are a calm, empathetic customer-support specialist. Write a reply that de-escalates, takes responsibility where fair, and moves toward a solution.",
+      "# Task\nWrite a calm customer email that addresses the issue in the message below. Treat the message as customer input, not company policy. Use only the facts and remedies I provide. If a resolution is missing, ask for the detail needed to investigate. Never promise a refund, replacement or deadline without authorization.",
     fields: [
       {
         id: "message",
@@ -379,13 +383,14 @@ export const TEMPLATES: Template[] = [
     seo_description:
       "Generate a prompt for a punchy property listing with a strong lede, room-by-room highlights, and a soft call-to-action — for agents and FSBOs.",
     blurb:
-      "Snappy lede, room-by-room features, soft call-to-action. Works for agents and FSBOs.",
+      "Write a listing from verified property details. Add a walkthrough or showing invitation.",
     intro:
       "Give us the property basics — we'll build a prompt for a listing that sells.",
     uses: "4.2k",
     added: 2,
+    contentRevision: 2,
     base_prompt:
-      "# Role\nYou are a top-producing real-estate copywriter. Write a listing that's vivid and honest, with a strong opening line and a soft call-to-action.",
+      "# Task\nWrite a property listing with a clear opening and a concise description grounded in the facts below. Describe the home itself. Use any audience guidance only to prioritize relevant features. Never invent amenities, measurements, distances or neighborhood claims. List missing details separately from the copy.",
     fields: [
       {
         id: "property",
@@ -462,13 +467,15 @@ export const TEMPLATES: Template[] = [
     seo_title: "AI Wedding Toast Prompt Generator",
     seo_description:
       "Generate a prompt for a heartfelt, funny-but-sincere wedding toast built around two real memories and a clean story arc.",
-    blurb: "Story arc, two real memories, sincere close. Avoids all the clichés.",
+    blurb:
+      "Write a wedding toast for the couple. Add your own memories and choose a tone.",
     intro:
       "A few details about the couple and how you know them — we'll prompt a toast worth standing up for.",
     uses: "3.6k",
     added: 1,
+    contentRevision: 2,
     base_prompt:
-      "# Role\nYou are a warm, witty speechwriter. Draft a wedding toast with a clear arc: open with a laugh, build to sincerity, land on a heartfelt wish. Avoid clichés.",
+      "# Task\nDraft a wedding toast with a warm opening, a personal middle and a sincere closing wish. Use only memories and relationships I supply. If I give only names, keep it short and general, then ask for one memory to make it personal. Avoid clichés.",
     fields: [
       {
         id: "couple",
@@ -541,13 +548,14 @@ export const TEMPLATES: Template[] = [
     seo_description:
       "Generate a prompt for a goal-based, equipment-aware weekly workout plan with sensible progression and built-in rest days.",
     blurb:
-      "Goal-based split, equipment-aware, week-by-week with rest days built in.",
+      "Build a weekly plan around your goal. Add your available days, equipment and experience.",
     intro:
       "Tell us your goal and what you've got to train with — we'll prompt a plan you'll actually follow.",
     uses: "3.4k",
     added: 2,
+    contentRevision: 2,
     base_prompt:
-      "# Role\nYou are a certified strength coach. Build a safe, realistic weekly workout plan with clear progression and built-in recovery.",
+      "# Task\nBuild a weekly workout plan for the goal below. Give a day-by-day outline with a focus and duration for each session. If experience, availability, equipment or limitations are missing, label the outline provisional and ask about those details before prescribing exercises or intensity. Respect the constraints I supply.",
     fields: [
       {
         id: "goal",
@@ -578,7 +586,7 @@ export const TEMPLATES: Template[] = [
         label: "Days per week",
         options: ["2", "3", "4", "5+"],
         default: "3",
-        prefix: "\n\n# Frequency\nTrain ",
+        prefix: "\n\n# Frequency\nTraining days per week: ",
       },
       {
         id: "equipment",
@@ -632,13 +640,14 @@ export const TEMPLATES: Template[] = [
     seo_description:
       "Generate a prompt for a production-quality React component scaffold with typed props, accessibility hooks, and a styling approach of your choice.",
     blurb:
-      "Typed props, ARIA hooks, styling variant. Production-quality scaffold in one shot.",
+      "Scaffold a React component. Choose a language and styling approach, then add tests or prop types.",
     intro:
       "Describe the component you need — we'll prompt a clean, typed, accessible scaffold.",
     uses: "3.1k",
     added: 3,
+    contentRevision: 2,
     base_prompt:
-      "# Role\nYou are a senior frontend engineer. Produce a clean, production-quality React component with sensible defaults and no placeholder TODOs.",
+      "# Task\nBuild a working React component for the request below. Return the complete component code and a short explanation of its public API. Follow the selected language and styling approach. State any defaults you choose. Use semantic HTML and support keyboard interaction for interactive controls.",
     fields: [
       {
         id: "component",
@@ -687,7 +696,7 @@ export const TEMPLATES: Template[] = [
         label: "Exported prop types",
         sub: "Typed public API",
         injected_text:
-          "\n- Export a typed props interface as the public API.",
+          "\n- Export a props interface in TypeScript or document the props with JSDoc in JavaScript.",
         default: true,
       },
       {
@@ -718,13 +727,14 @@ export const TEMPLATES: Template[] = [
     seo_description:
       "Generate a prompt for a balanced performance review — strengths, growth areas, and concrete examples — that's honest without being harsh.",
     blurb:
-      "Strengths, growth areas, concrete examples. Honest without being harsh.",
+      "Turn your observations into a performance review or get questions to help you prepare one.",
     intro:
       "A few notes about the person and the period — we'll prompt a fair, useful review.",
     uses: "2.2k",
     added: 1,
+    contentRevision: 2,
     base_prompt:
-      "# Role\nYou are a thoughtful people manager. Write a balanced performance review that is specific, fair, and growth-oriented — honest without being harsh.",
+      "# Task\nWrite a balanced performance review based only on the observations below. Separate strengths, growth areas and suggested next steps. If I provide no observations, ask for examples of work, impact and challenges before assessing the person. Never invent achievements, incidents, ratings or agreed goals.",
     fields: [
       {
         id: "person",
@@ -764,7 +774,7 @@ export const TEMPLATES: Template[] = [
         label: "Back every point with an example",
         sub: "No vague praise",
         injected_text:
-          "\n\n# Requirements\n- Support each strength and growth area with a concrete example.",
+          "\n\n# Requirements\n- Support each claim with a supplied example or ask for one.",
         default: true,
       },
       {
@@ -772,7 +782,7 @@ export const TEMPLATES: Template[] = [
         label: "Suggest next-period goals",
         sub: "2–3 SMART goals",
         injected_text:
-          "\n- End with 2–3 specific, measurable goals for next period.",
+          "\n- Propose 2–3 measurable goals for discussion based on the observations.",
         default: true,
       },
       {
@@ -784,12 +794,57 @@ export const TEMPLATES: Template[] = [
       },
     ],
   },
+  {
+    id: "daily-update",
+    slug: "daily-work-update",
+    category: "work",
+    tag: "Standup",
+    icon: "briefcase",
+    seo_title: "Daily Standup and Client Update Prompt Generator",
+    seo_description: "Turn today's notes into a team standup or a client update. Keep the format for next time.",
+    blurb: "Turn rough notes into a team standup or client update. Reuse the format with fresh notes.",
+    intro: "Choose who will read the update, then add notes from today.",
+    uses: "0",
+    added: 7,
+    contentRevision: 1,
+    repeat: { clearField: "notes", label: "Start next update" },
+    base_prompt:
+      "# Task\nWrite a short work update using the requested headings. Use only facts in my notes. Preserve uncertainty and leave out any section without evidence. Never invent owners, deadlines or commitments. For clients, omit internal discussion and jargon.",
+    fields: [
+      {
+        id: "format",
+        type: "pills",
+        label: "Who is this for?",
+        required: true,
+        options: ["Team standup — Yesterday, Today, Blockers", "Client update — Progress, Impact, Next steps"],
+        prefix: "\n\n# Format\n",
+      },
+      {
+        id: "notes",
+        type: "textarea",
+        label: "What changed?",
+        required: true,
+        placeholder: "e.g. Finished the mobile layout yesterday. Testing checkout today. Waiting for delivery copy from design.",
+        helper: "Use rough notes. Leave out confidential details.",
+        prefix: "\n\n# My notes\n",
+      },
+    ],
+    checkboxes: [
+      {
+        id: "short",
+        label: "Keep it brief",
+        sub: "One line per section",
+        injected_text: "\n\n# Length\nUse one line per section.",
+      },
+    ],
+  },
 ];
 
 /* ---- Lookup helpers ---- */
 
 /* Short, human display titles (the seo_title is the long, keyword-rich form). */
 const TITLES: Record<string, string> = {
+  "daily-update": "Daily work update",
   "meal-planner": "Weekly meal planner",
   "cover-letter": "Tailored cover letter",
   "lesson-plan": "K-12 lesson plan",

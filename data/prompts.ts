@@ -1,5 +1,6 @@
 import type { IconName } from "@/components/iconNames";
-import { CATEGORIES } from "@/data/templates";
+import { buildPrompt } from "@/lib/buildPrompt";
+import { CATEGORIES, getTemplate } from "@/data/templates";
 
 /* The Prompts catalog — curated, ready-to-paste example Prompts (the counterpart
  * to the reusable Templates in data/templates.ts). A Prompt is a finished
@@ -31,12 +32,15 @@ export type ExamplePrompt = {
   popular?: boolean;
 };
 
+const dailyUpdate = getTemplate("daily-work-update");
+if (!dailyUpdate) throw new Error("Missing Daily work update Template");
+
 export const EXAMPLE_PROMPTS: ExamplePrompt[] = [
   {
     id: "ex-weeknight-meal-plan",
     slug: "weeknight-meal-plan",
     title: "Weeknight family meal plan",
-    blurb: "A week of simple, kid-friendly dinners with a tidy grocery list.",
+    blurb: "Seven vegetarian, nut-free dinners for a family of four, with a grocery list.",
     category: "life",
     icon: "meal",
     tag: "Meal planning",
@@ -64,7 +68,7 @@ Plan 7 weeknight dinners for a family of 4 (2 adults, 2 kids aged 6 and 9).
     id: "ex-swe-cover-letter",
     slug: "swe-cover-letter",
     title: "Software-engineer cover letter",
-    blurb: "A tailored, confident cover letter that mirrors the job posting.",
+    blurb: "Example for a frontend engineer with six years of experience and a design system used by 40+ engineers.",
     category: "writing",
     icon: "letter",
     tag: "Cover letter",
@@ -96,7 +100,7 @@ Design systems, performance budgets, and cross-functional collaboration with des
     id: "ex-photosynthesis-lesson",
     slug: "k12-photosynthesis-lesson",
     title: "K-12 lesson: photosynthesis",
-    blurb: "A 45-minute middle-school lesson plan with objectives and an exit ticket.",
+    blurb: "A 45-minute science lesson for 28 seventh graders, with an exit ticket.",
     category: "education",
     icon: "teacher",
     tag: "Lesson plan",
@@ -124,7 +128,7 @@ Mixed-ability class of 28 students; a few are English-language learners.
     id: "ex-refund-email-reply",
     slug: "refund-email-reply",
     title: "Polite refund-request reply",
-    blurb: "A warm, professional customer reply that keeps goodwill while setting policy.",
+    blurb: "Example reply for a late return under a policy that allows one-time store credit.",
     category: "work",
     icon: "email",
     tag: "Customer email",
@@ -151,7 +155,7 @@ Write a reply to a customer asking for a refund on an order that arrived 2 days 
     id: "ex-modern-condo-listing",
     slug: "modern-condo-listing",
     title: "Modern condo listing",
-    blurb: "An MLS-ready listing description that sells the lifestyle, not just the specs.",
+    blurb: "Example listing for a two-bedroom downtown condo with 1,050 sq ft and a balcony.",
     category: "marketing",
     icon: "house",
     tag: "Real estate",
@@ -180,7 +184,7 @@ Write a listing description for a 2-bed, 2-bath modern condo in a walkable downt
     id: "ex-best-man-toast",
     slug: "best-man-toast",
     title: "Heartfelt best-man toast",
-    blurb: "A 2-minute wedding toast that lands a laugh and earns a tear.",
+    blurb: "A two-minute example for Daniel and Aisha, told by the groom’s younger brother.",
     category: "creative",
     icon: "toast",
     tag: "Wedding toast",
@@ -208,7 +212,7 @@ Write a best-man toast for my brother's wedding, about 2 minutes when spoken alo
     id: "ex-react-table-scaffold",
     slug: "react-table-scaffold",
     title: "Accessible React data-table",
-    blurb: "A scaffold prompt for a typed, sortable, accessible table component.",
+    blurb: "A React and TypeScript table with client-side sorting and accessible headers.",
     category: "code",
     icon: "code",
     tag: "Component scaffold",
@@ -238,36 +242,25 @@ Scaffold a reusable \`DataTable\` component in React + TypeScript.
     id: "ex-standup-update",
     slug: "standup-update",
     title: "Daily standup update",
-    blurb: "Turn messy notes into a crisp yesterday / today / blockers update.",
+    blurb: "Example team standup with sample engineering notes and a design blocker.",
     category: "work",
     icon: "briefcase",
     tag: "Standup",
+    sourceTemplateSlug: dailyUpdate.slug,
     added: 2,
-    body: `# Role
-You are a concise engineering teammate writing an async standup update.
-
-# Task
-Turn my rough notes below into a clean standup post.
-
-# My notes
-\`\`\`
-finished the login rate-limit thing, got review comments
-started on the password reset email but stuck on the token expiry bug
-need design to confirm the empty state for /my
-\`\`\`
-
-# Output
-Format as three short sections:
-- **Yesterday** — what shipped or moved.
-- **Today** — what I'm focused on.
-- **Blockers** — what I need from someone, with the name of who can unblock it.
-Keep each bullet to one line. No filler, no "just." Professional but human.`,
+    body: buildPrompt(dailyUpdate, {
+      fields: {
+        format: "Team standup — Yesterday, Today, Blockers",
+        notes: "Finished the mobile layout yesterday. Testing checkout in Safari today. Waiting for design to revise the delivery copy.",
+      },
+      checks: { short: true },
+    }).text,
   },
   {
     id: "ex-blog-outline-seo",
     slug: "blog-outline-seo",
     title: "SEO blog-post outline",
-    blurb: "A search-friendly outline with H2s, intent, and a meta description.",
+    blurb: "Example outline for a beginner meal prep article with headings and a meta description.",
     category: "marketing",
     icon: "chart",
     tag: "Content outline",
@@ -294,7 +287,7 @@ Create an outline for a blog post targeting the keyword "how to meal prep for be
     id: "ex-bug-repro-report",
     slug: "bug-repro-report",
     title: "Clear bug reproduction report",
-    blurb: "Turn a vague complaint into a precise, reproducible bug report.",
+    blurb: "Example bug report for a mobile Save button that sometimes fails after long edits.",
     category: "code",
     icon: "wrench",
     tag: "Bug report",
@@ -321,7 +314,7 @@ A structured report with:
     id: "ex-trip-itinerary-3day",
     slug: "trip-itinerary-3day",
     title: "3-day city trip itinerary",
-    blurb: "A realistic, walkable weekend plan that isn't packed to exhaustion.",
+    blurb: "A relaxed three-day travel itinerary for two adults visiting Lisbon for the first time.",
     category: "life",
     icon: "book",
     tag: "Travel",
@@ -348,7 +341,7 @@ Plan a relaxed 3-day weekend itinerary for two adults visiting Lisbon for the fi
     id: "ex-linkedin-about",
     slug: "linkedin-about",
     title: "LinkedIn “About” section",
-    blurb: "A first-person summary that sounds like you, not a press release.",
+    blurb: "Example profile for a product designer with eight years in fintech and developer tools.",
     category: "writing",
     icon: "user",
     tag: "LinkedIn",

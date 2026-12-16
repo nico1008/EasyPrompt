@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         </div>
 
         <div className="prose">
-          <p className="meta">Last updated December 15, 2026</p>
+          <p className="meta">Last updated December 16, 2026</p>
 
           <p>
             EasyPrompt is built to need as little of your data as possible. This
@@ -32,6 +32,31 @@ export default function PrivacyPage() {
             type into a template are assembled in your browser and copied to your
             clipboard — when you&apos;re just building and copying, they are not sent
             to our servers.
+          </p>
+
+          <p>
+            This tab keeps your current Template answers during the session.
+            Save for later and some sign-in flows keep a copy on this device for
+            up to 30 days. The editors can also keep unfinished work in this
+            browser. You can clear site data in your browser to remove local
+            drafts. This also signs you out on this device.
+          </p>
+
+          <h2>Usage data</h2>
+          <p>
+            To count views, copies and clicks to open AI tools, EasyPrompt can
+            send the action, public item identifier and a random identifier stored
+            in your browser to our server. When usage counting is enabled, the server
+            uses that identifier and part of your IP address to create salted hashes
+            for duplicate detection. The usage database receives hashes, not the
+            original IP address or browser identifier. These events exclude your
+            answers and Prompt text.
+          </p>
+          <p>
+            We also use Vercel Web Analytics on production deployments on Vercel
+            to understand visits to public pages. We strip query strings and
+            fragments from the page URLs sent to Web Analytics. Catalog searches
+            can still appear in your browser history and in URLs you share.
           </p>
 
           <h2>When you create an account</h2>
@@ -56,15 +81,11 @@ export default function PrivacyPage() {
               hashed by our authentication provider using industry-standard bcrypt.
             </li>
             <li>
-              <strong>Your templates &amp; saved prompts:</strong> the templates you
-              build and the prompts you save are stored in our database so you can
-              get to them from any device. You can edit or delete them at any time,
-              and deleting your account removes all of them.
-            </li>
-            <li>
-              <strong>Usage analytics:</strong> None today. If we ever add analytics
-              it will be aggregate and non-identifying, will never include the text
-              you enter, and we&apos;ll update this policy first.
+              <strong>Your library</strong> includes Templates, Prompts,
+              Workflows and Favorites you keep in your account. Other people
+              can view content you make public, including any personal details
+              you include. You can make it private again or delete it. This
+              cannot remove copies other people have already made.
             </li>
             <li>
               <strong>Existing Pro codes</strong> are sent to our server for verification.
@@ -90,7 +111,9 @@ export default function PrivacyPage() {
 
           <h2>Third-party AI tools</h2>
           <p>
-            When you paste a prompt into ChatGPT, Claude, Gemini, or any other tool,
+            Choosing an AI tool copies the Prompt to your clipboard and offers a link
+            to open the tool. The link does not include your Prompt. When you
+            paste a Prompt into ChatGPT, Claude, Gemini or another tool,
             that service&apos;s own privacy policy applies. We have no visibility into
             what you do once the prompt leaves your clipboard.
           </p>

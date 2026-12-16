@@ -1,3 +1,5 @@
+import { keepWorkflow } from "@/lib/workflows/links";
+import type { WorkflowReturnContext } from "@/lib/workflows/context";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import type { EcosystemLink } from "@/data/ecosystem";
@@ -7,11 +9,12 @@ const LABELS = { template: "Template", prompt: "Prompt", workflow: "Workflow" } 
 
 export function EcosystemLinks({
   links,
-  currentWorkflowSlug,
+  workflowContext,
 }: {
   links: EcosystemLink[];
-  currentWorkflowSlug?: string;
+  workflowContext?: WorkflowReturnContext | null;
 }) {
+  const currentWorkflowSlug = workflowContext?.workflowSlug;
   const visible = currentWorkflowSlug
     ? links.filter(
         (link) =>
@@ -25,11 +28,10 @@ export function EcosystemLinks({
     <section className="ecosystem-links" aria-labelledby="ecosystem-links-heading">
       <div className="ecosystem-links-head">
         <h2 id="ecosystem-links-heading">Continue with this work</h2>
-        <p>Only direct, useful connections are shown.</p>
       </div>
       <div className="ecosystem-links-list">
         {visible.map((link) => (
-          <Link className={`ecosystem-link is-${link.kind}`} href={link.href} key={`${link.kind}-${link.href}`}>
+          <Link className={`ecosystem-link is-${link.kind}`} href={link.kind === "workflow" ? link.href : keepWorkflow(link.href, workflowContext)} key={`${link.kind}-${link.href}`}>
             <span className="ecosystem-link-icon" aria-hidden="true">
               <Icon name={ICONS[link.kind]} size={15} />
             </span>

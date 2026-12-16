@@ -6,6 +6,8 @@
 
 .unified-template-fill .ut-topbar,
 .unified-template-fill .ut-restore,
+.unified-template-fill > .workflow-context,
+.unified-template-fill > .ecosystem-links,
 .unified-template-fill .ut-restore-notice,
 .unified-template-fill .ut-workspace {
   width: min(100%, 1320px);
@@ -162,15 +164,16 @@
 .unified-template-fill .ut-pills { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .unified-template-fill .ut-pill {
   min-height: 40px;
-  padding: 0 var(--space-3);
+  padding: 7px var(--space-3);
   border: 1px solid var(--line-2);
-  border-radius: 999px;
+  border-radius: 20px;
+  text-wrap: balance;
   background: var(--bg-1);
   color: var(--fg-2);
   font: 600 13px/1.2 var(--font-sans);
   overflow-wrap: anywhere;
 }
-.unified-template-fill .ut-pill.is-selected { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.unified-template-fill .ut-pill.is-selected { border-color: var(--accent); color: var(--accent-press); background: var(--accent-soft); }
 
 .unified-template-fill .ut-toggle {
   display: grid;
@@ -204,6 +207,17 @@
 .unified-template-fill .ut-empty-prompt { color: var(--fg-3); }
 .unified-template-fill .ut-output-actions { justify-content: flex-end; margin-top: var(--space-3); }
 .unified-template-fill .ut-secondary-actions { justify-content: space-between; margin-top: var(--space-3); }
+.unified-template-fill .ut-repeat-reset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  color: var(--fg-2);
+  font-size: 14px;
+}
+.unified-template-fill .ut-repeat { width: 100%; margin-top: var(--space-3); }
 .unified-template-fill .ut-action-note { margin: var(--space-2) 0 0; color: var(--fg-3); font-size: 12px; text-align: right; }
 .unified-template-fill .ut-view-switch,
 .unified-template-fill .ut-mobile-action { display: none; }
@@ -213,11 +227,14 @@
   .unified-template-fill .ut-workspace { display: block; }
   .unified-template-fill .ut-workspace[data-view="form"] .ut-prompt,
   .unified-template-fill .ut-workspace[data-view="prompt"] .ut-form { display: none; }
-  .unified-template-fill .ut-prompt { position: static; }
+  .unified-template-fill .ut-prompt { position: static; scroll-margin-top: 132px; }
   .unified-template-fill .ut-view-switch { display: flex; width: min(100%, 1320px); margin: 0 auto var(--space-3); padding: var(--space-1); border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--bg-2); }
   .unified-template-fill .ut-view-switch button { flex: 1; min-height: 40px; border: 0; border-radius: var(--r-1); background: transparent; color: var(--fg-2); font: 600 13px/1.2 var(--font-sans); }
   .unified-template-fill .ut-view-switch button[aria-pressed="true"] { background: var(--bg-1); color: var(--fg-1); }
   .unified-template-fill .ut-mobile-action { display: flex; position: fixed; z-index: var(--z-copybar); left: 0; right: 0; bottom: 0; justify-content: flex-end; padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg-1) 94%, transparent); backdrop-filter: blur(14px); }
+  .unified-template-fill .ut-output-actions > .btn-primary { display: none; }
+  .unified-template-fill .ut-output-actions .provider-open-actions { width: 100%; }
+  .unified-template-fill .ut-output-actions .provider-open { flex: 1; min-height: 44px; }
   .unified-template-fill .ut-mobile-action .btn { width: 100%; }
 }
 

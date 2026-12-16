@@ -29,9 +29,22 @@ export function WorkflowStepsProvider({
   const [expandAll, setExpandAll] = useState(false);
 
   useEffect(() => {
-    const hashStepId = window.location.hash.replace(/^#step-/, "");
-    setAnchoredStepId(stepIds.includes(hashStepId) ? hashStepId : null);
+    function readAnchor() {
+      const id = window.location.hash.slice(1);
+      const step = stepIds.find(value => "step-" + value === id);
+      setAnchoredStepId(step ?? null);
+    }
+    readAnchor();
+    window.addEventListener("hashchange", readAnchor);
+    return () => window.removeEventListener("hashchange", readAnchor);
   }, [stepIds]);
+
+  useEffect(() => {
+    if (!anchoredStepId) return;
+    const step = document.getElementById("step-" + anchoredStepId);
+    step?.focus({ preventScroll: true });
+    step?.scrollIntoView({ block: "start" });
+  }, [anchoredStepId]);
 
   const value = useMemo(
     () => ({ anchoredStepId, expandAll, setExpandAll }),
@@ -81,7 +94,7 @@ export function WorkflowStep({
   const bodyId = `step-${stepId}-body`;
 
   return (
-    <article className={`wd-step${open ? " is-expanded" : ""}`} id={`step-${stepId}`}>
+    <article tabIndex={-1} className={`wd-step${open ? " is-expanded" : ""}`} id={`step-${stepId}`}>
       <div className="wd-step-marker" aria-hidden="true">{stepNumber}</div>
       <div className="wd-step-main">
         <div className="wd-step-head">

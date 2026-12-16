@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { resolveWorkflowContext } from "@/lib/workflows/context";
 import { redirect, notFound } from "next/navigation";
 import "@/app/prompts/prompts.css";
 import { SavedPromptView } from "@/components/SavedPromptView";
@@ -20,11 +21,14 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
  * determine the metadata and edit action; editing always lives under /edit. */
 export default async function OpenSavedPromptPage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ workflow?: string; step?: string; workflowReturn?: string }>;
   params: Promise<{ id: string }>;
 }) {
   if (!isSupabaseConfigured()) redirect("/");
   const { id } = await params;
+  const query = await searchParams;
   const user = await getServerUser();
   if (!user) redirect(`/login?next=/my/prompts/${id}`);
 
@@ -83,6 +87,7 @@ export default async function OpenSavedPromptPage({
 
   return (
     <SavedPromptView
+      workflowContext={resolveWorkflowContext(query.workflow, query.step, query.workflowReturn)}
       name={saved.name}
       segments={built.segments}
       tokens={built.tokens}

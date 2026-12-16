@@ -10,12 +10,9 @@ import { Icon } from "@/components/Icon";
 import { Toast } from "@/components/Toast";
 import { DetailActions } from "@/components/detail/DetailActions";
 import { DetailShell } from "@/components/detail/DetailShell";
-import {
-  ProviderOpenActions,
-  type ProviderOpenLinks,
-} from "@/components/detail/ProviderOpenActions";
+import { ProviderOpenActions } from "@/components/detail/ProviderOpenActions";
 import { copyText } from "@/lib/clipboard";
-import { openInUrl, type Segment } from "@/lib/buildPrompt";
+import type { Segment } from "@/lib/buildPrompt";
 
 export function SharedPrompt({
   name,
@@ -30,28 +27,25 @@ export function SharedPrompt({
   kb: string;
   text: string;
 }) {
-  const [toast, setToast] = useState(false);
+  const [toast, setToast] = useState("");
   const [copied, setCopied] = useState(false);
 
   const copy = useCallback(async () => {
     if (await copyText(text)) {
-      setToast(true);
+      setToast("Prompt copied to clipboard");
       setCopied(true);
-      window.setTimeout(() => setToast(false), 2400);
       window.setTimeout(() => setCopied(false), 1600);
+    } else {
+      setToast("Copy failed. Select the Prompt text and copy it manually.");
     }
+    window.setTimeout(() => setToast(""), 3000);
   }, [text]);
 
   const fileName = `${(name || "prompt").replace(/\s+/g, "-").toLowerCase()}.md`;
-  const providerLinks: ProviderOpenLinks = {
-    chatgpt: { href: openInUrl("chatgpt", text) },
-    claude: { href: openInUrl("claude", text) },
-    gemini: { href: openInUrl("gemini", text) },
-  };
 
   return (
     <>
-      <Toast show={toast} message="Prompt copied to clipboard" />
+      <Toast show={Boolean(toast)} message={toast} />
       <DetailShell
         breadcrumbItems={[{ label: name || "Untitled prompt" }]}
         badge="Shared prompt"
@@ -67,7 +61,7 @@ export function SharedPrompt({
                 {copied ? "Copied" : "Copy prompt"}
               </button>
             }
-            providers={<ProviderOpenActions links={providerLinks} />}
+            providers={<ProviderOpenActions text={text} />}
           />
         }
         footer={

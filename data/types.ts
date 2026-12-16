@@ -55,6 +55,10 @@ export type Template = {
   popular?: boolean;
   /** Recency rank for the "New" sort (higher = newer). */
   added?: number;
+  /** Bump when generated instructions or answer semantics change. */
+  contentRevision?: number;
+  /** Explicit next run clears only this input and keeps the selected format. */
+  repeat?: { clearField: string; label: string };
   base_prompt: string;
   fields: Field[];
   checkboxes: Checkbox[];

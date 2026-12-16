@@ -18,7 +18,7 @@ const descriptions = {
 };
 const sources: Record<Source, string> = { all: "All sources", official: "Official", community: "Community" };
 const filters: Record<Filter, string> = {
-  none: "All Templates", top: "Popular picks", small: "Under 5 inputs", fresh: "Latest additions",
+  none: "All Templates", top: "Our picks", small: "Under 5 inputs", fresh: "Latest additions",
 };
 
 function Choices<T extends string>({ label, icon, value, options, onChange, active = false }: {
@@ -83,7 +83,7 @@ export function CatalogBrowser<T extends BrowseItem>({ kind, items, children, af
   const categories = [{ id: "all", label: "All" }, ...CATEGORIES.filter((c) =>
     c.id === category || items.some((item) => item.category === c.id)
   )];
-  const sorts: Partial<Record<Sort, string>> = { popular: "Popular", new: "Curated first", az: "A–Z" };
+  const sorts: Partial<Record<Sort, string>> = { popular: "Our picks", new: "Curated first", az: "A–Z" };
   if (affinity?.size || sort === "foryou") sorts.foryou = "For you";
   const availableFilters: Partial<typeof filters> = { ...filters };
   if (filter !== "small" && !items.some((item) => matchesFilter(item, "small"))) {

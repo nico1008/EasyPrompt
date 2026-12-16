@@ -13,7 +13,8 @@ import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { buildPromptFromBlocks, openInUrl } from "@/lib/buildPrompt";
+import { ProviderOpenActions } from "@/components/detail/ProviderOpenActions";
+import { buildPromptFromBlocks } from "@/lib/buildPrompt";
 import { analyzeDoc, type HealthStatus } from "@/lib/blocks/health";
 import { blockDocSaveError, MAX_NOTEBOOK_JSON } from "@/lib/blocks/schema";
 import type { Block, BlockDoc } from "@/lib/blocks/types";
@@ -375,7 +376,7 @@ export function PromptBuilder({
 
   const copy = useCallback(async () => {
     const ok = await copyText(built.text);
-    if (ok) flashToast("Prompt copied to clipboard");
+    flashToast(ok ? "Prompt copied to clipboard" : "Copy failed. Select the Prompt text and copy it manually.");
   }, [built.text, flashToast]);
 
   const download = useCallback(() => {
@@ -734,15 +735,7 @@ function ExportMenu({ text, onDownload }: { text: string; onDownload: () => void
             <Icon name="download" size={15} /> Download .md
           </button>
           <div className="pb-menu-sep" />
-          <a role="menuitem" className="pb-menu-item" href={openInUrl("chatgpt", text)} target="_blank" rel="noopener noreferrer">
-            <span className="pb-lg gpt">G</span> Open in ChatGPT
-          </a>
-          <a role="menuitem" className="pb-menu-item" href={openInUrl("claude", text)} target="_blank" rel="noopener noreferrer">
-            <span className="pb-lg cl">C</span> Open in Claude
-          </a>
-          <a role="menuitem" className="pb-menu-item" href={openInUrl("gemini", text)} target="_blank" rel="noopener noreferrer">
-            <span className="pb-lg gem">★</span> Open in Gemini
-          </a>
+          <ProviderOpenActions text={text} menu />
         </div>
       )}
     </div>

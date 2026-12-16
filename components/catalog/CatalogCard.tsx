@@ -20,7 +20,7 @@ export function CatalogCard({ item, impression, children, meta }: {
           <h2><Link href={item.href}>{item.title}</Link></h2>
           <div className="catalog-category">
             {item.category ? categoryLabel(item.category) : "Community"}
-            {item.popular && <span title="Popular" role="img" aria-label="Popular"><Icon name="star" size={13} /></span>}
+            {item.popular && <span title="Editor’s pick" role="img" aria-label="Editor’s pick"><Icon name="star" size={13} /></span>}
           </div>
         </div>
         {item.bookmark && <BookmarkButton compact target={item.bookmark} />}

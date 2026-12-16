@@ -111,7 +111,7 @@ export function BuildChoices() {
             const key = buildDraftKey(kind, "new-from-" + starter.slug);
             return (
               <div key={kind} className={`bo-row bo-${kind}`}>
-                <Link href={starterHref(kind)} aria-label={(titles[key] ? "Resume draft · " : "Edit a copy · ") + (titles[key] || starter.title)}>
+                <Link href={starterHref(kind)}>
                   <span className="bo-mark"><Icon name={starter.icon} size={16} /></span>
                   <strong>{titles[key] || starter.title}</strong>
                   <small>{formats[kind].label}</small>

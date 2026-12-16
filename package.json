@@ -9,6 +9,7 @@
     "start": "next start",
     "test": "vitest run",
     "test:watch": "vitest",
+    "catalog:verify": "tsx tools/verify-catalog.ts",
     "templates:parity": "tsx tools/verify-template-parity.ts",
     "mint": "tsx scripts/mint.ts"
   },

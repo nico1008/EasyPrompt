@@ -14,15 +14,13 @@ import { CreatorChip } from "@/components/CreatorChip";
 import { CustomizeModal } from "@/components/CustomizeModal";
 import { DetailActions } from "@/components/detail/DetailActions";
 import { DetailShell } from "@/components/detail/DetailShell";
-import {
-  ProviderOpenActions,
-  type ProviderOpenLinks,
-} from "@/components/detail/ProviderOpenActions";
+import { ProviderOpenActions } from "@/components/detail/ProviderOpenActions";
 import { copyText } from "@/lib/clipboard";
-import { openInUrl, segmentMarkdown } from "@/lib/buildPrompt";
+import { segmentMarkdown } from "@/lib/buildPrompt";
 import { trackUse, trackView } from "@/lib/metrics/track";
 import { displayTitle, getTemplate } from "@/data/templates";
 import type { ExamplePrompt } from "@/data/prompts";
+import { keepWorkflow } from "@/lib/workflows/links";
 import { WorkflowContextBar } from "@/components/WorkflowContextBar";
 import type { WorkflowReturnContext } from "@/lib/workflows/context";
 import { EcosystemLinks } from "@/components/EcosystemLinks";
@@ -63,25 +61,13 @@ export function PromptDetail({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
       flash("Prompt copied to clipboard");
+    } else {
+      flash("Copy failed. Select the Prompt text and copy it manually.");
     }
   }, [text, flash, target]);
 
   const source = prompt.sourceTemplateSlug ? getTemplate(prompt.sourceTemplateSlug) : undefined;
   const fileName = `${prompt.slug}.md`;
-  const providerLinks: ProviderOpenLinks = {
-    chatgpt: {
-      href: openInUrl("chatgpt", text),
-      onClick: () => trackUse(target, "open_chatgpt"),
-    },
-    claude: {
-      href: openInUrl("claude", text),
-      onClick: () => trackUse(target, "open_claude"),
-    },
-    gemini: {
-      href: openInUrl("gemini", text),
-      onClick: () => trackUse(target, "open_gemini"),
-    },
-  };
 
   return (
     <>
@@ -101,7 +87,7 @@ export function PromptDetail({
           <>
             {source && (
               <span className="pd-source">
-                Created from <Link href={`/templates/${source.slug}`}>{displayTitle(source)}</Link>
+                Created from <Link href={keepWorkflow(`/templates/${source.slug}`, workflowContext)}>{displayTitle(source)}</Link>
               </span>
             )}
             <UsesBadge target={target} />
@@ -115,7 +101,7 @@ export function PromptDetail({
             primary={
               <button className="btn btn-primary" onClick={() => void copy()}>
                 <Icon name={copied ? "check" : "copy"} size={15} />{" "}
-                {copied ? "Copied" : "Copy prompt"}
+                {copied ? "Copied" : "Copy Prompt"}
               </button>
             }
             secondary={
@@ -123,19 +109,21 @@ export function PromptDetail({
                 <Icon name="wrench" size={15} /> Customize
               </button>
             }
-            providers={<ProviderOpenActions links={providerLinks} />}
+            providers={<ProviderOpenActions text={text} metricTarget={target} />}
           />
         }
         footer={
           <EcosystemLinks
             links={ecosystemLinksForPrompt(prompt.slug)}
-            currentWorkflowSlug={workflowContext?.workflowSlug}
+            workflowContext={workflowContext}
           />
         }
       />
 
       <CustomizeModal
         prompt={prompt}
+        workflowContext={workflowContext}
+        onCopyFailed={() => flash("Copy failed. Select the Prompt text and copy it manually.")}
         open={modal}
         onClose={() => setModal(false)}
         onCopied={() => flash("Prompt copied to clipboard")}

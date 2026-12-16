@@ -9,10 +9,16 @@ import { CodeWell } from "@/components/CodeWell";
 import { Icon } from "@/components/Icon";
 import { SavePromptButton, type SaveSource } from "@/components/SavePromptButton";
 import { Toast } from "@/components/Toast";
+import { WorkflowContextBar } from "@/components/WorkflowContextBar";
+import type { WorkflowReturnContext } from "@/lib/workflows/context";
+import { keepWorkflow } from "@/lib/workflows/links";
+import { EcosystemLinks } from "@/components/EcosystemLinks";
+import type { Template } from "@/data/types";
+import type { EcosystemLink } from "@/data/ecosystem";
 import { ProviderOpenActions } from "@/components/detail/ProviderOpenActions";
 import type { BookmarkTarget } from "@/lib/bookmarks/schema";
 import { copyText } from "@/lib/clipboard";
-import { openInUrl, type Answers } from "@/lib/buildPrompt";
+import type { Answers } from "@/lib/buildPrompt";
 import {
   blankTemplateAnswers,
   suggestedTemplateAnswers,
@@ -176,6 +182,9 @@ type TemplateFillProps = {
   ownerEditHref?: string;
   mode?: "fill" | "test";
   onBackToBuild?: () => void;
+  workflowContext?: WorkflowReturnContext | null;
+  ecosystemLinks?: EcosystemLink[];
+  repeat?: Template["repeat"];
 };
 
 export function UnifiedTemplateFill(props: TemplateFillProps) {
@@ -194,13 +203,18 @@ function TemplateFillSession({
   ownerEditHref,
   mode = "fill",
   onBackToBuild,
+  workflowContext,
+  ecosystemLinks,
+  repeat,
 }: TemplateFillProps) {
   const router = useRouter();
+  const previewRef = useRef<HTMLElement>(null);
   const blank = useMemo(() => blankTemplateAnswers(definition.document), [definition.document]);
   const [answers, setAnswers] = useState<TemplateAnswers>(() => initialAnswers ?? blank);
   const [view, setView] = useState<"form" | "prompt">("form");
   const [restoreCandidate, setRestoreCandidate] = useState<RestoreCandidate | null>(null);
   const [restoreNotice, setRestoreNotice] = useState("");
+  const [previousInput, setPreviousInput] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState("");
   const [showErrors, setShowErrors] = useState(false);
@@ -278,8 +292,10 @@ function TemplateFillSession({
   }, [answers, definition, hydrated, useDrafts]);
 
   const patchAnswer = useCallback((id: string, value: string | boolean) => {
+    setCopied(false);
+    if (id === repeat?.clearField) setPreviousInput(null);
     setAnswers((current) => ({ ...current, [id]: value }));
-  }, []);
+  }, [repeat]);
 
   const revealValidation = useCallback(() => {
     setShowErrors(true);
@@ -324,6 +340,8 @@ function TemplateFillSession({
 
   const startFresh = useCallback(() => {
     setAnswers(blank);
+    setPreviousInput(null);
+    setCopied(false);
     setRestoreCandidate(null);
     setRestoreNotice("");
     setShowErrors(false);
@@ -343,6 +361,7 @@ function TemplateFillSession({
 
   const restore = useCallback(() => {
     if (!restoreCandidate) return;
+    setPreviousInput(null);
     const compatible = compatibleDraftAnswers(restoreCandidate.draft, definition);
     setAnswers({ ...blank, ...compatible.answers });
     setRestoreNotice(
@@ -364,8 +383,17 @@ function TemplateFillSession({
       setToast("This browser could not open the editor. Copy your Prompt to keep it.");
       return;
     }
-    router.push(`/build/prompt?templateDraft=${encodeURIComponent(provenance.template_key)}`);
-  }, [compiled.actions.can_save_prompt, compiled.text, definition.metadata.title, provenance, router]);
+    router.push(keepWorkflow(`/build/prompt?templateDraft=${encodeURIComponent(provenance.template_key)}`, workflowContext));
+  }, [compiled.actions.can_save_prompt, compiled.text, definition.metadata.title, provenance, router, workflowContext]);
+
+  const reviewPrompt = () => {
+    setView("prompt");
+    requestAnimationFrame(() => {
+      const preview = previewRef.current;
+      preview?.focus({ preventScroll: true });
+      preview?.scrollIntoView({ block: "start" });
+    });
+  };
 
   const requiredMissing = compiled.completion.missing_required_block_ids;
   const requiredCount = compiled.completion.required_count;
@@ -386,6 +414,7 @@ function TemplateFillSession({
         </div>
       </header>
 
+      {workflowContext && <WorkflowContextBar context={workflowContext} />}
       {restoreCandidate && (
         <aside className="ut-restore" aria-label="Saved answers available">
           <div>
@@ -417,8 +446,8 @@ function TemplateFillSession({
           </div>
 
           <div className="ut-progress">
-            <span>{requiredCount ? <><b>{requiredAnswered} of {requiredCount}</b> required questions answered</> : <b>Fill what matters</b>}</span>
-            <span>{interactive.length} item{interactive.length === 1 ? "" : "s"} to fill</span>
+            <span>{requiredCount ? <><b>{requiredAnswered} of {requiredCount}</b> required</> : <b>Fill what matters</b>}</span>
+            <span>{interactive.length - requiredCount} optional</span>
           </div>
 
           {showErrors && compiled.blocking_issues.length > 0 && (
@@ -459,6 +488,12 @@ function TemplateFillSession({
                       {group.description && <p>{group.description}</p>}
                     </header>
                   )}
+                  {repeat?.clearField === block.id && previousInput !== null && (
+                    <div className="ut-repeat-reset" role="status">
+                      <span>Format kept. Add fresh notes.</span>
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => patchAnswer(block.id, previousInput)}>Undo</button>
+                    </div>
+                  )}
                   {block.kind === "input" ? (
                     <InputControl
                       block={block}
@@ -491,7 +526,7 @@ function TemplateFillSession({
           )}
         </section>
 
-        <aside className="ut-prompt" aria-label="Generated Prompt">
+        <aside className="ut-prompt" ref={previewRef} tabIndex={-1} aria-label="Generated Prompt">
           <div className="ut-prompt-status">
             <span><span className={`ut-status-dot${compiled.is_actionable ? " is-ready" : ""}`} />{compiled.is_actionable ? "Prompt ready" : "Synced with form"}</span>
             <span>{compiled.text.length.toLocaleString()} characters</span>
@@ -506,11 +541,8 @@ function TemplateFillSession({
           <div className="ut-output-actions">
             <ProviderOpenActions
               disabled={!compiled.actions.can_open_provider}
-              links={{
-                chatgpt: { href: openInUrl("chatgpt", compiled.text), onClick: () => { void copyText(compiled.text); if (metricTarget) trackUse(metricTarget, "open_chatgpt"); } },
-                claude: { href: openInUrl("claude", compiled.text), onClick: () => { void copyText(compiled.text); if (metricTarget) trackUse(metricTarget, "open_claude"); } },
-                gemini: { href: openInUrl("gemini", compiled.text), onClick: () => { void copyText(compiled.text); if (metricTarget) trackUse(metricTarget, "open_gemini"); } },
-              }}
+              text={compiled.text}
+              metricTarget={metricTarget}
             />
             <button className="btn btn-primary" onClick={() => void copy()}>
               <Icon name={copied ? "check" : "copy"} size={15} /> {copied ? "Copied" : "Copy Prompt"}
@@ -534,17 +566,37 @@ function TemplateFillSession({
               variant="outline"
             />
           </div>
+          {repeat && compiled.actions.can_copy && (
+            <button type="button" className="btn btn-ghost ut-repeat" onClick={() => {
+              const value = answers[repeat.clearField];
+              if (typeof value !== "string") return;
+              setPreviousInput(value);
+              setAnswers(current => ({ ...current, [repeat.clearField]: "" }));
+              setView("form");
+              setCopied(false);
+              setToast("");
+              setShowErrors(false);
+              requestAnimationFrame(() => {
+                const input = document.getElementById(repeat.clearField);
+                input?.focus({ preventScroll: true });
+                input?.scrollIntoView({ block: "center" });
+              });
+            }}>
+              {repeat.label} <Icon name="arrow-right" size={15} />
+            </button>
+          )}
           {!compiled.actions.can_save_prompt && compiled.actions.save_disabled_reason && (
             <p className="ut-action-note">{compiled.actions.save_disabled_reason}</p>
           )}
         </aside>
       </div>
 
+      {ecosystemLinks && <EcosystemLinks links={ecosystemLinks} workflowContext={workflowContext} />}
       <div className="ut-mobile-action">
         {view === "form" ? (
-          <button className="btn btn-primary" onClick={() => setView("prompt")}>Review Prompt <Icon name="arrow-right" size={15} /></button>
+          <button className="btn btn-primary" onClick={reviewPrompt}>Review Prompt <Icon name="arrow-right" size={15} /></button>
         ) : (
-          <button className="btn btn-primary" onClick={() => void copy()}><Icon name="copy" size={15} /> Copy Prompt</button>
+          <button className="btn btn-primary" onClick={() => void copy()}><Icon name={copied ? "check" : "copy"} size={15} /> {copied ? "Copied" : "Copy Prompt"}</button>
         )}
       </div>
     </main>

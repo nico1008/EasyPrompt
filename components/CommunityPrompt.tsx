@@ -11,13 +11,13 @@ import { UsesBadge } from "@/components/UsesBadge";
 import { CreatorChip } from "@/components/CreatorChip";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { DetailActions } from "@/components/detail/DetailActions";
+import { keepWorkflow } from "@/lib/workflows/links";
+import type { WorkflowReturnContext } from "@/lib/workflows/context";
+import { WorkflowContextBar } from "@/components/WorkflowContextBar";
 import { DetailShell } from "@/components/detail/DetailShell";
-import {
-  ProviderOpenActions,
-  type ProviderOpenLinks,
-} from "@/components/detail/ProviderOpenActions";
+import { ProviderOpenActions } from "@/components/detail/ProviderOpenActions";
 import { copyText } from "@/lib/clipboard";
-import { openInUrl, segmentMarkdown } from "@/lib/buildPrompt";
+import { segmentMarkdown } from "@/lib/buildPrompt";
 import { trackUse, trackView } from "@/lib/metrics/track";
 import { displayTitle, getTemplate } from "@/data/templates";
 import type { CommunityAuthor } from "@/lib/community/map";
@@ -29,6 +29,7 @@ export function CommunityPrompt({
   sourceSlug,
   author,
   remixSlot,
+  workflowContext,
 }: {
   slug: string;
   name: string;
@@ -36,6 +37,7 @@ export function CommunityPrompt({
   sourceSlug: string | null;
   author: CommunityAuthor | null;
   remixSlot?: ReactNode;
+  workflowContext?: WorkflowReturnContext | null;
 }) {
   const [toast, setToast] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -60,31 +62,20 @@ export function CommunityPrompt({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
       flash("Prompt copied to clipboard");
+    } else {
+      flash("Copy failed. Select the Prompt text and copy it manually.");
     }
   }, [text, target, flash]);
 
   const source = sourceSlug ? getTemplate(sourceSlug) : undefined;
   const fileName = `${(name || "prompt").replace(/\s+/g, "-").toLowerCase()}.md`;
-  const providerLinks: ProviderOpenLinks = {
-    chatgpt: {
-      href: openInUrl("chatgpt", text),
-      onClick: () => trackUse(target, "open_chatgpt"),
-    },
-    claude: {
-      href: openInUrl("claude", text),
-      onClick: () => trackUse(target, "open_claude"),
-    },
-    gemini: {
-      href: openInUrl("gemini", text),
-      onClick: () => trackUse(target, "open_gemini"),
-    },
-  };
 
   return (
     <>
       <Toast show={Boolean(toast)} message={toast ?? ""} />
 
       <DetailShell
+        context={workflowContext ? <WorkflowContextBar context={workflowContext} /> : undefined}
         breadcrumbItems={[
           { href: "/prompts", label: "Prompts" },
           { label: name || "Untitled prompt" },
@@ -96,7 +87,7 @@ export function CommunityPrompt({
           <>
             {source && (
               <span className="pd-source">
-                Created from <Link href={`/templates/${source.slug}`}>{displayTitle(source)}</Link>
+                Created from <Link href={keepWorkflow(`/templates/${source.slug}`, workflowContext)}>{displayTitle(source)}</Link>
               </span>
             )}
             <UsesBadge target={target} />
@@ -114,7 +105,7 @@ export function CommunityPrompt({
               </button>
             }
             secondary={remixSlot}
-            providers={<ProviderOpenActions links={providerLinks} />}
+            providers={<ProviderOpenActions text={text} metricTarget={target} />}
           />
         }
       />

@@ -18,6 +18,7 @@ function send(kind: string, key: string, action: string, sid: string): void {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ kind, key, action, sid }),
+      referrerPolicy: "origin",
       keepalive: true,
     }).catch(() => {});
   } catch {

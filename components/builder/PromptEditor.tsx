@@ -18,15 +18,14 @@ import { useFormStatus } from "react-dom";
 import { Icon } from "@/components/Icon";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AuthGatedButton, currentAuthNext } from "@/components/AuthGatedButton";
+import { WorkflowContextBar } from "@/components/WorkflowContextBar";
+import type { WorkflowReturnContext } from "@/lib/workflows/context";
+import { keepWorkflow } from "@/lib/workflows/links";
 import { DetailActions } from "@/components/detail/DetailActions";
-import {
-  ProviderOpenActions,
-  type ProviderOpenLinks,
-} from "@/components/detail/ProviderOpenActions";
+import { ProviderOpenActions } from "@/components/detail/ProviderOpenActions";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { useSupabaseAccountState } from "@/lib/supabase/useUser";
 import { copyText } from "@/lib/clipboard";
-import { openInUrl } from "@/lib/buildPrompt";
 import { MarkdownEditorSurface } from "@/components/builder/MarkdownEditorSurface";
 import { BuilderTitleField } from "@/components/builder/BuilderTitleField";
 import { useLocalDraft, type DraftStatus } from "@/lib/drafts/useLocalDraft";
@@ -58,12 +57,14 @@ export function PromptEditor({
   initialName = "",
   initialBody = "",
   initialProvenance,
+  workflowContext,
   savedPromptId,
 }: {
   draftId?: string;
   initialName?: string;
   initialBody?: string;
   initialProvenance?: PromptTemplateProvenance;
+  workflowContext?: WorkflowReturnContext | null;
   savedPromptId?: string;
 }) {
   const editing = Boolean(savedPromptId);
@@ -138,11 +139,11 @@ export function PromptEditor({
     handledStateRef.current = state;
     if (!editing) clear();
     if (!editing && state.savedId) {
-      router.push(`/my/prompts/${state.savedId}`);
+      router.push(keepWorkflow(`/my/prompts/${state.savedId}`, workflowContext));
     } else {
       setSavedSnapshot(submittedSnapshotRef.current ?? currentSnapshotRef.current);
     }
-  }, [state, editing, clear, router]);
+  }, [state, editing, clear, router, workflowContext]);
 
   const tokens = Math.ceil(body.length / 4);
   const kb = (new TextEncoder().encode(body).length / 1024).toFixed(1);
@@ -154,11 +155,6 @@ export function PromptEditor({
   }, [body]);
 
   const fileName = `${(name || "untitled").replace(/\s+/g, "-").toLowerCase()}.md`;
-  const providerLinks: ProviderOpenLinks = {
-    chatgpt: { href: openInUrl("chatgpt", body) },
-    claude: { href: openInUrl("claude", body) },
-    gemini: { href: openInUrl("gemini", body) },
-  };
   const saveControl = account ? (
     <form
       action={formAction}
@@ -197,6 +193,7 @@ export function PromptEditor({
       <h1 className="sr-only">Prompt editor</h1>
 
       <div className="pe-wrap">
+        {workflowContext && <WorkflowContextBar context={workflowContext} />}
         <div className="pe-nav">
           <Breadcrumbs
             items={[
@@ -243,7 +240,7 @@ export function PromptEditor({
             </button>
           }
           secondary={saveControl}
-          providers={<ProviderOpenActions links={providerLinks} disabled={!hasBody} />}
+          providers={<ProviderOpenActions text={body} disabled={!hasBody} />}
         />
 
         {(draftStatus === "unavailable" || draftStatus === "too-big") && (

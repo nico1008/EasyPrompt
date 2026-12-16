@@ -191,26 +191,3 @@ export function buildPromptFromBlocks(doc: BlockDoc): BuiltPrompt {
     skipped: Math.max(0, total - answered),
   };
 }
-
-/* Deep-link a prompt into the major chat tools where the URL supports a prefill
-   query. Falls back to the bare tool URL when the encoded prompt would push the
-   URL past the safe cross-browser/server limit (~2000 chars) — long URLs fail
-   silently on some providers. The prompt is already on the clipboard by the
-   time these links render, so the bare URL is a safe landing. */
-const MAX_URL_LENGTH = 1900;
-
-export function openInUrl(tool: "chatgpt" | "claude" | "gemini", prompt: string): string {
-  const q = encodeURIComponent(prompt);
-  switch (tool) {
-    case "chatgpt": {
-      const url = `https://chatgpt.com/?q=${q}`;
-      return url.length <= MAX_URL_LENGTH ? url : "https://chatgpt.com/";
-    }
-    case "claude": {
-      const url = `https://claude.ai/new?q=${q}`;
-      return url.length <= MAX_URL_LENGTH ? url : "https://claude.ai/new";
-    }
-    case "gemini":
-      return "https://gemini.google.com/app";
-  }
-}

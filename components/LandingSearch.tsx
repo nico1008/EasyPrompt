@@ -84,9 +84,14 @@ export function LandingSearch({ entries }: { entries: CatalogEntry[] }) {
       <div id="home-results" ref={results} className="home-results" hidden={!open}>
         <p role="status">
           {matches.length
-            ? `${matches.length} ${matches.length === 1 ? "match" : "matches"} in the EasyPrompt collection`
-            : "No matches. Try a shorter search, like “email” or “meal plan”."}
+            ? `${matches.length} ${matches.length === 1 ? "match" : "matches"} in the curated collection`
+            : "No curated matches. Try a shorter search or start your own Prompt."}
         </p>
+        {open && !matches.length && (
+          <Link href="/build/prompt" prefetch={false}>
+            <Icon name="plus" size={18} /> Write a Prompt
+          </Link>
+        )}
         {open && matches.map((entry) => (
           <Link key={entry.href} href={entry.href} prefetch={false}>
             <Icon name={entry.icon} size={18} />

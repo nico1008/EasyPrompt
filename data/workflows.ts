@@ -144,12 +144,23 @@ Return:
         title: "Refresh your profile summary",
         duration: "8 min active prompt time",
         explanation:
-          "Turn the same evidence into a first-person summary that supports the application.",
+          "Paste your evidence map from step 1 below the instructions in your AI chat. Check each claim against your own experience.",
         linkedItems: [
           {
             type: "prompt",
             slug: "linkedin-about",
-            note: "Use when the application depends on your public profile.",
+            note: "Example for tone only. The sample designer’s experience is fictional.",
+          },
+        ],
+        inlinePrompts: [
+          {
+            id: "profile-from-evidence",
+            title: "Profile from my evidence",
+            body: `Write a first-person LinkedIn About section in three short paragraphs and two distinct headline options.
+
+Use only facts in my evidence map. Do not copy the job requirements as achievements. Ask for the map if it is missing, and flag unsupported claims separately. Keep the profile useful for related roles.
+
+My evidence map:`,
           },
         ],
         deliverables: ["Updated About section", "Two headline options"],
@@ -408,7 +419,7 @@ Return:
     slug: "website-ux-improvement",
     category: "work",
     title: "Website UX improvement pass",
-    blurb: "Find the highest-impact UX issues, turn defects into clear reports, and prepare focused fixes.",
+    blurb: "Review your website for usability problems, prioritize fixes and plan focused improvements.",
     overview:
       "Use this as a quick AI-assisted UX pass for a site that already exists and needs sharper decisions.",
     prerequisites: [
