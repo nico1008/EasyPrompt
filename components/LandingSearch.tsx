@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/Icon";
+import { skillEntry } from "@/lib/skills/discovery";
 import { searchCatalog, type CatalogEntry } from "@/lib/browse/search";
 
 export function LandingSearch({ entries }: { entries: CatalogEntry[] }) {
@@ -10,9 +11,27 @@ export function LandingSearch({ entries }: { entries: CatalogEntry[] }) {
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
-  const matches = query.trim() ? searchCatalog(entries, query) : entries;
+  const [skills, setSkills] = useState<CatalogEntry[]>([]);
+  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const catalog = [...entries, ...skills];
+  const matches = query.trim() ? searchCatalog(catalog, query) : catalog;
+
+  async function loadSkills() {
+    if (status === "ready" || status === "loading") return;
+    setStatus("loading");
+    try {
+      const response = await fetch("/api/skills", { cache: "no-store" });
+      if (!response.ok) throw new Error("Skill index unavailable");
+      const keys: string[] = await response.json();
+      setSkills(keys.map(skillEntry));
+      setStatus("ready");
+    } catch {
+      setStatus("error");
+    }
+  }
 
   function showResults(index: number) {
+    void loadSkills();
     setOpen(true);
     requestAnimationFrame(() => {
       const link = results.current?.querySelectorAll("a")[index];
@@ -55,7 +74,8 @@ export function LandingSearch({ entries }: { entries: CatalogEntry[] }) {
         <input
           ref={input}
           name="q"
-          aria-label="Search Templates, Prompts, and Workflows"
+          aria-label="Search Templates, Prompts, Workflows and Skills"
+          onFocus={loadSkills}
           placeholder="Search by task or topic"
           autoComplete="off"
           maxLength={120}
@@ -85,9 +105,10 @@ export function LandingSearch({ entries }: { entries: CatalogEntry[] }) {
         <p role="status">
           {matches.length
             ? `${matches.length} ${matches.length === 1 ? "match" : "matches"} in the curated collection`
-            : "No curated matches. Try a shorter search or start your own Prompt."}
+            : status === "loading" ? "Searching Skills…" : "No matches. Try a shorter search."}
+          {status === "error" && " Skill search is temporarily unavailable."}
         </p>
-        {open && !matches.length && (
+        {open && !matches.length && status !== "loading" && (
           <Link href="/build/prompt" prefetch={false}>
             <Icon name="plus" size={18} /> Write a Prompt
           </Link>

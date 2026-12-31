@@ -13,7 +13,7 @@ export function Footer() {
             <BrandIcon /> EasyPrompt
           </Link>
           <p>
-            Find and customize AI prompts for everyday tasks.
+            Browse AI prompts, workflows and agent skills.
           </p>
         </div>
 
@@ -30,8 +30,8 @@ export function Footer() {
           <h4>Product</h4>
           <Link href="/templates">Templates</Link>
           <Link href="/prompts">Prompts</Link>
-          <Link href="/skills">Skills</Link>
           <Link href="/workflows">Workflows</Link>
+          <Link href="/skills">Skills</Link>
           <Link href="/build">Build</Link>
           <Link href="/how-it-works">How it works</Link>
           <Link href="/pricing">Pricing &amp; support</Link>

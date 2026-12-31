@@ -1,7 +1,7 @@
 import type { IconName } from "@/components/iconNames";
 
 export type CatalogEntry = {
-  type: "Template" | "Prompt" | "Workflow";
+  type: "Template" | "Prompt" | "Workflow" | "Skill";
   title: string;
   href: string;
   icon: IconName;

@@ -102,6 +102,7 @@ const NAV_GROUPS: ReadonlyArray<{
         activeRoute: "/build/prompt",
       },
       { href: "/build/workflow", label: "Workflow editor", description: "Build a guided playbook", icon: "book", tone: "workflow", activeRoute: "/build/workflow" },
+      { href: "/build/skill", label: "Import Skill", description: "Add an existing Skill from GitHub", icon: "wrench", tone: "skill", activeRoute: "/build/skill" },
     ],
   },
 ];

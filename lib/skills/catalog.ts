@@ -1,6 +1,6 @@
 import { parse } from "yaml";
 import { z } from "zod";
-import { skillSource, skillTitle, type Skill } from "./source";
+import { skillTitle, type Skill } from "./source";
 
 const manifest = z.object({
   plugins: z.array(z.object({ skills: z.array(z.string()).optional() })),

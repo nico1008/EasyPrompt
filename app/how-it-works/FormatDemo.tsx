@@ -16,6 +16,7 @@ const options = [
   { type: "template", description: "Fill in a few details for a task you repeat." },
   { type: "prompt", description: "Copy finished instructions and use them right away." },
   { type: "workflow", description: "Follow a sequence of steps for a larger project." },
+  { type: "skill", description: "Give your agent reusable instructions from GitHub." },
 ] as const;
 
 export function FormatDemo({ template, prompt, workflow }: {
@@ -28,7 +29,7 @@ export function FormatDemo({ template, prompt, workflow }: {
   const [step, setStep] = useState(0);
   const compiled = compileTemplate(template, { component });
   const label = objectMeta(type).label;
-  const example = type === "template" ? template.metadata : type === "prompt" ? prompt : workflow;
+  const example = type === "template" ? template.metadata : type === "prompt" ? prompt : type === "skill" ? { title: "Frontend Design", slug: "frontend-design" } : workflow;
 
   return (
     <section className="guide-demo" aria-labelledby="format-title">
@@ -83,6 +84,13 @@ export function FormatDemo({ template, prompt, workflow }: {
                 {step === index && <p>{item.explanation}</p>}
               </div>
             ))}
+          </div>
+        )}
+        {type === "skill" && (
+          <div className="guide-skill">
+            <img src="/art/skills.png" width="480" height="180" alt="" />
+            <p>Open Anthropic’s Frontend Design Skill and review its SKILL.md file. Add it to My Library to revisit the latest instructions, or copy the link for a teammate.</p>
+            <Link href="/build/skill">Import your own Skill →</Link>
           </div>
         )}
         <div className="guide-links">

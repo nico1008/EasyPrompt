@@ -14,9 +14,9 @@ import { buildLibrary } from "@/lib/library/list";
 import { objectMeta } from "@/lib/library/objectMeta";
 
 export const metadata: Metadata = {
-  title: "Build a Template, Prompt, or Workflow",
+  title: "Build or import",
   description:
-    "Create a reusable Template, write a Prompt, or organize a Workflow.",
+    "Create a reusable Template, write a Prompt, organize a Workflow, or import a Skill from GitHub.",
 };
 
 export default async function BuildOverviewPage() {

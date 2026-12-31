@@ -77,8 +77,8 @@ export function BuildChoices() {
   return (
     <>
       <header className="bo-head">
-        <h1>What do you want to build?</h1>
-        <p>Choose a format or edit an example. {unavailable ? "Browser storage is unavailable." : "Drafts stay in this browser."}</p>
+        <h1>Build or import</h1>
+        <p>Start from scratch, edit an example or import a Skill. {unavailable ? "Browser storage is unavailable." : "Drafts stay in this browser."}</p>
       </header>
       <div className="bo-choices">
         {buildKinds.map(kind => {
@@ -102,6 +102,17 @@ export function BuildChoices() {
             </article>
           );
         })}
+        <article className="bo-choice bo-skill">
+          <Link href="/build/skill">
+            <picture>
+              <source media="(max-width: 800px)" srcSet="/art/build-skill-compact.png" width="224" height="132" />
+              <img src="/art/build-skill.png" width="640" height="264" alt="" />
+            </picture>
+            <h2>Skill</h2>
+            <p>Link an existing Skill from GitHub and keep up with changes at the source.</p>
+            <span className="bo-go">Import Skill <Icon name="arrow-right" size={15} /></span>
+          </Link>
+        </article>
       </div>
       <section className="bo-examples">
         <h2>Start from an example</h2>

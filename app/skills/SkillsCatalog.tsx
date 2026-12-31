@@ -1,67 +1,111 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { BookmarkButton } from "@/components/BookmarkButton";
-import { skillFromLink, type Skill } from "@/lib/skills/source";
+import { useCatalogUrlState } from "@/lib/browse/useCatalogUrlState";
+import { skillGroups, skillGroup, skillEntry } from "@/lib/skills/discovery";
+import type { Skill } from "@/lib/skills/source";
 import { ShareSkill } from "./ShareSkill";
 
+const groups = ["All", ...skillGroups];
+const defaults = { q: "", category: "All" };
+
 export function SkillsCatalog({ skills, partial }: { skills: Skill[]; partial: boolean }) {
-  const [query, setQuery] = useState("");
-  const [adding, setAdding] = useState(false);
-  const [url, setUrl] = useState("");
-  const source = skillFromLink(url);
-  const terms = query.trim().toLowerCase().split(/\s+/);
-  const matches = skills.filter(skill => {
-    const text = [skill.title, skill.key, skill.description].join(" ").toLowerCase();
+  const [values, setValues] = useState(defaults);
+  const [ready, setReady] = useState(false);
+  const [shortcut, setShortcut] = useState("Ctrl K");
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    function restore() {
+      const params = new URLSearchParams(location.search);
+      const category = params.get("category");
+      setValues({
+        q: (params.get("q") ?? "").slice(0, 120),
+        category: category && groups.includes(category) ? category : "All",
+      });
+    }
+    function focusSearch(event: KeyboardEvent) {
+      if (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        input.current?.focus();
+      }
+    }
+    if (/Mac/.test(navigator.platform)) setShortcut("⌘ K");
+    restore();
+    setReady(true);
+    window.addEventListener("keydown", focusSearch);
+    window.addEventListener("popstate", restore);
+    return () => {
+      window.removeEventListener("keydown", focusSearch);
+      window.removeEventListener("popstate", restore);
+    };
+  }, []);
+  useCatalogUrlState({ ready, values, defaults });
+  const { q, category } = values;
+  const terms = q.trim().toLowerCase().split(/\s+/);
+  const results = skills.filter(skill => {
+    const text = [skill.title, skillEntry(skill.key).keywords, skill.description].join(" ").toLowerCase();
     return terms.every(term => text.includes(term));
   });
-
+  const inGroup = (name: string) => results.filter(skill => name === "All" || skillGroup(skill.key) === name);
+  const matches = inGroup(category);
+  function clear() {
+    setValues(defaults);
+    input.current?.focus();
+  }
   return (
-    <>
-      <div className="skills-tools">
-        <label>
-          <Icon name="search" size={19} />
-          <input type="search" placeholder="Search Skills by task or name" aria-label="Search Skills"
-            value={query} onChange={e => setQuery(e.target.value)} maxLength={120} />
-        </label>
-        <button className="btn btn-primary" type="button" aria-expanded={adding}
-          aria-controls="skill-import" onClick={() => setAdding(!adding)}>
-          <Icon name={adding ? "x" : "plus"} size={17} />{adding ? "Close" : "Add from GitHub"}
-        </button>
-      </div>
-      <section id="skill-import" hidden={!adding} className="skill-panel">
-        <label htmlFor="github-link">Public GitHub folder or SKILL.md link</label>
-        <div>
-          <input className="input" id="github-link" type="url" placeholder="https://github.com/…"
-            value={url} maxLength={512} onChange={e => setUrl(e.target.value)} />
-          {source && <Link prefetch={false} className="btn btn-primary" href={source.href}>Preview Skill <Icon name="arrow-right" size={16} /></Link>}
+    <div className="catalog-width catalog-body">
+      <div className="catalog-toolbar">
+        <div className="catalog-search" role="search">
+          <Icon name="search" size={20} />
+          <input ref={input} placeholder="Search Skills by task or name…" aria-label="Search Skills"
+            value={q} onChange={e => setValues({ ...values, q: e.target.value })} maxLength={120}
+            onKeyDown={e => { if (e.key === "Escape") clear(); }} />
+          {q ? <button aria-label="Clear search" onClick={() => {
+            setValues({ ...values, q: "" }); input.current?.focus();
+          }}><Icon name="x" size={18} /></button> : <kbd>{shortcut}</kbd>}
         </div>
-        <p role="status">{source ? source.repository : url.trim() ? "Use a GitHub folder link or a link ending in /SKILL.md." :
-          "Review the source before adding it to Favorites. EasyPrompt keeps only the link."}</p>
-      </section>
-      <div className="skills-origin">
-        <h2>Anthropic <span aria-live="polite">{matches.length}</span></h2>
-        <a href="https://github.com/anthropics/skills" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+        <Link className="btn btn-primary" href="/build/skill"><Icon name="plus" size={17} /> Import Skill</Link>
       </div>
-      {partial && <p role="status">Some Skills couldn’t load from GitHub. <a href="/skills">Try again</a></p>}
-      {!matches.length && skills.length > 0 && <p>No matching Skills. <button className="btn btn-ghost btn-sm" onClick={() => setQuery("")}>Clear search</button></p>}
-      <div className="skills-grid">
+      <div className="catalog-categories" role="group" aria-label="Category">
+        {groups.filter(name => name === "All" || name === category || skills.some(skill => skillGroup(skill.key) === name)).map(name =>
+          <button key={name} aria-pressed={category === name} onClick={() => setValues({ ...values, category: name })}>
+            {name}<span>{inGroup(name).length}</span>
+          </button>)}
+      </div>
+      <div className="skills-origin">
+        <h2><img src="/brand/providers/claude.webp" alt="" width="23" height="23" /> Anthropic</h2>
+        <span role="status">{matches.length} {matches.length === 1 ? "Skill" : "Skills"}</span>
+        {q || category !== "All" ? <button onClick={clear}>Clear filters <Icon name="x" size={14} /></button> :
+          <a href="https://github.com/anthropics/skills" target="_blank" rel="noopener noreferrer">GitHub <Icon name="external" size={16} /></a>}
+      </div>
+      {partial && <div className="catalog-empty" role="alert">Some Skills couldn’t load from GitHub. <a href="/skills">Try again</a></div>}
+      {!matches.length && skills.length > 0 && <div className="catalog-empty">
+        <Icon name="search" size={26} /><h2>No matching Skills</h2><button onClick={clear}>Show all Skills</button>
+      </div>}
+      <div className="catalog-grid">
         {matches.map(skill => {
-          const href = "/skills/" + skill.key;
+          const entry = skillEntry(skill.key);
           return (
-            <article key={skill.key}>
-              <h3><Link href={href} prefetch={false}>{skill.title} <Icon name="arrow-right" size={18} /></Link></h3>
-              <p>{skill.description}</p>
-              <div className="skill-actions">
-                <BookmarkButton target={{ kind: "skill", key: skill.key }} />
-                <ShareSkill href={href} />
+            <article key={skill.key} className="skill-folder">
+              <div className="skill-tab"><Icon name={entry.icon} size={15} />{skillGroup(skill.key)}</div>
+              <div className="skill-paper">
+                <div className="skill-heading">
+                  <h3><Link href={entry.href} prefetch={false}>{skill.title}</Link></h3>
+                  <BookmarkButton compact target={{ kind: "skill", key: skill.key }} />
+                </div>
+                <p>{skill.description}</p>
+                <div className="skill-bottom">
+                  <span>Open Skill <Icon name="arrow-right" size={15} /></span>
+                  <ShareSkill href={entry.href} />
+                </div>
               </div>
             </article>
           );
         })}
       </div>
-    </>
+    </div>
   );
 }

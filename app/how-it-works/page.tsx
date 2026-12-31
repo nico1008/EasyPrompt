@@ -11,7 +11,7 @@ import "./guide.css";
 
 export const metadata: Metadata = {
   title: "How it works",
-  description: "Try a Template, copy a ready-to-use Prompt and explore a Workflow. Bring the instructions to your AI tool for free.",
+  description: "Try a Template, copy a ready-to-use Prompt, explore a Workflow or import a Skill. Bring the instructions to your AI tool for free.",
   alternates: { canonical: "/how-it-works" },
 };
 
@@ -71,7 +71,7 @@ export default function HowItWorksPage() {
       </section>
 
       <div className="guide-free">
-        <span>All three formats are free to use.</span>
+        <span>All four formats are free to use.</span>
         <Link href="/pricing">Pricing &amp; optional support <Icon name="arrow-right" size={14} /></Link>
       </div>
     </main>

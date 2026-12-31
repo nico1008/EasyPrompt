@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./auth.css";
 
 const panels = {
-  login: ["Pick up where you left off", "Your Templates, Prompts and Workflows are together in My Library."],
+  login: ["Pick up where you left off", "Your Templates, Prompts, Workflows and Skills are together in My Library."],
   signup: ["Your own library", "Keep your work private, organize projects and share when you’re ready."],
   forgot: ["Reset by email", "Use the email address you signed up with. The link will let you choose a new password."],
   reset: ["A fresh start", "Use a unique password you can keep in your password manager."],

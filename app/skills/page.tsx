@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import "@/app/templates/picker.css";
+import "./skills.css";
 import { readCatalog } from "@/lib/skills/repo";
 import { SkillsCatalog } from "./SkillsCatalog";
-import "./skills.css";
 
 export const metadata: Metadata = {
   title: "Agent Skills",
@@ -12,10 +13,18 @@ export const metadata: Metadata = {
 export default async function SkillsPage() {
   const catalog = await readCatalog();
   return (
-    <main className="skills-page">
-      <header>
-        <h1>Agent Skills</h1>
-        <p>Give your AI agent instructions for a specific task. Explore Anthropic’s collection or add a Skill from GitHub.</p>
+    <main className="picker-page skills-page" data-kind="Skills">
+      <header className="catalog-banner">
+        <div className="catalog-width">
+          <div>
+            <h1>Skills</h1>
+            <p>Give your AI agent a set of instructions it can reuse. Browse Anthropic’s Skills or import your own from GitHub.</p>
+          </div>
+          <picture className="catalog-diagram">
+            <source media="(max-width: 760px)" srcSet="/art/skills-compact.png" />
+            <img src="/art/skills.png" width="960" height="360" alt="" fetchPriority="high" />
+          </picture>
+        </div>
       </header>
       <SkillsCatalog skills={catalog?.skills ?? []} partial={catalog?.partial ?? true} />
     </main>

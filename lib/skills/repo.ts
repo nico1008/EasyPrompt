@@ -39,8 +39,7 @@ export async function readSkill(key: string, signal = AbortSignal.timeout(4500))
   return typeof markdown === "string" ? parseSkill(key, markdown) : markdown;
 }
 
-export async function readCatalog() {
-  const signal = AbortSignal.timeout(5500);
+export async function readCatalogKeys(signal: AbortSignal) {
   const manifest = await readHeader(
     `https://raw.githubusercontent.com/${ANTHROPIC}/main/.claude-plugin/marketplace.json`,
     65536, signal
@@ -54,6 +53,13 @@ export async function readCatalog() {
     return null;
   }
   if (!keys.length || keys.length > 100) return null;
+  return keys;
+}
+
+export async function readCatalog() {
+  const signal = AbortSignal.timeout(5500);
+  const keys = await readCatalogKeys(signal);
+  if (!keys) return null;
   const skills = [];
   for (let start = 0; start < keys.length && !signal.aborted; start += 8) {
     const batch = await Promise.all(keys.slice(start, start + 8).map(key => readSkill(key, signal)));

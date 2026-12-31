@@ -19,6 +19,7 @@ function raster(width, height, drawing, scale = 2) {
 const indigo = ["#4445de", "#adaeff", "#eceeff", "#2c2d97"];
 const teal = ["#047a63", "#6ad5b6", "#d9faf0", "#133c3b"];
 const blue = ["#245ea9", "#92bcf6", "#e7f2ff", "#163968"];
+const copper = ["#bd4b1c", "#ffad72", "#ffebd6", "#873113"];
 const white = "#ffffff";
 const ink = "#161d31";
 const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
@@ -112,6 +113,28 @@ async function banner(name, [tone], drawing) {
 await banner("templates", indigo, layers());
 await banner("prompts", teal, terminal());
 await banner("workflows", blue, flow());
+
+// A pluggable module with a puzzle piece on the lid and two rows of pins.
+function skillModule() {
+  const [tone, edge, soft] = copper;
+  const socket = plate(copper, 100, 12, soft, box(-42,-42,84,84,5,white,tone,1.5));
+  const contacts = range(8, i => {
+    const d = 18 + i * 9;
+    return path(`M${d} ${51-d/2}v10l12 6m${-2*d-12} -16v10l-12 6`, tone, 3);
+  });
+  const puzzle = path("M-32-32h22c-8-25 28-25 20 0h22v22c25-8 25 28 0 20v22H10c8-25-28-25-20 0h-22V10c25 8 25-28 0-20Z", white, 2, white);
+  return place(0, 14, socket + contacts) +
+    path("M-79-26v40M79-26v40M0 14v40", tone, 1.5, "none", "3 4") +
+    place(0, -17, plate(copper, 80, 15, edge)) +
+    place(0, -30, plate(copper, 80, 12, tone, puzzle));
+}
+await banner("skills", copper,
+  place(-125, -19, plate(copper, 35, 15, white, terminalSign(copper[0]))) +
+  place(128, 19, plate(copper, 33, 16, copper[2], path("M-22 0H22M0-22V22", copper[0], 7))) +
+  skillModule());
+await raster(160,160,place(80,78,skillModule(),.78)).toFile(directory+"/skill-mark.png");
+await workbench("skill", copper, place(0,0,skillModule(),.73) +
+  place(78,-22,plate(copper,30,20,white,path("M0-26V19M-18 2 0 20 18 2", copper[0], 8))));
 
 // The centre of the board is clear for live search. Only the outer rails carry hardware.
 function moduleStack(x, y, scale, symbol, palette = indigo) {

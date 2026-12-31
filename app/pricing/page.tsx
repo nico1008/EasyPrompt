@@ -15,7 +15,7 @@ const features = [
   ["list", "Fill in Templates", "Turn your answers into a Prompt."],
   ["code", "Copy ready-made Prompts", "Use them as written or customize the text."],
   ["book", "Follow Workflows", "Break a larger project into manageable steps."],
-  ["layers", "Build your own", "Use all three editors without a subscription."],
+  ["layers", "Build or import", "Use all three editors or import a Skill from GitHub."],
 ] as const;
 
 export default function PricingPage() {

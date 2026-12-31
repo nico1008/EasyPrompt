@@ -15,6 +15,10 @@
   border: 1px solid var(--line-2); transition: border-color .16s, box-shadow .16s;
 }
 .guide-page .guide-options .obj-prompt { --tone: var(--prompt-accent); --paper: #161d31; }
+.guide-page .guide-options .obj-skill { --tone: var(--skill-accent); --paper: var(--skill-soft); }
+.guide-page .guide-skill img { width: 100%; height: auto; max-height: 150px; object-fit: contain; background: var(--skill-soft); border-radius: 14px; }
+.guide-page .guide-skill p { color: var(--fg-2); margin: 14px 0; line-height: 1.55; }
+.guide-page .guide-skill a { color: var(--skill-accent); font-weight: 600; }
 .guide-page .guide-options .obj-workflow { --tone: var(--workflow-accent); --paper: var(--workflow-soft); }
 .guide-page .guide-options button:hover { border-color: var(--tone); }
 .guide-page .guide-options button[aria-pressed=true] { border-color: var(--tone); box-shadow: 0 0 0 3px color-mix(in srgb,var(--tone) 9%,transparent); }
@@ -65,7 +69,7 @@
 @media (max-width: 865px) {
   .guide-page { max-width: min(690px,100% - 32px); }
   .guide-page .guide-demo { grid-template-columns: minmax(0,1fr); gap: 16px; }
-  .guide-page .guide-options { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .guide-page .guide-options { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .guide-page .guide-options button { display: flex; justify-content: center; gap: 7px; padding: 10px 0; }
   .guide-page .guide-options button > i, .guide-page .guide-options small { display: none; }
   .guide-page .guide-mobile-description { display: block; margin-top: 14px; }
@@ -80,7 +84,7 @@
   .guide-page .guide-intro picture { position: absolute; width: min(41%,192px); right: -8px; top: 0; }
   .guide-page .guide-intro p { font-size: 15px; }
   .guide-page h2 { font-size: 20px; }
-  .guide-page .guide-options { gap: 7px; margin-top: 12px; }
+  .guide-page .guide-options { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin-top: 12px; }
   .guide-page .guide-options button { flex-direction: column; padding: 9px 0; }
   .guide-page .guide-options button > span { width: 27px; height: 27px; align-self: center; }
   .guide-page .guide-options strong { font-size: 13px; }

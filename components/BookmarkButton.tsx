@@ -109,11 +109,16 @@ export function BookmarkButton({
 
   if (!isSupabaseConfigured()) return null;
 
-  const label = on ? "Remove from favorites" : "Add to favorites";
+  const label = target.kind === "skill"
+    ? (on ? "Remove from My Library" : "Add to My Library")
+    : (on ? "Remove from favorites" : "Add to favorites");
   const objectLabel = target.kind === "skill" ? "Skill" : target.kind === "catalog_workflow" || target.kind === "user_workflow"
     ? "Workflow"
     : target.kind === "example_prompt" || target.kind === "user_prompt" ? "Prompt" : "Template";
-  const authCopy = {
+  const authCopy = target.kind === "skill" ? {
+    title: "Add this Skill to My Library",
+    body: "Log in or create an account to keep the GitHub link in Favorites and access it on any device.",
+  } : {
     title: `Favorite this ${objectLabel}`,
     body: `Create an account to add this ${objectLabel} to Favorites in My Library.`,
   };
@@ -144,7 +149,7 @@ export function BookmarkButton({
           size={16}
           className={`${on ? "bookmark-on" : ""}${pop ? " bookmark-pop" : ""}`.trim() || undefined}
         />
-        {!compact && (target.kind === "skill" ? (on ? "In Favorites" : "Add to Favorites") : (on ? "Favorited" : "Favorite"))}
+        {!compact && (target.kind === "skill" ? (on ? "In My Library" : "Add to My Library") : (on ? "Favorited" : "Favorite"))}
       </button>
       <AuthPromptDialog
         open={authPromptOpen}

@@ -13,7 +13,8 @@
 .build-overview .bo-template { --tone: #4848db; --wash: #f2f2ff; }
 .build-overview .bo-prompt { --tone: var(--prompt-accent); --wash: #eafaf5; }
 .build-overview .bo-workflow { --tone: var(--workflow-accent); --wash: #eef6ff; }
-.build-overview .bo-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.build-overview .bo-skill { --tone: var(--skill-accent); --wash: var(--skill-soft); }
+.build-overview .bo-choices { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
 .build-overview :is(.bo-choice, .bo-list) {
   background: var(--bg-1);
   border: 1px solid var(--line-2);
@@ -76,6 +77,9 @@
 .build-overview .bo-signin { display: flex; gap: 9px; color: var(--fg-2); margin: 20px 2px; font: 400 13px/1.5 var(--font-sans); }
 .build-overview .bo-signin .ui-icon { margin-top: 2px; }
 .build-overview :is(.bo-viewall,.bo-signin a) { font: 600 13px var(--font-sans); color: #4848db; }
+@media (min-width: 801px) and (max-width: 985px) {
+  .build-overview .bo-choices { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 @media (max-width: 800px) {
   .build-overview .bo-wrap { padding: 26px 16px 48px; }
   .build-overview .bo-head p { font-size: 14px; margin: 10px 0 18px; }

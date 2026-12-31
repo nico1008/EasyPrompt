@@ -8,7 +8,8 @@ import "./landing.css";
 const formats = [
   { title: "Templates", href: "/templates", description: "Fill in a few details to create a custom prompt." },
   { title: "Prompts", href: "/prompts", description: "Copy a ready-to-use prompt into your AI tool." },
-  { title: "Workflows", href: "/workflows", description: "Tackle a bigger task with step-by-step guidance." },
+  { title: "Workflows", href: "/workflows", description: "Follow a step-by-step plan for a bigger task." },
+  { title: "Skills", href: "/skills", description: "Add instructions your AI agent can reuse." },
 ];
 
 export default function LandingPage() {
@@ -26,7 +27,7 @@ export default function LandingPage() {
         />
         <div className="home-intro">
           <h1 id="home-title">Your AI <span>prompt library</span></h1>
-          <p>Copy a Prompt, fill in a Template, or follow a Workflow.</p>
+          <p>Explore Prompts, Templates, Workflows and agent Skills.</p>
           <LandingSearch entries={landingCatalog} />
           <div className="home-providers">
             <span>Works with</span>
@@ -54,12 +55,6 @@ export default function LandingPage() {
           ))}
         </nav>
 
-        <Link href="/skills" className="home-skills">
-          <Icon name="wrench" size={20} />
-          <span>Explore Anthropic’s Skills for Claude</span>
-          <Icon name="arrow-right" size={18} />
-        </Link>
-
         <section className="home-featured" aria-labelledby="home-featured-title">
           <h2 id="home-featured-title">Featured picks</h2>
           <div className="home-picks">
@@ -77,10 +72,10 @@ export default function LandingPage() {
         <section className="home-create">
           <div>
             <h2>Have your own idea?</h2>
-            <p>Write a Prompt or turn a task you repeat into a reusable Template.</p>
+            <p>Create a Prompt, Template or Workflow, or import a Skill from GitHub.</p>
           </div>
           <Link href="/build" className="btn btn-ghost">
-            <Icon name="plus" size={17} /> Build your own
+            <Icon name="plus" size={17} /> Open Build
           </Link>
         </section>
       </div>

@@ -405,6 +405,11 @@ export function LibraryBrowser({ items, workspaces, memberships }: {
           <h2>{scope ? scope.name : type === "all" ? "All items" : selectedFilter.label}
             <small role="status">{visible.length} {visible.length === 1 ? "item" : "items"}</small>
           </h2>
+          {!scope && type === "skill" && (
+            <Link className="btn btn-ghost btn-sm" href="/build/skill">
+              <Icon name="plus" size={14} /> Import Skill
+            </Link>
+          )}
           {scope && (
             <div className="library-results-actions">
               <button type="button" className="library-add-items" onClick={addItems}>

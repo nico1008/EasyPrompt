@@ -82,7 +82,7 @@ export default function PrivacyPage() {
             </li>
             <li>
               <strong>Your library</strong> includes Templates, Prompts,
-              Workflows and Favorites you keep in your account. Other people
+              Workflows and Favorites you keep in your account. For Skills, we keep a reference to a public GitHub folder and retrieve its description from GitHub when you open it. Other people
               can view content you make public, including any personal details
               you include. You can make it private again or delete it. This
               cannot remove copies other people have already made.
