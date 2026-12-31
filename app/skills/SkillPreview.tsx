@@ -3,8 +3,7 @@ import { Icon } from "@/components/Icon";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { readSkill } from "@/lib/skills/repo";
-import { ANTHROPIC, type skillSource } from "@/lib/skills/source";
-import { popularSkill } from "@/lib/skills/popular";
+import type { skillSource } from "@/lib/skills/source";
 import { skillGroup } from "@/lib/skills/discovery";
 import { ShareSkill } from "./ShareSkill";
 
@@ -13,8 +12,6 @@ export async function SkillPreview({ source, importing = false }: {
   importing?: boolean;
 }) {
   const skill = await readSkill(source.key);
-  const officialRepo = source.repository === ANTHROPIC;
-  const listing = popularSkill(source.key);
   const Title = importing ? "h2" : "h1";
   if (!skill) return (
     <section className="skill-missing" role="alert">
@@ -29,8 +26,7 @@ export async function SkillPreview({ source, importing = false }: {
     <article className="skill-preview">
       <header>
         <div className="skill-byline">
-          <Icon name="folder" size={17} />{officialRepo ? "Anthropic" : listing?.publisher ?? source.repository}
-          {(listing || !source.key.includes("/")) && <span> / {skillGroup(source.key)}</span>}
+          <Icon name="folder" size={17} />{skillGroup(source.key)}
         </div>
         <Title>{skill.title}</Title>
         <p>{skill.description}</p>

@@ -1,5 +1,5 @@
 import "server-only";
-import { popularSkills } from "./popular";
+import { additionalKeys } from "./popular";
 import { catalogKeys, parseSkill } from "./catalog";
 import { ANTHROPIC, skillSource } from "./source";
 
@@ -57,11 +57,9 @@ async function readAnthropicKeys(signal: AbortSignal) {
   return keys;
 }
 
-const popularKeys = popularSkills.map(skill => skill.key);
-
 export async function readCatalogKeys(signal: AbortSignal) {
   const anthropic = await readAnthropicKeys(signal);
-  return { keys: [...popularKeys, ...(anthropic ?? [])], partial: !anthropic };
+  return { keys: [...additionalKeys, ...(anthropic ?? [])], partial: !anthropic };
 }
 
 async function readCollection(keys: string[], signal: AbortSignal) {
@@ -75,12 +73,12 @@ async function readCollection(keys: string[], signal: AbortSignal) {
 
 export async function readCatalog() {
   const signal = AbortSignal.timeout(5500);
-  const [popular, anthropic] = await Promise.all([
-    readCollection(popularKeys, signal),
+  const [additional, anthropic] = await Promise.all([
+    readCollection(additionalKeys, signal),
     readAnthropicKeys(signal).then(keys => keys ? readCollection(keys, signal) : null),
   ]);
   return {
-    skills: [...popular.skills, ...(anthropic?.skills ?? [])],
-    partial: popular.partial || !anthropic || anthropic.partial,
+    skills: [...additional.skills, ...(anthropic?.skills ?? [])],
+    partial: additional.partial || !anthropic || anthropic.partial,
   };
 }

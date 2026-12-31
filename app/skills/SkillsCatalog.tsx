@@ -2,30 +2,36 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { useCatalogUrlState } from "@/lib/browse/useCatalogUrlState";
 import { skillGroups, skillGroup, skillEntry } from "@/lib/skills/discovery";
-import { popularSkill } from "@/lib/skills/popular";
+import { sortSkills } from "@/lib/skills/popular";
 import type { Skill } from "@/lib/skills/source";
 import { ShareSkill } from "./ShareSkill";
 
 const groups = ["All", ...skillGroups];
-const defaults = { q: "", category: "All" };
+const defaults = { q: "", category: "All", sort: "name" };
+
+function readFilters(params: Pick<URLSearchParams, "get">) {
+  const category = params.get("category");
+  return {
+    q: (params.get("q") ?? "").slice(0, 120),
+    category: category && groups.includes(category) ? category : defaults.category,
+    sort: params.get("sort") === "popular" ? "popular" : defaults.sort,
+  };
+}
 
 export function SkillsCatalog({ skills, partial }: { skills: Skill[]; partial: boolean }) {
-  const [values, setValues] = useState(defaults);
+  const params = useSearchParams();
+  const [values, setValues] = useState(() => readFilters(params));
   const [ready, setReady] = useState(false);
   const [shortcut, setShortcut] = useState("Ctrl K");
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     function restore() {
-      const params = new URLSearchParams(location.search);
-      const category = params.get("category");
-      setValues({
-        q: (params.get("q") ?? "").slice(0, 120),
-        category: category && groups.includes(category) ? category : "All",
-      });
+      setValues(readFilters(new URLSearchParams(location.search)));
     }
     function focusSearch(event: KeyboardEvent) {
       if (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey)) {
@@ -34,7 +40,6 @@ export function SkillsCatalog({ skills, partial }: { skills: Skill[]; partial: b
       }
     }
     if (/Mac/.test(navigator.platform)) setShortcut("⌘ K");
-    restore();
     setReady(true);
     window.addEventListener("keydown", focusSearch);
     window.addEventListener("popstate", restore);
@@ -44,20 +49,17 @@ export function SkillsCatalog({ skills, partial }: { skills: Skill[]; partial: b
     };
   }, []);
   useCatalogUrlState({ ready, values, defaults });
-  const { q, category } = values;
+  const { q, category, sort } = values;
   const terms = q.trim().toLowerCase().split(/\s+/);
   const results = skills.filter(skill => {
     const text = [skill.title, skillEntry(skill.key).keywords, skill.description].join(" ").toLowerCase();
     return terms.every(term => text.includes(term));
   });
   const inGroup = (name: string) => results.filter(skill => name === "All" || skillGroup(skill.key) === name);
-  const matches = inGroup(category);
-  const popular: Skill[] = [];
-  const anthropic: Skill[] = [];
-  for (const skill of matches) (popularSkill(skill.key) ? popular : anthropic).push(skill);
+  const matches = sortSkills(inGroup(category), sort);
   const filtered = Boolean(q || category !== "All");
   function clear() {
-    setValues(defaults);
+    setValues({ ...defaults, sort });
     input.current?.focus();
   }
   return (
@@ -72,6 +74,13 @@ export function SkillsCatalog({ skills, partial }: { skills: Skill[]; partial: b
             setValues({ ...values, q: "" }); input.current?.focus();
           }}><Icon name="x" size={18} /></button> : <kbd>{shortcut}</kbd>}
         </div>
+        <label className="skill-sort">
+          <Icon name="sort" size={17} />
+          <select aria-label="Sort Skills" value={sort} onChange={e => setValues({ ...values, sort: e.target.value })}>
+            <option value="name">Name A–Z</option>
+            <option value="popular">Most popular</option>
+          </select>
+        </label>
         <Link className="btn btn-primary" href="/build/skill"><Icon name="plus" size={17} /> Import Skill</Link>
       </div>
       <div className="catalog-categories" role="group" aria-label="Category">
@@ -90,27 +99,7 @@ export function SkillsCatalog({ skills, partial }: { skills: Skill[]; partial: b
       {!matches.length && skills.length > 0 && <div className="catalog-empty">
         <Icon name="search" size={26} /><h2>No matching Skills</h2><button onClick={clear}>Show all Skills</button>
       </div>}
-      {popular.length > 0 && (
-        <section aria-labelledby="popular-skills">
-          <div className="skills-origin">
-            <h2 id="popular-skills"><Icon name="star" size={20} /> Popular Skills</h2>
-            <span>By installs</span>
-            <a href="https://www.skills.sh/" target="_blank" rel="noopener noreferrer"
-              title="Top 10 outside Anthropic · All time · Dec 31, 2026">skills.sh <Icon name="external" size={16} /></a>
-          </div>
-          <SkillGrid skills={popular} />
-        </section>
-      )}
-      {anthropic.length > 0 && (
-        <section aria-labelledby="anthropic-skills">
-          <div className="skills-origin">
-            <h2 id="anthropic-skills"><img src="/brand/providers/claude.webp" alt="" width="23" height="23" /> Anthropic</h2>
-            <span>{anthropic.length} {anthropic.length === 1 ? "Skill" : "Skills"}</span>
-            <a href="https://github.com/anthropics/skills" target="_blank" rel="noopener noreferrer">GitHub <Icon name="external" size={16} /></a>
-          </div>
-          <SkillGrid skills={anthropic} />
-        </section>
-      )}
+      <SkillGrid skills={matches} />
     </div>
   );
 }
@@ -120,16 +109,12 @@ function SkillGrid({ skills }: { skills: Skill[] }) {
     <div className="catalog-grid">
       {skills.map(skill => {
         const entry = skillEntry(skill.key);
-        const listing = popularSkill(skill.key);
         return (
           <article key={skill.key} className="skill-folder">
             <div className="skill-tab"><Icon name={entry.icon} size={15} />{skillGroup(skill.key)}</div>
             <div className="skill-paper">
-              {listing && <div className="skill-publisher">
-                <span>#{listing.rank}</span> {listing.publisher}
-              </div>}
               <div className="skill-heading">
-                <h3><Link href={entry.href} prefetch={false}>{skill.title}</Link></h3>
+                <h2><Link href={entry.href} prefetch={false}>{skill.title}</Link></h2>
                 <BookmarkButton compact target={{ kind: "skill", key: skill.key }} />
               </div>
               <p>{skill.description}</p>
