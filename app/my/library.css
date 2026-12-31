@@ -38,6 +38,7 @@
   transition: box-shadow .15s, border-color .15s;
 }
 .my-page .shelf-item.obj-prompt { --tone: var(--prompt-accent); --tint: #e4f8f2; }
+.my-page .shelf-item.obj-skill { --tone: var(--skill-accent); --tint: var(--skill-soft); }
 .my-page .shelf-item.obj-workflow { --tone: var(--workflow-accent); --tint: var(--workflow-soft); }
 .my-page .shelf-item:has(h3 a:is(:hover,:focus-visible)) { border-color: var(--tone); box-shadow: var(--shadow-2); }
 .my-page .shelf-type, .my-page .shelf-actions, .my-page .shelf-info, .my-page .shelf-info span { display: flex; align-items: center; }

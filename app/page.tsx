@@ -1,12 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Source_Serif_4 } from "next/font/google";
 import { Icon } from "@/components/Icon";
 import { LandingSearch } from "@/components/LandingSearch";
 import { featuredEntries, landingCatalog } from "@/lib/browse/landing";
 import "./landing.css";
-
-const headlineAccent = Source_Serif_4({ subsets: ["latin"], weight: "500", style: "italic" });
 
 const formats = [
   { title: "Templates", href: "/templates", description: "Fill in a few details to create a custom prompt." },
@@ -28,8 +25,8 @@ export default function LandingPage() {
           alt=""
         />
         <div className="home-intro">
-          <h1 id="home-title">Better prompts, <em className={headlineAccent.className}>faster.</em></h1>
-          <p>Find, customize, and copy AI prompts for everyday tasks.</p>
+          <h1 id="home-title">Your AI <span>prompt library</span></h1>
+          <p>Copy a Prompt, fill in a Template, or follow a Workflow.</p>
           <LandingSearch entries={landingCatalog} />
           <div className="home-providers">
             <span>Works with</span>
@@ -56,6 +53,12 @@ export default function LandingPage() {
             </Link>
           ))}
         </nav>
+
+        <Link href="/skills" className="home-skills">
+          <Icon name="wrench" size={20} />
+          <span>Explore Anthropic’s Skills for Claude</span>
+          <Icon name="arrow-right" size={18} />
+        </Link>
 
         <section className="home-featured" aria-labelledby="home-featured-title">
           <h2 id="home-featured-title">Featured picks</h2>

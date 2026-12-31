@@ -1,6 +1,6 @@
+import { SITE } from "@/lib/site";
 import type { MetadataRoute } from "next";
 
-const SITE = "https://easyprompt.app";
 
 export default function robots(): MetadataRoute.Robots {
   return {

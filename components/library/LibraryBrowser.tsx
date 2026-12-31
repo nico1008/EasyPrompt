@@ -28,6 +28,7 @@ const FILTERS: { id: LibrarySearchType; label: string }[] = [
   { id: "template", label: "Templates" },
   { id: "prompt", label: "Prompts" },
   { id: "workflow", label: "Workflows" },
+  { id: "skill", label: "Skills" },
   { id: "favorite", label: "Favorites" },
 ];
 const PAGE_SIZE = 48;
@@ -37,6 +38,7 @@ function initialType(filter: string | null): LibrarySearchType {
   if (filter === "templates") return "template";
   if (filter === "prompts") return "prompt";
   if (filter === "workflows") return "workflow";
+  if (filter === "skills") return "skill";
   if (filter === "favorites") return "favorite";
   return "all";
 }
@@ -234,7 +236,7 @@ export function LibraryBrowser({ items, workspaces, memberships }: {
   const itemByKey = useMemo(() => new Map(items.map((item) => [item.key, item])), [items]);
   const scopedKeys = workspaceId ? membershipMap.get(workspaceId) ?? EMPTY_KEYS : null;
   const typeCounts = useMemo(() => {
-    const counts = { all: 0, template: 0, prompt: 0, workflow: 0, favorite: 0 };
+    const counts = { all: 0, template: 0, prompt: 0, workflow: 0, skill: 0, favorite: 0 };
     for (const item of items) {
       if (scopedKeys && !item.membershipKeys.some(key => scopedKeys.has(key))) continue;
       counts.all++;
@@ -328,7 +330,7 @@ export function LibraryBrowser({ items, workspaces, memberships }: {
   const organize = organizeKey ? itemByKey.get(organizeKey) : undefined;
   const scope = workspaces.find(space => space.id === workspaceId);
   const selectedFilter = FILTERS.find(filter => filter.id === type)!;
-  const browse = type === "prompt" ? "/prompts" : type === "workflow" ? "/workflows" : "/templates";
+  const browse = type === "prompt" ? "/prompts" : type === "workflow" ? "/workflows" : type === "skill" ? "/skills" : "/templates";
   const hasFilters = !!query || (!!scope && type !== "all");
   const addItems = () => { setAssignWorkspaceId(workspaceId); setNotice(null); };
   return (
@@ -428,6 +430,7 @@ export function LibraryBrowser({ items, workspaces, memberships }: {
               type === "favorite" ? "No Favorites yet" : type === "all" ? "Start your library" : "No " + selectedFilter.label + " yet"}</h3>
             <p>{hasFilters ? "Try a different search or clear the filters." :
               scope && items.length ? "Group existing items here. They’ll stay in My Library." :
+              type === "skill" ? "Add a Skill from GitHub or browse Anthropic’s collection." :
               "Bookmark a favorite in the catalog or create something of your own."}</p>
             {hasFilters ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setQuery(""); chooseType("all"); }}>Clear filters</button>
               : scope && items.length ? <button type="button" className="btn btn-primary btn-sm" onClick={addItems}>Choose items</button>

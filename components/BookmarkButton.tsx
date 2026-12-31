@@ -37,9 +37,9 @@ export function BookmarkButton({
   const mutationRef = useRef(0);
   const pathname = usePathname() || "/";
   const router = useRouter();
-  const { account, authLikely, loaded } = useSupabaseAccountState();
+  const { account, loaded } = useSupabaseAccountState();
   const loggedIn = Boolean(account);
-  const authPending = authLikely && !loaded;
+  const authPending = !loaded;
 
   useEffect(() => {
     if (!isSupabaseConfigured() || !loggedIn) {
@@ -62,7 +62,10 @@ export function BookmarkButton({
         setBookmarkLoaded(true);
       }
     }).catch(() => {
-      if (active && hydrationRef.current === hydrationId) setBookmarkLoaded(true);
+      if (active && hydrationRef.current === hydrationId) {
+        setError("Could not load Favorites. Please refresh.");
+        setBookmarkLoaded(true);
+      }
     });
     return () => {
       active = false;
@@ -107,7 +110,7 @@ export function BookmarkButton({
   if (!isSupabaseConfigured()) return null;
 
   const label = on ? "Remove from favorites" : "Add to favorites";
-  const objectLabel = target.kind === "catalog_workflow" || target.kind === "user_workflow"
+  const objectLabel = target.kind === "skill" ? "Skill" : target.kind === "catalog_workflow" || target.kind === "user_workflow"
     ? "Workflow"
     : target.kind === "example_prompt" || target.kind === "user_prompt" ? "Prompt" : "Template";
   const authCopy = {
@@ -123,6 +126,7 @@ export function BookmarkButton({
         className={`bookmark-btn${on ? " on" : ""}${authPending || !bookmarkLoaded ? " is-pending" : ""}`}
         aria-pressed={on}
         aria-label={compact ? label : undefined}
+        title={label}
         disabled={busy || authPending || !bookmarkLoaded}
         onClick={(e) => {
           e.preventDefault();
@@ -140,7 +144,7 @@ export function BookmarkButton({
           size={16}
           className={`${on ? "bookmark-on" : ""}${pop ? " bookmark-pop" : ""}`.trim() || undefined}
         />
-        {!compact && (on ? "Favorited" : "Favorite")}
+        {!compact && (target.kind === "skill" ? (on ? "In Favorites" : "Add to Favorites") : (on ? "Favorited" : "Favorite"))}
       </button>
       <AuthPromptDialog
         open={authPromptOpen}

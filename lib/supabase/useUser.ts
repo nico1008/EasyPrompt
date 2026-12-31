@@ -44,7 +44,7 @@ async function fetchAccountState(signal: AbortSignal): Promise<SupabaseAccountUs
     credentials: "same-origin",
     signal,
   });
-  if (!res.ok) return null;
+  if (!res.ok) throw new Error("Account state unavailable");
   const data = (await res.json()) as AccountStateResponse;
   return data.user;
 }

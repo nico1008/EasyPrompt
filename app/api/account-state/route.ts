@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -11,18 +13,31 @@ export async function GET(): Promise<Response> {
   if (!isSupabaseConfigured()) return json({ configured: false, user: null });
 
   try {
-    const supabase = await createClient();
+    const supabase = await createClient(AbortSignal.timeout(4000));
     const {
-      data: { user },
+      data: { user }, error,
     } = await supabase.auth.getUser();
 
-    if (!user) return json({ configured: true, user: null });
+    if (error && (isAuthRetryableFetchError(error) || (error.status ?? 0) >= 500)) {
+      return json({ configured: true, user: null }, 503);
+    }
 
-    const { data: profile } = await supabase
+    const jar = await cookies();
+    if (!user) {
+      if (jar.has("easyprompt.auth")) jar.delete("easyprompt.auth");
+      return json({ configured: true, user: null });
+    }
+    jar.set("easyprompt.auth", "1", {
+      path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production",
+      maxAge: 60 * 60 * 24 * 30,
+    });
+
+    const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("username")
       .eq("id", user.id)
       .maybeSingle();
+    if (profileError) return json({ configured: true, user: null }, 503);
 
     return json({
       configured: true,
@@ -34,6 +49,6 @@ export async function GET(): Promise<Response> {
       },
     });
   } catch {
-    return json({ configured: true, user: null });
+    return json({ configured: true, user: null }, 503);
   }
 }

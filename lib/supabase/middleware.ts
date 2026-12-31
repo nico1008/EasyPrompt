@@ -1,86 +1,79 @@
-/* Session-refresh + route-guard helper, called from the root middleware.ts.
- *
- * Runs on the Edge runtime (Next middleware is edge-only). `@supabase/ssr`'s
- * createServerClient works here. When Supabase is unconfigured this is a pure
- * pass-through, so the anonymous site is unaffected.
- *
- * The canonical pattern: build the response, create the client wired to read
- * request cookies and write refreshed cookies onto the response, then call
- * getUser() with NOTHING in between (getUser revalidates and triggers the
- * cookie refresh). Only after that do we apply the route guard. */
-
 import { createServerClient } from "@supabase/ssr";
+import { createClient, isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { shareSlugSchema } from "@/lib/notebooks/share";
 import { supabaseUrl, supabaseAnonKey, isSupabaseConfigured } from "./env";
 
-/** Path prefixes that require a signed-in user. */
-const PROTECTED_PREFIXES = ["/my", "/settings"];
-const AUTH_HINT_COOKIE = "easyprompt.auth";
-
-function isProtected(pathname: string): boolean {
-  return PROTECTED_PREFIXES.some(
-    (p) => pathname === p || pathname.startsWith(p + "/")
-  );
+function unavailable(operation: string) {
+  console.warn("Supabase routing check unavailable", operation);
+  return new NextResponse("Service temporarily unavailable. Please try again shortly.", {
+    status: 503,
+    headers: { "Cache-Control": "private, no-store", "Retry-After": "15" },
+  });
 }
 
-export async function updateSession(request: NextRequest): Promise<NextResponse> {
+async function checkRoute(request: NextRequest, signal: AbortSignal) {
+  const { pathname } = request.nextUrl;
+  const global = { fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, signal }) };
+
+  if (pathname.startsWith("/p/")) {
+    const slug = shareSlugSchema.safeParse(pathname.slice(3));
+    if (!slug.success) return NextResponse.next();
+    // The status RPC is public. Never refresh a visitor's session to check it.
+    const client = createClient(supabaseUrl()!, supabaseAnonKey()!, {
+      global, auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data, error } = await client.rpc("template_route_status", { p_slug: slug.data });
+    if (error || (data !== "deleted" && data !== "unavailable")) return unavailable("template_route_status");
+    if (data !== "deleted") return NextResponse.next();
+    const url = request.nextUrl.clone();
+    url.pathname = "/templates/removed";
+    url.search = "";
+    return NextResponse.rewrite(url, { status: 410 });
+  }
+
   let response = NextResponse.next({ request });
-
-  // Accounts dark → don't touch cookies, don't guard. Anonymous site as-is.
-  if (!isSupabaseConfigured()) return response;
-
-  const supabase = createServerClient(supabaseUrl()!, supabaseAnonKey()!, {
+  const client = createServerClient(supabaseUrl()!, supabaseAnonKey()!, {
+    global,
     cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) =>
-          request.cookies.set(name, value)
-        );
+      getAll: () => request.cookies.getAll(),
+      setAll(cookies) {
+        cookies.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) =>
-          response.cookies.set(name, value, options)
-        );
+        cookies.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },
   });
-
-  // Do not insert code between client creation and getUser().
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (user) {
-    response.cookies.set(AUTH_HINT_COOKIE, "1", {
-      path: "/",
-      sameSite: "lax",
-      secure: request.nextUrl.protocol === "https:",
-      maxAge: 60 * 60 * 24 * 30,
-    });
-  } else {
-    response.cookies.delete(AUTH_HINT_COOKIE);
+  const { data: { user }, error } = await client.auth.getUser();
+  if (error && (isAuthRetryableFetchError(error) || (error.status ?? 0) >= 500)) {
+    return unavailable("getUser");
   }
+  if (user) return response;
 
-  const pathname = request.nextUrl.pathname;
-  if (pathname.startsWith("/p/") && pathname.split("/").length === 3) {
-    const slug = pathname.slice(3);
-    const { data: routeStatus } = await supabase.rpc("template_route_status", { p_slug: slug });
-    if (routeStatus === "deleted") {
-      const url = request.nextUrl.clone();
-      url.pathname = "/templates/removed";
-      url.search = "";
-      const gone = NextResponse.rewrite(url, { status: 410 });
-      response.cookies.getAll().forEach((cookie) => gone.cookies.set(cookie));
-      return gone;
-    }
-  }
-  if (!user && isProtected(pathname)) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.searchParams.set("next", pathname + request.nextUrl.search);
-    return NextResponse.redirect(url);
-  }
+  const url = request.nextUrl.clone();
+  url.pathname = "/login";
+  url.search = "";
+  url.searchParams.set("next", pathname + request.nextUrl.search);
+  const redirect = NextResponse.redirect(url);
+  response.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie));
+  return redirect;
+}
 
-  return response;
+export async function updateSession(request: NextRequest): Promise<NextResponse> {
+  if (!isSupabaseConfigured()) return NextResponse.next();
+
+  // Bound the entire check, including SDK retries and token refresh backoff.
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout>;
+  const deadline = new Promise<NextResponse>((resolve) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      resolve(unavailable("deadline"));
+    }, 4000);
+  });
+  try {
+    return await Promise.race([checkRoute(request, controller.signal), deadline]);
+  } finally {
+    clearTimeout(timer!);
+  }
 }

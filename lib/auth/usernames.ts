@@ -15,6 +15,7 @@ export const RESERVED_USERNAMES = [
   "s",
   "settings",
   "signup",
+  "skills",
   "submit-template",
   "templates",
   "terms",

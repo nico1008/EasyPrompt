@@ -1,15 +1,16 @@
+import { SITE } from "@/lib/site";
 import type { MetadataRoute } from "next";
 import { EXAMPLE_PROMPTS } from "@/data/prompts";
 import { TEMPLATES } from "@/data/templates";
 import { WORKFLOWS } from "@/data/workflows";
 
-const SITE = "https://easyprompt.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${SITE}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE}/templates`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE}/prompts`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE}/skills`, changeFrequency: "weekly", priority: 0.85 },
     { url: `${SITE}/workflows`, changeFrequency: "weekly", priority: 0.85 },
     { url: `${SITE}/how-it-works`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE}/pricing`, changeFrequency: "monthly", priority: 0.7 },

@@ -1,4 +1,4 @@
-export type BrowseDestination = "templates" | "prompts" | "workflows";
+export type BrowseDestination = "templates" | "prompts" | "workflows" | "skills";
 export type PrimaryNavSection = "browse" | "build" | "library";
 
 /** Match a route at a segment boundary so `/templates-old` is never a Template route. */
@@ -11,6 +11,7 @@ export function activeBrowseDestination(pathname: string): BrowseDestination | n
     return "templates";
   }
   if (matchesRoute(pathname, "/prompts")) return "prompts";
+  if (matchesRoute(pathname, "/skills")) return "skills";
   if (matchesRoute(pathname, "/workflows")) return "workflows";
   return null;
 }

@@ -10,18 +10,34 @@ import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { BookmarkTarget } from "./schema";
 
-export async function fetchIsBookmarked(target: BookmarkTarget): Promise<boolean> {
-  if (!isSupabaseConfigured()) return false;
-  try {
-    const supabase = createClient();
-    const { data } = await supabase
-      .from("bookmarks")
-      .select("id")
-      .eq("target_kind", target.kind)
-      .eq("target_key", target.key)
-      .maybeSingle();
-    return Boolean(data);
-  } catch {
-    return false;
-  }
+// Cards mounted in the same render share one owner-scoped read per kind.
+type Pending = { key: string; resolve: (value: boolean) => void; reject: (reason: unknown) => void };
+const batches = new Map<BookmarkTarget["kind"], Pending[]>();
+
+export function fetchIsBookmarked({ kind, key }: BookmarkTarget): Promise<boolean> {
+  if (!isSupabaseConfigured()) return Promise.resolve(false);
+  return new Promise((resolve, reject) => {
+    const pending = batches.get(kind);
+    if (pending) {
+      pending.push({ key, resolve, reject });
+      return;
+    }
+    const batch = [{ key, resolve, reject }];
+    batches.set(kind, batch);
+    queueMicrotask(async () => {
+      batches.delete(kind);
+      try {
+        const { data, error } = await createClient()
+          .from("bookmarks")
+          .select("target_key")
+          .eq("target_kind", kind)
+          .in("target_key", batch.map(item => item.key));
+        if (error) throw error;
+        const keys = new Set(data.map(row => row.target_key));
+        for (const item of batch) item.resolve(keys.has(item.key));
+      } catch (error) {
+        for (const item of batch) item.reject(error);
+      }
+    });
+  });
 }

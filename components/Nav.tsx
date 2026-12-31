@@ -26,7 +26,7 @@ import { useSupabaseAccountState } from "@/lib/supabase/useUser";
 import { useEscape } from "@/lib/useEscape";
 
 type MenuId = "browse" | "build";
-type ItemTone = "template" | "prompt" | "workflow";
+type ItemTone = "template" | "prompt" | "workflow" | "skill";
 
 type NavItem = {
   href: string;
@@ -70,6 +70,14 @@ const NAV_GROUPS: ReadonlyArray<{
         icon: "book",
         tone: "workflow",
         browseDestination: "workflows",
+      },
+      {
+        href: "/skills",
+        label: "Skills",
+        description: "Agent instructions from GitHub",
+        icon: "wrench",
+        tone: "skill",
+        browseDestination: "skills",
       },
     ],
   },
@@ -352,6 +360,7 @@ export function Nav() {
 
         <Link
           href="/my"
+          prefetch={false}
           className={`nav-direct-link${activeSection === "library" ? " on" : ""}`}
           aria-current={activeSection === "library" ? "page" : undefined}
           onClick={dismissNavigation}

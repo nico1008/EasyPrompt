@@ -6,7 +6,7 @@ import "server-only";
  *
  * Next 15: cookies() is async, so this factory is async too. The setAll
  * try/catch swallows the "can't set cookies from a Server Component" error —
- * that's expected; middleware.ts refreshes the session cookie on every request.
+ * that's expected; middleware refreshes protected routes, /api/account-state handles public visits.
  *
  * Always authorize with getServerUser()/supabase.auth.getUser() (which
  * revalidates the JWT against Supabase), never getSession() (which trusts the
@@ -19,7 +19,7 @@ import type { User } from "@supabase/supabase-js";
 import type { Database } from "./types";
 import { supabaseUrl, supabaseAnonKey, isSupabaseConfigured } from "./env";
 
-export async function createClient() {
+export async function createClient(signal?: AbortSignal) {
   if (!isSupabaseConfigured()) {
     throw new Error(
       "Supabase is not configured (missing NEXT_PUBLIC_SUPABASE_URL / _ANON_KEY)."
@@ -28,6 +28,7 @@ export async function createClient() {
   const cookieStore = await cookies();
 
   return createServerClient<Database>(supabaseUrl()!, supabaseAnonKey()!, {
+    global: signal ? { fetch: (input, init) => fetch(input, { ...init, signal }) } : undefined,
     cookies: {
       getAll() {
         return cookieStore.getAll();

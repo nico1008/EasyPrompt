@@ -12,6 +12,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getTemplate } from "@/data/templates";
 import { getExamplePrompt } from "@/data/prompts";
 import { getCommunityPrompt, getCommunityTemplate } from "@/lib/community/repo";
+import { readSkill } from "@/lib/skills/repo";
 import { WORKFLOWS } from "@/data/workflows";
 import { getCommunityWorkflow } from "@/lib/userWorkflows/repo";
 import { bookmarkTargetSchema, type BookmarkTarget } from "./schema";
@@ -25,7 +26,7 @@ export async function setBookmarkAction(
   if (!isSupabaseConfigured()) return { error: "Accounts aren't set up here." };
 
   const t = bookmarkTargetSchema.safeParse(target);
-  if (!t.success) return { error: "Unknown bookmark target." };
+  if (!t.success || typeof bookmarked !== "boolean") return { error: "Unknown bookmark target." };
 
   // Validate the target exists in the static catalog it claims to belong to.
   if (t.data.kind === "catalog" && !getTemplate(t.data.key))
@@ -47,13 +48,20 @@ export async function setBookmarkAction(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please log in to bookmark." };
 
-  const { data: existing } = await supabase
+  if (bookmarked && t.data.kind === "skill") {
+    const skill = await readSkill(t.data.key);
+    if (skill === undefined) return { error: "GitHub is unavailable. Try again shortly." };
+    if (!skill) return { error: "This Skill is no longer available." };
+  }
+
+  const { data: existing, error: readError } = await supabase
     .from("bookmarks")
     .select("id")
     .eq("target_kind", t.data.kind)
     .eq("target_key", t.data.key)
     .maybeSingle();
 
+  if (readError) return { error: "Could not read your Favorites." };
   if (!bookmarked) {
     if (!existing) {
       revalidatePath("/my");

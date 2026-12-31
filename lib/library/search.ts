@@ -1,10 +1,10 @@
-export type LibrarySearchType = "all" | "template" | "prompt" | "workflow" | "favorite";
+export type LibrarySearchType = "all" | "template" | "prompt" | "workflow" | "skill" | "favorite";
 export type LibrarySort = "recent" | "name";
 
 export type SearchableLibraryItem = {
   key: string;
   title: string;
-  objectType: "template" | "prompt" | "workflow";
+  objectType: "template" | "prompt" | "workflow" | "skill";
   meta: string;
   preview: string | null;
   categoryLabel: string | null;

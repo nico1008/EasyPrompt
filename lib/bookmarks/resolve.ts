@@ -1,4 +1,5 @@
 import "server-only";
+import { skillSource } from "@/lib/skills/source";
 
 import { categoryLabel, displayTitle, getTemplate, questionCount } from "@/data/templates";
 import { getExamplePrompt } from "@/data/prompts";
@@ -11,7 +12,7 @@ import type { BookmarkTarget } from "@/lib/bookmarks/schema";
 
 export type FavoriteItem = {
   id: string;
-  objectType: "template" | "prompt" | "workflow";
+  objectType: "template" | "prompt" | "workflow" | "skill";
   title: string;
   blurb: string;
   href: string;
@@ -21,6 +22,16 @@ export type FavoriteItem = {
 };
 
 async function resolveFavorite(row: BookmarkRow): Promise<FavoriteItem | null> {
+  if (row.target_kind === "skill") {
+    // Keep Favorites usable even when a source disappears or GitHub is offline.
+    const source = skillSource(row.target_key);
+    if (!source) return null;
+    return {
+      id: row.id, objectType: "skill", title: source.title, blurb: source.repository,
+      href: source.href, meta: "GitHub", createdAt: row.created_at,
+      target: { kind: "skill", key: row.target_key },
+    };
+  }
   if (row.target_kind === "catalog_workflow") {
     const workflow = WORKFLOWS.find((item) => item.catalogId === row.target_key);
     if (!workflow) return null;

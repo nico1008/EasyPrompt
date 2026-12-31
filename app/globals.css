@@ -39,6 +39,8 @@
   --prompt-accent-on-dark: #46D6A6;  /* lifted for contrast on the dark .md surface */
 
   /* -------- Workflow accent (guided playbooks) -------- */
+  --skill-accent: #994426;
+  --skill-soft: #fff0e7;
   --workflow-accent: #345F98;
   --workflow-accent-hover: #274D7E;
   --workflow-soft: #EAF1FA;
@@ -477,6 +479,7 @@ button { font-family: inherit; cursor: pointer; }
 .nav-dropdown-item:hover { background: var(--bg-2); }
 .nav-dropdown-item.on.tone-template { background: var(--accent-soft); }
 .nav-dropdown-item.on.tone-prompt { background: var(--prompt-accent-soft); }
+.nav-dropdown-item.on.tone-skill, .nav-dropdown-item.tone-skill .nav-dropdown-icon { background: var(--skill-soft); color: var(--skill-accent); }
 .nav-dropdown-item.on.tone-workflow { background: var(--workflow-soft); }
 .nav-dropdown-icon {
   width: 36px;

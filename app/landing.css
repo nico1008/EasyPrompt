@@ -32,13 +32,18 @@
   font: 600 clamp(46px, 5.32vw, 96px)/1.1 var(--font-sans);
   letter-spacing: -.05em;
 }
-.landing .home-intro em {
+.landing .home-intro h1 span { color: var(--home-blue); }
+.landing .home-skills {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 24px auto 0;
+  width: fit-content;
+  font: 600 15px/1.4 var(--font-sans);
   color: var(--home-blue);
-  font-size: 1.09em;
-  letter-spacing: -.055em;
-  margin-left: .065em;
-  line-height: 1;
 }
+.landing .home-skills:hover span { text-decoration: underline; }
 .landing .home-intro > p {
   margin: 18px auto 0;
   font-size: clamp(17px, 1.36vw, 22px);
@@ -310,7 +315,7 @@
   .landing .home-hero { padding: 48px 18px clamp(146px, 33vw, 195px); }
   .landing .home-board { mask-image: linear-gradient(transparent 6%, black 31%); }
   .landing .home-intro h1 { font-size: clamp(35px, 10.4vw, 54px); }
-  .landing .home-intro em { display: block; font-size: 1.22em; line-height: 1.08; margin: 0; }
+  .landing .home-intro h1 span { display: block; }
   .landing .home-intro > p { max-width: 340px; font-size: 16px; margin-top: 15px; }
   .landing .home-search { width: 100%; margin-top: 26px; }
   .landing .home-search input { font-size: 16px; }

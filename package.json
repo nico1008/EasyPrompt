@@ -18,24 +18,26 @@
     "@supabase/supabase-js": "^2.108.1",
     "@vercel/analytics": "^2.0.1",
     "lucide-react": "^1.22.0",
-    "next": "15.5.19",
-    "react": "19.0.0",
-    "react-dom": "19.0.0",
+    "next": "15.5.31",
+    "react": "19.0.9",
+    "react-dom": "19.0.9",
     "server-only": "^0.0.1",
-    "zod": "^4.4.3"
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "22.10.7",
     "@types/react": "19.0.7",
     "@types/react-dom": "19.0.3",
-    "sharp": "^0.34.5",
+    "sharp": "0.35.6",
     "tsx": "^4.19.2",
     "typescript": "5.7.3",
-    "vite": "^6.4.3",
+    "vite": "6.4.6",
     "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^3.2.6"
+    "vitest": "4.1.12"
   },
   "overrides": {
-    "vite": "$vite"
+    "vite": "$vite",
+    "postcss": "8.5.35"
   }
 }

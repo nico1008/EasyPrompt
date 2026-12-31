@@ -11,10 +11,11 @@ export type ObjectMeta = {
   icon: IconName;
   label: string;
   /** CSS tone hook: `obj-template` (indigo) | `obj-prompt` (prompt-accent). */
-  tone: "obj-template" | "obj-prompt" | "obj-workflow";
+  tone: "obj-template" | "obj-prompt" | "obj-workflow" | "obj-skill";
 };
 
-export function objectMeta(objectType: LibraryObjectType): ObjectMeta {
+export function objectMeta(objectType: LibraryObjectType | "skill"): ObjectMeta {
+  if (objectType === "skill") return { icon: "wrench", label: "Skill", tone: "obj-skill" };
   if (objectType === "workflow") return { icon: "book", label: "Workflow", tone: "obj-workflow" };
   return objectType === "template"
     ? { icon: "list", label: "Template", tone: "obj-template" }

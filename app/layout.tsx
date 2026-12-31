@@ -1,3 +1,4 @@
+import { SITE } from "@/lib/site";
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -22,7 +23,6 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-const SITE = "https://easyprompt.app";
 const ENABLE_ANALYTICS = process.env.NODE_ENV === "production" && Boolean(process.env.VERCEL);
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     template: "%s - EasyPrompt",
   },
   description:
-    "Browse reusable AI prompt Templates, ready-to-copy Prompts, and guided Workflows for ChatGPT, Claude, Gemini, and Codex.",
+    "Browse reusable AI prompt Templates, ready-to-copy Prompts, guided Workflows, and agent Skills from GitHub.",
   keywords: [
     "AI prompt templates",
     "reusable prompts",
@@ -46,14 +46,14 @@ export const metadata: Metadata = {
     siteName: "EasyPrompt",
     title: "EasyPrompt - Reusable prompt workspace",
     description:
-      "Browse reusable Templates, copy ready Prompts, and follow guided Workflows for bigger tasks.",
+      "Explore Templates, ready-to-use Prompts, guided Workflows, and agent Skills.",
     url: SITE,
   },
   twitter: {
     card: "summary_large_image",
     title: "EasyPrompt - Reusable prompt workspace",
     description:
-      "Browse reusable Templates, copy ready Prompts, and follow guided Workflows for bigger tasks.",
+      "Explore Templates, ready-to-use Prompts, guided Workflows, and agent Skills.",
   },
 };
 
