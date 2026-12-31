@@ -1,4 +1,5 @@
 import "server-only";
+import { withSupabaseDeadline } from "./deadline";
 
 /* Server Supabase client for Server Components, Server Actions and Route
  * Handlers. `import "server-only"` keeps it out of the client bundle (same
@@ -34,6 +35,7 @@ export async function createClient(signal?: AbortSignal) {
         return cookieStore.getAll();
       },
       setAll(cookiesToSet) {
+        if (signal?.aborted) return;
         try {
           cookiesToSet.forEach(({ name, value, options }) =>
             cookieStore.set(name, value, options)
@@ -74,11 +76,11 @@ export function createPublicClient() {
 export async function getServerUser(): Promise<User | null> {
   if (!isSupabaseConfigured()) return null;
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    return user;
+    const result = await withSupabaseDeadline(async signal => {
+      const supabase = await createClient(signal);
+      return supabase.auth.getUser();
+    });
+    return result?.data.user ?? null;
   } catch {
     return null;
   }

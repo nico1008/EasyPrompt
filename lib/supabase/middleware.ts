@@ -1,3 +1,4 @@
+import { withSupabaseDeadline } from "./deadline";
 import { createServerClient } from "@supabase/ssr";
 import { createClient, isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
@@ -62,18 +63,6 @@ async function checkRoute(request: NextRequest, signal: AbortSignal) {
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   if (!isSupabaseConfigured()) return NextResponse.next();
 
-  // Bound the entire check, including SDK retries and token refresh backoff.
-  const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout>;
-  const deadline = new Promise<NextResponse>((resolve) => {
-    timer = setTimeout(() => {
-      controller.abort();
-      resolve(unavailable("deadline"));
-    }, 4000);
-  });
-  try {
-    return await Promise.race([checkRoute(request, controller.signal), deadline]);
-  } finally {
-    clearTimeout(timer!);
-  }
+  const result = await withSupabaseDeadline(signal => checkRoute(request, signal));
+  return result ?? unavailable("deadline");
 }
