@@ -24,8 +24,8 @@ export function skillSource(key: string) {
 }
 
 export function skillTitle(slug: string) {
-  return slug.split(/[-_]+/).map(word => /^(pdf|docx|pptx|xlsx|api|mcp|gif|ui|ux)$/i.test(word)
-    ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+  return slug.split(/[-_]+/).map(word => /^(pdf|docx|pptx|xlsx|api|mcp|gif|ui|ux|tdd|cli)$/i.test(word)
+    ? word.toUpperCase() : word === "hyperframes" ? "HyperFrames" : word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 }
 
 export function skillFromLink(value: string) {

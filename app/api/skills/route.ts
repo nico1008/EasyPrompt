@@ -7,6 +7,6 @@ const headers = { "Cache-Control": "no-store" };
 export async function GET(request: Request) {
   const limit = checkRateLimit("skill-search:" + clientIp(request), 60, 60_000);
   if (!limit.ok) return new Response(null, { status: 429, headers });
-  const keys = await readCatalogKeys(AbortSignal.timeout(3000));
-  return keys ? Response.json(keys, { headers }) : new Response(null, { status: 503, headers });
+  const { keys, partial } = await readCatalogKeys(AbortSignal.timeout(3000));
+  return Response.json(keys, { headers: partial ? { ...headers, "X-Skills-Partial": "1" } : headers });
 }

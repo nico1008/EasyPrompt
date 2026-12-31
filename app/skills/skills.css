@@ -33,17 +33,27 @@
   font: 630 20px/1.25 var(--font-sans);
   letter-spacing: -.035em;
 }
+.skills-page .skills-origin h2 .ui-icon { color: var(--copper); }
+.skills-page .skill-publisher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg-2);
+  font: 500 13px var(--font-sans);
+  margin: 2px 0 6px;
+}
+.skills-page .skill-publisher span { color: var(--copper-ink); font: 600 13px var(--font-mono); }
 .skills-page .skills-origin img { clip-path: circle(36%); transform: scale(1.27); }
 .skills-page .skills-origin span { color: var(--fg-3); font: 500 13px var(--font-sans); }
-.skills-page .skills-origin :is(a,button), .skills-page .skill-bottom > span {
+.skills-page .skills-origin a, .skills-page .skill-bottom > span {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   color: var(--copper-ink);
   font: 600 14px var(--font-sans);
 }
-.skills-page .skills-origin :is(a,button) { margin-left: auto; background: none; padding: 6px 0; border: 0; }
-.skills-page .skills-origin :is(a,button):hover { text-decoration: underline; }
+.skills-page .skills-origin a { margin-left: auto; background: none; padding: 6px 0; border: 0; }
+.skills-page .skills-origin a:hover { text-decoration: underline; }
 .skills-page .catalog-empty a { color: var(--copper-ink); font-weight: 600; }
 
 /* The tab and paper form a single folder. Keep actions above the title link. */
@@ -208,7 +218,7 @@
 @media (max-width: 760px) {
   .skills-page .catalog-toolbar, .skills-page .skill-import-form > div:first-of-type { flex-direction: column; align-items: stretch; }
   .skills-page .catalog-toolbar .btn { height: 44px; }
-  .skills-page .skills-origin { margin-top: 12px; }
+  .skills-page .skills-origin { margin-top: 18px; gap: 8px; flex-wrap: wrap; }
   .skills-page.skill-workspace { padding: 24px 16px 48px; }
   .skills-page .skill-import-head { position: relative; }
   .skills-page .skill-import-head img { position: absolute; right: 0; top: -10px; width: min(28%,105px); }
@@ -218,5 +228,5 @@
   .skills-page .skill-actions :is(button,.btn), .skills-page .skill-folder button { min-height: 44px; }
   .skills-page .skill-heading .bookmark-btn { width: 44px; }
   .skills-page .skills-origin h2 { font-size: 17px; }
-  .skills-page .skills-origin :is(a,button) { font-size: 13px; }
+  .skills-page .skills-origin a { font-size: 13px; }
 }

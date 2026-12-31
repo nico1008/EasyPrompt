@@ -6,7 +6,7 @@ import { SkillsCatalog } from "./SkillsCatalog";
 
 export const metadata: Metadata = {
   title: "Agent Skills",
-  description: "Explore Anthropic’s agent Skills or add an existing Skill from GitHub to your library.",
+  description: "Explore popular agent Skills and Anthropic’s collection or add an existing Skill from GitHub to your library.",
   alternates: { canonical: "/skills" },
 };
 
@@ -18,7 +18,7 @@ export default async function SkillsPage() {
         <div className="catalog-width">
           <div>
             <h1>Skills</h1>
-            <p>Give your AI agent a set of instructions it can reuse. Browse Anthropic’s Skills or import your own from GitHub.</p>
+            <p>Give your AI agent a set of instructions it can reuse. Browse popular Skills, explore Anthropic’s collection or import from GitHub.</p>
           </div>
           <picture className="catalog-diagram">
             <source media="(max-width: 760px)" srcSet="/art/skills-compact.png" />
@@ -26,7 +26,7 @@ export default async function SkillsPage() {
           </picture>
         </div>
       </header>
-      <SkillsCatalog skills={catalog?.skills ?? []} partial={catalog?.partial ?? true} />
+      <SkillsCatalog skills={catalog.skills} partial={catalog.partial} />
     </main>
   );
 }

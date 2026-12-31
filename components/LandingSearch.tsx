@@ -12,7 +12,7 @@ export function LandingSearch({ entries }: { entries: CatalogEntry[] }) {
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const [skills, setSkills] = useState<CatalogEntry[]>([]);
-  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "partial" | "error">("idle");
   const catalog = [...entries, ...skills];
   const matches = query.trim() ? searchCatalog(catalog, query) : catalog;
 
@@ -24,7 +24,7 @@ export function LandingSearch({ entries }: { entries: CatalogEntry[] }) {
       if (!response.ok) throw new Error("Skill index unavailable");
       const keys: string[] = await response.json();
       setSkills(keys.map(skillEntry));
-      setStatus("ready");
+      setStatus(response.headers.get("X-Skills-Partial") ? "partial" : "ready");
     } catch {
       setStatus("error");
     }
@@ -106,6 +106,7 @@ export function LandingSearch({ entries }: { entries: CatalogEntry[] }) {
           {matches.length
             ? `${matches.length} ${matches.length === 1 ? "match" : "matches"} in the curated collection`
             : status === "loading" ? "Searching Skills…" : "No matches. Try a shorter search."}
+          {status === "partial" && " Anthropic Skills are temporarily unavailable."}
           {status === "error" && " Skill search is temporarily unavailable."}
         </p>
         {open && !matches.length && status !== "loading" && (

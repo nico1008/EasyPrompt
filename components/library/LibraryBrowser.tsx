@@ -435,7 +435,7 @@ export function LibraryBrowser({ items, workspaces, memberships }: {
               type === "favorite" ? "No Favorites yet" : type === "all" ? "Start your library" : "No " + selectedFilter.label + " yet"}</h3>
             <p>{hasFilters ? "Try a different search or clear the filters." :
               scope && items.length ? "Group existing items here. They’ll stay in My Library." :
-              type === "skill" ? "Add a Skill from GitHub or browse Anthropic’s collection." :
+              type === "skill" ? "Add a Skill from GitHub or browse the Skills catalog." :
               "Bookmark a favorite in the catalog or create something of your own."}</p>
             {hasFilters ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setQuery(""); chooseType("all"); }}>Clear filters</button>
               : scope && items.length ? <button type="button" className="btn btn-primary btn-sm" onClick={addItems}>Choose items</button>

@@ -28,7 +28,7 @@ export default async function ImportSkillPage({ searchParams }: {
       <ImportForm key={selected?.key} initialUrl={selected?.github ?? ""}>
         {selected && <SkillPreview source={selected} importing />}
       </ImportForm>
-      <p className="skill-tip"><Link href="/skills">Browse Anthropic’s Skills →</Link></p>
+      <p className="skill-tip"><Link href="/skills">Browse all Skills →</Link></p>
     </main>
   );
 }
