@@ -26,7 +26,7 @@ export default function LandingPage() {
           alt=""
         />
         <div className="home-intro">
-          <h1 id="home-title">Your AI <span>prompt library</span></h1>
+          <h1 id="home-title">Your AI <span>library</span></h1>
           <p>Explore Prompts, Templates, Workflows and agent Skills.</p>
           <LandingSearch entries={landingCatalog} />
           <div className="home-providers">

@@ -311,7 +311,6 @@
   .landing .home-hero { padding: 32px 18px clamp(94px, 26vw, 162px); }
   .landing .home-board { height: min(29vw, 180px); mask-image: linear-gradient(transparent 6%, black 31%); }
   .landing .home-intro h1 { font-size: clamp(35px, 10.4vw, 54px); }
-  .landing .home-intro h1 span { display: block; }
   .landing .home-intro > p { max-width: 340px; font-size: 16px; margin-top: 15px; }
   .landing .home-search { width: 100%; margin-top: 20px; }
   .landing .home-search input { font-size: 16px; }
