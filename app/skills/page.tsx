@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "@/app/templates/picker.css";
 import "./skills.css";
+import { readInstalls } from "@/lib/skills/refresh";
+import { orderByInstalls } from "@/lib/skills/installs";
 import { readCatalog } from "@/lib/skills/repo";
 import { SkillsCatalog } from "./SkillsCatalog";
 
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SkillsPage() {
-  const catalog = await readCatalog();
+  const [catalog, installs] = await Promise.all([readCatalog(), readInstalls()]);
   return (
     <main className="picker-page skills-page" data-kind="Skills">
       <header className="catalog-banner">
@@ -26,7 +28,7 @@ export default async function SkillsPage() {
           </picture>
         </div>
       </header>
-      <SkillsCatalog skills={catalog.skills} partial={catalog.partial} />
+      <SkillsCatalog skills={orderByInstalls(catalog.skills, installs)} partial={catalog.partial} popularityAvailable={Boolean(installs)} />
     </main>
   );
 }

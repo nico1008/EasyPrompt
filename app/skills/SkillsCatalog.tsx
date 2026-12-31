@@ -23,7 +23,9 @@ function readFilters(params: Pick<URLSearchParams, "get">) {
   };
 }
 
-export function SkillsCatalog({ skills, partial }: { skills: Skill[]; partial: boolean }) {
+export function SkillsCatalog({ skills, partial, popularityAvailable }: {
+  skills: Skill[]; partial: boolean; popularityAvailable: boolean;
+}) {
   const params = useSearchParams();
   const [values, setValues] = useState(() => readFilters(params));
   const [ready, setReady] = useState(false);
@@ -56,7 +58,8 @@ export function SkillsCatalog({ skills, partial }: { skills: Skill[]; partial: b
     return terms.every(term => text.includes(term));
   });
   const inGroup = (name: string) => results.filter(skill => name === "All" || skillGroup(skill.key) === name);
-  const matches = sortSkills(inGroup(category), sort);
+  const activeSort = popularityAvailable ? sort : "name";
+  const matches = sortSkills(inGroup(category), activeSort);
   const filtered = Boolean(q || category !== "All");
   function clear() {
     setValues({ ...defaults, sort });
@@ -76,9 +79,9 @@ export function SkillsCatalog({ skills, partial }: { skills: Skill[]; partial: b
         </div>
         <label className="skill-sort">
           <Icon name="sort" size={17} />
-          <select aria-label="Sort Skills" value={sort} onChange={e => setValues({ ...values, sort: e.target.value })}>
+          <select aria-label="Sort Skills" value={activeSort} onChange={e => setValues({ ...values, sort: e.target.value })}>
             <option value="name">Name A–Z</option>
-            <option value="popular">Most popular</option>
+            <option value="popular" disabled={!popularityAvailable}>Most popular</option>
           </select>
         </label>
         <Link className="btn btn-primary" href="/build/skill"><Icon name="plus" size={17} /> Import Skill</Link>
@@ -94,6 +97,9 @@ export function SkillsCatalog({ skills, partial }: { skills: Skill[]; partial: b
           <span role="status">{matches.length} {matches.length === 1 ? "match" : "matches"}</span>
           <button onClick={clear}>Clear filters <Icon name="x" size={14} /></button>
         </div>
+      )}
+      {!popularityAvailable && sort === "popular" && (
+        <p role="status">Popularity is temporarily unavailable. Showing Skills by name.</p>
       )}
       {partial && <div className="catalog-empty" role="alert">Some Skills couldn’t load from GitHub. <a href="/skills">Try again</a></div>}
       {!matches.length && skills.length > 0 && <div className="catalog-empty">
