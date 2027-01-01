@@ -1,41 +1,49 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { headers } from "next/headers";
+import { getVercelOidcTokenSync } from "@vercel/oidc";
 import { additionalKeys } from "./popular";
 import { fetchInstalls, RegistryError, type InstallSnapshot } from "./installs";
 
 const sixHours = 6 * 60 * 60;
 let pending: Promise<InstallSnapshot> | undefined;
 let retryAt = 0;
+let lastFailure: RegistryError | undefined;
 
 // Coalesce simultaneous misses in a warm process. Never cache a failed response.
-async function refresh(token: string | undefined) {
+async function refresh() {
   if (pending) return pending;
-  if (!token) throw new RegistryError("Vercel OIDC unavailable");
-  if (Date.now() < retryAt) throw new RegistryError("Registry retry deferred");
+  if (lastFailure && Date.now() < retryAt) throw lastFailure;
+  // The platform provides a rotated token through its request context. Next.js
+  // may omit platform headers from the HTTP headers available to the app.
+  let token: string;
+  try {
+    token = getVercelOidcTokenSync();
+  } catch {
+    throw new RegistryError("oidc_unavailable");
+  }
   pending = fetchInstalls(token).catch(error => {
-    const failure = error instanceof RegistryError ? error : new RegistryError("Registry request failed");
+    const failure = error instanceof RegistryError ? error : new RegistryError(
+      error instanceof Error && error.name === "TimeoutError" ? "timeout" : "request_failed"
+    );
+    lastFailure = failure;
     retryAt = Date.now() + failure.retryAfter * 1000;
     throw failure;
   }).finally(() => { pending = undefined; });
   return pending;
 }
 
-export async function readInstalls(): Promise<InstallSnapshot | null> {
-  const token = process.env.VERCEL === "1"
-    ? (await headers()).get("x-vercel-oidc-token") ?? process.env.VERCEL_OIDC_TOKEN
-    : process.env.VERCEL_OIDC_TOKEN;
-  if (!token && process.env.VERCEL !== "1") return null;
+// Only cache complete snapshots. A failed revalidation must throw so Next keeps the old one.
+const cached = unstable_cache(refresh, ["skill-installs-v2", ...additionalKeys], { revalidate: sixHours });
 
-  // Credentials rotate. Keep them out of cache keys, results and logs. Revalidation
-  // must throw on failure so the Data Cache keeps the previous complete snapshot.
-  const cached = unstable_cache(() => refresh(token),
-    ["skill-installs-v1", ...additionalKeys], { revalidate: sixHours });
+export async function readInstalls() {
+  if (process.env.VERCEL !== "1" && !process.env.VERCEL_OIDC_TOKEN) {
+    return { snapshot: null, issue: "oidc_unavailable" };
+  }
   try {
-    return await cached();
+    return { snapshot: await cached(), issue: null };
   } catch (error) {
     if (!(error instanceof RegistryError)) throw error;
-    console.warn("Skill popularity unavailable:", error.message);
-    return null;
+    console.warn("Skill popularity unavailable", error.message);
+    return { snapshot: null, issue: error.message };
   }
 }

@@ -43,27 +43,32 @@ async function readSource(source: string, token: string, signal: AbortSignal) {
     });
     if (!response.ok) {
       const wait = Number(response.headers.get("Retry-After")) || 60;
-      throw new RegistryError("Registry HTTP " + response.status, Math.max(60, wait));
+      throw new RegistryError("http_" + response.status, Math.max(60, wait));
     }
     const result = pageSchema.safeParse(await response.json());
-    if (!result.success || result.data.pagination.page !== page) throw new RegistryError("Invalid registry page");
+    if (!result.success) {
+      const issue = result.error.issues[0];
+      // Only known schema paths and error codes. Never return upstream values.
+      throw new RegistryError(["invalid", ...issue.path, issue.code].join("_"));
+    }
+    if (result.data.pagination.page !== page) throw new RegistryError("page_mismatch");
     for (const row of result.data.data) {
-      if (row.source !== source) throw new RegistryError("Unexpected registry source");
+      if (row.source !== source) throw new RegistryError("source_mismatch");
       const key = source === ANTHROPIC ? row.slug : catalogKeys.get(source + "/" + row.slug);
       if (!key) continue;
-      if (counts.has(key)) throw new RegistryError("Duplicate registry entry");
+      if (counts.has(key)) throw new RegistryError("duplicate_entry");
       counts.set(key, row.installs);
     }
     if (!result.data.pagination.hasMore) {
-      if (!counts.size) throw new RegistryError("Empty registry source");
+      if (!counts.size) throw new RegistryError("missing_skills");
       return counts;
     }
   }
-  throw new RegistryError("Registry page limit exceeded");
+  throw new RegistryError("pagination_limit");
 }
 
 export async function fetchInstalls(token: string): Promise<InstallSnapshot> {
-  const signal = AbortSignal.timeout(3000);
+  const signal = AbortSignal.timeout(12000);
   const repositories = await Promise.all([...sources].map(source => readSource(source, token, signal)));
   const counts = Object.fromEntries(repositories.flatMap(repo => [...repo]));
   return { updatedAt: new Date().toISOString(), counts };
