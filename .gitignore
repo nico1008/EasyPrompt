@@ -56,3 +56,4 @@ CLAUDE.md
 
 # supabase: the migration SQL ships; the local setup guide does not
 supabase/README.md
+supabase/.temp/
