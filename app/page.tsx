@@ -29,15 +29,6 @@ export default function LandingPage() {
           <h1 id="home-title">Your AI <span>library</span></h1>
           <p>Explore Prompts, Templates, Workflows and agent Skills.</p>
           <LandingSearch entries={landingCatalog} />
-          <div className="home-providers">
-            <span>Works with</span>
-            {["ChatGPT", "Claude", "Gemini"].map((name) => (
-              <span key={name}>
-                <Image src={`/brand/providers/${name.toLowerCase()}.webp`} width={20} height={20} alt="" unoptimized />
-                {name}
-              </span>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -48,7 +39,6 @@ export default function LandingPage() {
               <div>
                 <h2>{format.title}</h2>
                 <p>{format.description}</p>
-                <Icon name="arrow-right" size={22} />
               </div>
               <span className="home-art" aria-hidden="true" />
             </Link>
