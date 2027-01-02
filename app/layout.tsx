@@ -1,6 +1,7 @@
 import { SITE } from "@/lib/site";
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
@@ -8,20 +9,6 @@ import { PremiumProvider } from "@/components/PremiumProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import { BackgroundField } from "@/components/BackgroundField";
 import { PageAnalytics } from "@/components/PageAnalytics";
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans-loaded",
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono-loaded",
-  display: "swap",
-});
 
 const IS_DEV = process.env.VERCEL_ENV === "preview" || process.env.NODE_ENV === "development";
 const ENABLE_ANALYTICS = process.env.VERCEL_ENV === "production";
@@ -67,18 +54,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body
-        className={`${inter.variable} ${jetbrains.variable}`}
-        style={
-          {
-            // Bind the design-system font tokens to the next/font families.
-            "--font-sans":
-              "var(--font-sans-loaded), -apple-system, system-ui, 'Segoe UI', sans-serif",
-            "--font-mono":
-              "var(--font-mono-loaded), ui-monospace, Menlo, monospace",
-          } as React.CSSProperties
-        }
-      >
+      <body>
         <a className="skip-link" href="#main-content">
           Skip to main content
         </a>

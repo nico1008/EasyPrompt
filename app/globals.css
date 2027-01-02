@@ -1,7 +1,6 @@
 /* EasyPrompt v2 — Light & Universal.
    Design-system source of truth (ported verbatim from the Claude Design export's
-   styles.css). Fonts are supplied by next/font and bound to --font-sans / --font-mono
-   in layout.tsx, so the Google Fonts @import has been removed. */
+   styles.css). Fontsource packages supply the local variable fonts. */
 
 :root {
   /* -------- Surfaces (light-first) -------- */
@@ -52,8 +51,8 @@
   --line-3: rgba(15,15,30,0.18);    /* inputs, stronger */
   --line-tick: rgba(91,91,255,0.55); /* crosshair corner ticks — dialed back */
 
-  --font-sans: "Inter", -apple-system, system-ui, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-sans: "Inter Variable", -apple-system, system-ui, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
 
   /* -------- Radii — slightly rounder for invitation -------- */
   --r-1: 4px;
