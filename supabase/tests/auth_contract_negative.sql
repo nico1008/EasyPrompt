@@ -70,6 +70,17 @@ begin
 end $$;
 
 reset role;
+-- Exercise both paths of the server's entitlement upsert before checking
+-- that the same owner cannot modify the resulting entitlement directly.
+set local role service_role;
+insert into public.entitlements (owner_id, plan, source, code_hash, ent_exp)
+values ('00000000-0000-4000-8000-0000000000a1', 'pass', 'test', 'test', now())
+on conflict (owner_id) do update set plan = excluded.plan;
+insert into public.entitlements (owner_id, plan, source, code_hash, ent_exp)
+values ('00000000-0000-4000-8000-0000000000a1', 'pass', 'test', 'renewed', now())
+on conflict (owner_id) do update set code_hash = excluded.code_hash;
+
+reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-0000000000a1', true);
 
