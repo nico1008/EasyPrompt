@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { BrandIcon } from "@/components/BrandIcon";
 import { Icon } from "@/components/Icon";
-import { CATEGORIES } from "@/data/templates";
 
 export function Footer() {
   return (
@@ -11,35 +10,23 @@ export function Footer() {
           <Link className="brand" href="/">
             <BrandIcon /> EasyPrompt
           </Link>
-          <nav className="footer-primary" aria-label="Product">
+          <nav className="footer-primary" aria-label="Browse">
             <Link href="/templates">Templates</Link>
             <Link href="/prompts">Prompts</Link>
             <Link href="/workflows">Workflows</Link>
             <Link href="/skills">Skills</Link>
-            <Link href="/build">Build</Link>
           </nav>
           <a className="footer-top" href="#top">
             Back to top <Icon name="arrow-right" size={14} />
           </a>
         </div>
 
-        <nav className="footer-row footer-topics" aria-label="Template categories">
-          <span>Template categories</span>
-          <div>
-            {CATEGORIES.map((category) => (
-              <Link key={category.id} href={`/templates?category=${category.id}`}>
-                {category.label}
-              </Link>
-            ))}
-          </div>
-        </nav>
-
         <div className="footer-row footer-meta">
           <span>&copy; {new Date().getFullYear()} EasyPrompt</span>
           <nav aria-label="Resources">
+            <Link href="/build">Build or import</Link>
             <Link href="/how-it-works">How it works</Link>
-            <Link href="/pricing">Pricing &amp; support</Link>
-            <Link href="/submit-template">Submit a Template</Link>
+            <Link href="/pricing">Support EasyPrompt</Link>
           </nav>
           <nav aria-label="Legal">
             <Link href="/privacy">Privacy policy</Link>
