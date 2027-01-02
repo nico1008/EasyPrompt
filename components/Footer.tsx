@@ -1,51 +1,51 @@
 import Link from "next/link";
 import { BrandIcon } from "@/components/BrandIcon";
+import { Icon } from "@/components/Icon";
 import { CATEGORIES } from "@/data/templates";
 
-/* Global footer: category links, product links, and legal links. Built from the
-   same system tokens as the app shell. */
 export function Footer() {
   return (
     <footer className="site-footer">
       <div className="footer-inner">
-        <div className="footer-brand">
+        <div className="footer-row">
           <Link className="brand" href="/">
             <BrandIcon /> EasyPrompt
           </Link>
-          <p>
-            Browse AI prompts, workflows and agent skills.
-          </p>
+          <nav className="footer-primary" aria-label="Product">
+            <Link href="/templates">Templates</Link>
+            <Link href="/prompts">Prompts</Link>
+            <Link href="/workflows">Workflows</Link>
+            <Link href="/skills">Skills</Link>
+            <Link href="/build">Build</Link>
+          </nav>
+          <a className="footer-top" href="#top">
+            Back to top <Icon name="arrow-right" size={14} />
+          </a>
         </div>
 
-        <nav className="footer-col" aria-label="Categories">
-          <h4>Template categories</h4>
-          {CATEGORIES.map((c) => (
-            <Link key={c.id} href={`/templates?category=${c.id}`}>
-              {c.label}
-            </Link>
-          ))}
+        <nav className="footer-row footer-topics" aria-label="Template categories">
+          <span>Template categories</span>
+          <div>
+            {CATEGORIES.map((category) => (
+              <Link key={category.id} href={`/templates?category=${category.id}`}>
+                {category.label}
+              </Link>
+            ))}
+          </div>
         </nav>
 
-        <nav className="footer-col" aria-label="Product">
-          <h4>Product</h4>
-          <Link href="/templates">Templates</Link>
-          <Link href="/prompts">Prompts</Link>
-          <Link href="/workflows">Workflows</Link>
-          <Link href="/skills">Skills</Link>
-          <Link href="/build">Build</Link>
-          <Link href="/how-it-works">How it works</Link>
-          <Link href="/pricing">Pricing &amp; support</Link>
-          <Link href="/submit-template">Submit a Template</Link>
-        </nav>
-      </div>
-
-      <div className="footer-base">
-        <span>&copy; {new Date().getFullYear()} EasyPrompt</span>
-        <nav aria-label="Legal">
-          <Link href="/privacy">Privacy policy</Link>
-          <Link href="/terms">Terms of service</Link>
-        </nav>
-        <Link href="/">Back to home ↑</Link>
+        <div className="footer-row footer-meta">
+          <span>&copy; {new Date().getFullYear()} EasyPrompt</span>
+          <nav aria-label="Resources">
+            <Link href="/how-it-works">How it works</Link>
+            <Link href="/pricing">Pricing &amp; support</Link>
+            <Link href="/submit-template">Submit a Template</Link>
+          </nav>
+          <nav aria-label="Legal">
+            <Link href="/privacy">Privacy policy</Link>
+            <Link href="/terms">Terms of service</Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );
