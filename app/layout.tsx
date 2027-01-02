@@ -23,10 +23,13 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-const ENABLE_ANALYTICS = process.env.NODE_ENV === "production" && Boolean(process.env.VERCEL);
+const IS_DEV = process.env.VERCEL_ENV === "preview" || process.env.NODE_ENV === "development";
+const ENABLE_ANALYTICS = process.env.VERCEL_ENV === "production";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
+  icons: { icon: IS_DEV ? "/dev-icon.svg" : "/icon.png" },
+  ...(IS_DEV && { robots: { index: false, follow: false } }),
   title: {
     default: "EasyPrompt - Reusable prompt workspace",
     template: "%s - EasyPrompt",
@@ -82,7 +85,7 @@ export default function RootLayout({
         <PremiumProvider />
         <BackgroundField />
         <AuthProvider>
-          <Nav />
+          <Nav showDevBadge={IS_DEV} />
           <div id="main-content" className="site-content" tabIndex={-1}>
             {children}
           </div>

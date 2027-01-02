@@ -409,6 +409,14 @@ button { font-family: inherit; cursor: pointer; }
   color: var(--fg-1);
 }
 .nav .brand { justify-self: start; }
+.nav .nav-dev-badge {
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: #ffedd5;
+  color: #9a3412;
+  font: 600 10px/1.2 var(--font-mono);
+  letter-spacing: 0.06em;
+}
 .nav .links {
   display: flex;
   align-items: center;

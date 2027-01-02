@@ -9,6 +9,19 @@
  * Supabase Auth/PostgREST (+ wss for future realtime); everything else is 'self'. */
 const isDevelopment = process.env.NODE_ENV === "development";
 
+// Preview credentials must be scoped separately in Vercel. Reject partial
+// configuration and accidental inheritance of a different project's URL.
+const devRef = process.env.DEV_SUPABASE_REF;
+if (process.env.VERCEL_ENV === "preview" || devRef) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (process.env.VERCEL_ENV === "production" ||
+      ((url || key || devRef || process.env.SUPABASE_SERVICE_ROLE_KEY) &&
+       (!devRef || !key || url !== `https://${devRef}.supabase.co`))) {
+    throw new Error("Check the DEV Supabase project and environment scopes before deploying.");
+  }
+}
+
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,

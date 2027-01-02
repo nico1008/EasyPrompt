@@ -110,7 +110,7 @@ const NAV_GROUPS: ReadonlyArray<{
 const DESKTOP_QUERY = "(min-width: 861px)";
 const HOVER_CLOSE_DELAY = 150;
 
-export function Nav() {
+export function Nav({ showDevBadge = false }: { showDevBadge?: boolean }) {
   const pathname = usePathname() || "/";
   const activeBrowse = activeBrowseDestination(pathname);
   const activeSection = activePrimaryNavSection(pathname);
@@ -274,6 +274,7 @@ export function Nav() {
     <nav className="nav" aria-label="Primary navigation">
       <Link className="brand" href="/" onClick={dismissNavigation}>
         <BrandIcon /> EasyPrompt
+        {showDevBadge && <span className="nav-dev-badge">DEV</span>}
       </Link>
 
       <div

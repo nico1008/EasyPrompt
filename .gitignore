@@ -37,9 +37,9 @@ skills-lock.json
 /AGENTS.md
 /PRODUCT.md
 
-# tests
-/tests
-vitest.config.ts
+# Local test output
+/test-results
+/playwright-report
 
 # claude code config & agent instructions
 /.claude
