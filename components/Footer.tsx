@@ -37,16 +37,14 @@ export function Footer() {
           <Link href="/pricing">Pricing &amp; support</Link>
           <Link href="/submit-template">Submit a Template</Link>
         </nav>
-
-        <nav className="footer-col" aria-label="Legal">
-          <h4>Legal</h4>
-          <Link href="/privacy">Privacy policy</Link>
-          <Link href="/terms">Terms of service</Link>
-        </nav>
       </div>
 
       <div className="footer-base">
         <span>&copy; {new Date().getFullYear()} EasyPrompt</span>
+        <nav aria-label="Legal">
+          <Link href="/privacy">Privacy policy</Link>
+          <Link href="/terms">Terms of service</Link>
+        </nav>
         <Link href="/">Back to home ↑</Link>
       </div>
     </footer>

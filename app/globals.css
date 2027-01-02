@@ -569,35 +569,38 @@ button { font-family: inherit; cursor: pointer; }
 }
 .footer-inner {
   max-width: 1180px; margin: 0 auto;
-  padding: 56px 28px 40px;
+  padding: 28px 28px 20px;
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1fr;
-  gap: 32px;
+  grid-template-columns: 0.85fr 1fr 1fr;
+  gap: 24px;
 }
-.footer-brand .brand { margin-bottom: 14px; }
 .footer-brand p {
-  font: 400 14px/1.55 var(--font-sans);
+  font: 400 13px/1.5 var(--font-sans);
   color: var(--fg-2);
-  max-width: 280px; margin: 0;
+  max-width: 230px; margin: 8px 0 0;
 }
-.footer-col { display: flex; flex-direction: column; gap: 10px; }
+.footer-col { columns: 2; column-gap: 16px; }
 .footer-col h4 {
+  column-span: all;
   font: 600 11px var(--font-sans); letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--fg-3);
-  margin: 0 0 4px;
+  margin: 0 0 6px;
 }
 .footer-col a {
-  font: 500 14px var(--font-sans); color: var(--fg-2);
+  display: block; width: fit-content; break-inside: avoid;
+  font: 500 13px/24px var(--font-sans); color: var(--fg-2);
   transition: color 140ms;
 }
 .footer-col a:hover { color: var(--accent); }
 .footer-base {
   max-width: 1180px; margin: 0 auto;
-  padding: 18px 28px 28px;
+  padding: 12px 28px;
   border-top: 1px solid var(--line-1);
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  font: 500 12px var(--font-mono); letter-spacing: 0.03em; color: var(--fg-3);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+  font: 400 12px/24px var(--font-sans); color: var(--fg-2);
 }
+.footer-base nav { display: flex; gap: 16px; }
+.footer-base > a { margin-left: auto; }
 .footer-base a:hover { color: var(--accent-press); }
 
 /* ===== Nav — burger hidden on desktop ===== */
@@ -681,8 +684,12 @@ button { font-family: inherit; cursor: pointer; }
   .nav .nav-top-auth { display: none; }
   .nav .nav-top-cta { display: none; }
   .nav-burger { display: inline-flex; }
-  .footer-inner { grid-template-columns: 1fr 1fr; gap: 28px; }
-  .footer-base { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .footer-inner { grid-template-columns: 1fr 1fr; gap: 16px; padding: 20px 18px; }
+  .footer-brand { grid-column: 1 / -1; }
+  .footer-brand p { display: none; }
+  .footer-col { columns: 1; }
+  .footer-col a { padding-block: 3px; }
+  .footer-base { padding: 12px 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -691,12 +698,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 @media (max-width: 520px) {
-  .footer-inner { gap: 20px; padding: 28px 18px; grid-template-columns: 1fr 1fr; }
-  .footer-brand, .footer-col:last-child { grid-column: 1 / -1; }
-  .footer-col:last-child { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 14px; }
-  .footer-col:last-child h4 { margin: 0; }
-  .footer-col a { padding-block: 4px; }
-  .footer-base { padding: 16px 18px; flex-direction: row; }
+  .footer-base nav { order: 1; width: 100%; }
 }
 
 /* ===== Toast — dark pill, indigo pip, slide-in (components/Toast.tsx) ===== */
